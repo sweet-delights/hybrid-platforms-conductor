@@ -2,13 +2,13 @@ source 'https://rubygems.org'
 
 gemspec
 
-# Test framework
+# Test dependencies
 gem 'rspec', '~> 3.13'
-# Automatic semantic releasing
-gem 'sem_ver_components', '~> 0.4'
-# Lint checker
-gem 'rubocop', '~> 1.75'
-# Lint checker for rspec
-gem 'rubocop-rspec', '~> 3.6'
-# Mock web responses when needed
-gem 'webmock', '~> 3.25'
+gem 'rubocop', '~> 1.93'
+gem 'rubocop-rspec', '~> 3.11'
+gem 'rubocop-yard', '~> 1.4'
+gem 'simplecov', '~> 1.3'
+gem 'simplecov-cobertura', '~> 4.0'
+
+# Deployment dependencies
+gem 'sem_ver_components', '~> 1.0'

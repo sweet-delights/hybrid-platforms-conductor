@@ -1,8 +1,6 @@
 name: continuous-integration
-
 on:
   - push
-
 jobs:
 
   test:
@@ -10,12 +8,13 @@ jobs:
     steps:
 
       - name: Check-out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
 
       - name: Install Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: '4.0'
+          bundler-cache: true
 
       - name: Install sshpass as it is needed to test the SSH connector
         run: sudo apt install sshpass
@@ -26,14 +25,8 @@ jobs:
       - name: Install Mermaid
         run: npm install @mermaid-js/mermaid-cli
 
-      - name: Install dependencies
-        run: bundle install
-
       - name: Run unit tests
         run: bundle exec rspec --format documentation
-
-      - name: Test packaging
-        run: bundle exec gem build hybrid_platforms_conductor.gemspec
 
       - name: Test generating diagrams
         run: bundle exec ./tools/generate_mermaid README.md docs/**/*.md
@@ -42,31 +35,45 @@ jobs:
         run: |
           git status
 
-  release:
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@v5
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  package:
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master'
+
+    permissions:
+      contents: write
+      id-token: write
+
     steps:
 
       - name: Check-out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check if CI needs to be skipped
+        uses: mstachniuk/ci-skip@v1
+        with:
+          fail-fast: true
 
       - name: Install Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: '4.0'
+          bundler-cache: true
 
       - name: Install Node
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v6
 
       - name: Install Mermaid
         run: npm install @mermaid-js/mermaid-cli
 
       - name: Install semantic-release
-        run: npm install semantic-release @semantic-release/git @semantic-release/changelog @semantic-release/exec @webhippie/semantic-release-rubygem -D
-
-      - name: Install dependencies
-        run: bundle install
+        run: npm install @semantic-release/git@9.0.1 @semantic-release/changelog@5.0.1 @semantic-release/exec@5.0.0 semantic-release-rubygem -D
 
       - name: Generate diagrams
         run: bundle exec ./tools/generate_mermaid README.md docs/**/*.md
@@ -74,7 +81,10 @@ jobs:
       - name: Add generated diagrams
         run: git add README.md docs/**/*
 
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@main
+
       - name: Semantic releasing
         run: npx semantic-release
         env:
-          GEM_HOST_API_KEY: ${{secrets.GEM_HOST_API_KEY}}
+          GITHUB_TOKEN: ${{secrets.SEMANTIC_RELEASE_GH_TOKEN}}
