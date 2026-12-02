@@ -15,6 +15,8 @@ Gem::Specification.new do |s|
   s.extra_rdoc_files = Dir['*.md'] + Dir['{docs,examples}/**/*']
 
   # Dependencies
+  # To work on Ruby 4
+  s.add_dependency 'ffi', '~> 1.17'
   # To display IP ranges correctly
   s.add_dependency 'range_operators', '~> 0.1'
   # To display reports in tables
