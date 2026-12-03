@@ -80,12 +80,14 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
         instance.wait_for_state! :running
         instance.wait_for_port! 22
         # Test that the instance is running correctly
-        # sshd might accept TCP connections before being ready to authenticate (see the pam_nologin(8) case),
-        # so we retry before failing.
-        # non_interactive makes net-ssh fail with a clear error instead of trying to prompt for a password:
-        # when there is no TTY to prompt on (for example in CI) it would otherwise raise Errno::ENOTTY.
+        # The SSH server can be reachable at the TCP level while still being unable to serve SSH: the container might
+        # still be booting (PAM then rejects connections with "System is booting up. See pam_nologin(8)"), or sshd might
+        # reset the connection (Errno::ECONNRESET) while initializing.
+        # As net-ssh does not retry a rejected password (it prompts for one instead, which raises Errno::ENOTTY when
+        # there is no TTY to prompt on, as in CI), we retry the whole check, as long as the instance is running.
         message = nil
-        remaining_timeout = 60
+        timeout = 60
+        start_time = Time.now
         begin
           Net::SSH.start(
             instance.ip,
@@ -93,13 +95,18 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
             password: 'root_pwd',
             auth_methods: ['password'],
             verify_host_key: :never,
-            non_interactive: true
+            non_interactive: true,
+            # Don't let a hanging attempt eat the whole retry budget
+            timeout: 10
           ) do |ssh|
             message = ssh.exec!('echo UpAndRunning')
           end
-        rescue Net::SSH::AuthenticationFailed, Errno::ECONNREFUSED, Errno::EHOSTUNREACH
-          raise unless (remaining_timeout -= 1) > 0
+        rescue Net::SSH::Exception, SystemCallError, IOError, SocketError => e
+          # Any of those errors can happen while the instance's SSH server is still initializing
+          raise "[ #{instance.ip} ] - Instance is in state #{instance.state} while waiting for SSH to be ready (#{e.class}: #{e.message})" if instance.state != :running
+          raise if Time.now - start_time > timeout
 
+          instance.log_warn "SSH is not ready yet on #{instance.ip}:22 (#{e.class}: #{e.message}), retrying in 1s..."
           sleep 1
           retry
         end

@@ -1,3 +1,4 @@
+require 'net/ssh'
 require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
@@ -173,6 +174,61 @@ module HybridPlatformsConductor
     # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
     def wait_for_port!(port, timeout = default_timeout)
       raise "[ #{@node}/#{@environment} ] - Instance fails to have port #{port} opened with timeout #{timeout}." unless wait_for_port(port, timeout)
+    end
+
+    # Wait for an instance to accept SSH connections.
+    # An SSH server can be listening while still being unable to serve SSH: for example while the OS is booting
+    # and PAM rejects the connection with "System is booting up. See pam_nologin(8)", or when the SSH server
+    # resets connections because it is still initializing.
+    # As net-ssh's password authentication does not retry a rejected password (it asks for one instead, which
+    # fails with Errno::ENOTTY when there is no TTY), retry the whole connection until it succeeds.
+    #
+    # Parameters::
+    # * *port* (Integer): SSH port to connect to
+    # * *user* (String): User to connect with
+    # * *password* (String or nil): Password to use, or nil for none [default: nil]
+    # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
+    # Result::
+    # * Boolean: Is the instance accepting SSH connections?
+    def wait_for_ssh(port, user, password = nil, timeout = default_timeout)
+      instance_ip = ip
+      log_debug "[ #{@node}/#{@environment} ] - Wait for SSH #{user}@#{instance_ip}:#{port} to be ready (timeout #{timeout})..."
+      ssh_ok = false
+      remaining_timeout = timeout
+      until ssh_ok || remaining_timeout <= 0
+        start_time = Time.now
+        begin
+          ssh_options = {
+            port: port,
+            verify_host_key: :never,
+            # Never let net-ssh prompt on a terminal: this fails with Errno::ENOTTY when there is no TTY
+            non_interactive: true,
+            # Don't let a hanging attempt eat the whole retry budget
+            timeout: [remaining_timeout, 10].min
+          }
+          # Don't pass nil values: net-ssh rejects them (they have to be omitted to get the default behaviour)
+          ssh_options.merge!(password: password, auth_methods: ['password']) unless password.nil?
+          Net::SSH.start(instance_ip, user, **ssh_options) { ssh_ok = true }
+        rescue Net::SSH::Exception, SystemCallError, IOError, SocketError => e
+          # Those errors are expected while the SSH server is still initializing
+          log_warn "[ #{@node}/#{@environment} ] - SSH is not ready yet on #{instance_ip}:#{port}: #{e.class} (#{e.message})"
+          sleep 1 if remaining_timeout > 1
+        end
+        remaining_timeout -= Time.now - start_time
+      end
+      log_debug "[ #{@node}/#{@environment} ] - SSH #{user}@#{instance_ip}:#{port} #{ssh_ok ? 'is ready' : 'is not ready'}."
+      ssh_ok
+    end
+
+    # Wait for an instance to accept SSH connections, and fail if it does not.
+    #
+    # Parameters::
+    # * *port* (Integer): SSH port to connect to
+    # * *user* (String): User to connect with
+    # * *password* (String or nil): Password to use, or nil for none [default: nil]
+    # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
+    def wait_for_ssh!(port, user, password = nil, timeout = default_timeout)
+      raise "[ #{@node}/#{@environment} ] - Instance fails to accept SSH connections on port #{port} with timeout #{timeout}." unless wait_for_ssh(port, user, password, timeout)
     end
 
     # Return the IP address of an instance.
