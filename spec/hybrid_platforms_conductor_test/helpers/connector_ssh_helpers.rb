@@ -4,6 +4,34 @@ module HybridPlatformsConductorTest
 
     module ConnectorSshHelpers
 
+      # Output of `ssh -V 2>&1` mocked by default, so that tests don't depend on the local SSH installation
+      MOCKED_SSH_VERSION_OUTPUT = "OpenSSH_9.8p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019\n"
+
+      # Mock the SSH version detection done by the SSH connector, so that tests don't depend on the local SSH installation.
+      # Only the 'ssh -V 2>&1' command is mocked: other commands are still run as usual, and can still be fully mocked using with_cmd_runner_mocked.
+      #
+      # Parameters::
+      # * *version_output* (String): The output to be mocked for 'ssh -V 2>&1' [default: MOCKED_SSH_VERSION_OUTPUT]
+      def with_mocked_ssh_version(version_output = MOCKED_SSH_VERSION_OUTPUT)
+        allow(test_cmd_runner).to receive(:run_cmd).and_wrap_original do |original_run_cmd, cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil, expected_code: 0, timeout: nil, no_exception: false, force_bash: false|
+          if cmd.to_s == 'ssh -V 2>&1'
+            [0, version_output, '']
+          else
+            original_run_cmd.call(
+              cmd,
+              log_to_file: log_to_file,
+              log_to_stdout: log_to_stdout,
+              log_stdout_to_io: log_stdout_to_io,
+              log_stderr_to_io: log_stderr_to_io,
+              expected_code: expected_code,
+              timeout: timeout,
+              no_exception: no_exception,
+              force_bash: force_bash
+            )
+          end
+        end
+      end
+
       # Get expected commands for SSH connections established for a given set of nodes.
       # Those expected commands are meant to be directed and mocked by CmdRunner.
       #
@@ -142,7 +170,7 @@ module HybridPlatformsConductorTest
           with_cmd_runner_mocked(
             [
               ['which env', proc { [0, "/usr/bin/env\n", ''] }],
-              ['ssh -V 2>&1', proc { [0, "OpenSSH_9.8p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019\n", ''] }]
+              ['ssh -V 2>&1', proc { [0, MOCKED_SSH_VERSION_OUTPUT, ''] }]
             ] +
               (password ? [['sshpass -V', proc { [0, "sshpass 1.06\n", ''] }]] : []) +
               ssh_expected_commands_for(
