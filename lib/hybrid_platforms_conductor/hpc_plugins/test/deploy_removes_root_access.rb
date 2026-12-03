@@ -16,6 +16,8 @@ module HybridPlatformsConductor
 
           @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'deploy_removes_root_access', reuse_instance: log_debug?) do |deployer, instance|
             # Check that we can connect with root
+            # non_interactive makes net-ssh fail instead of prompting for a password when authentication fails.
+            # Prompting would raise Errno::ENOTTY when there is no TTY to prompt on (for example in CI).
             ssh_ok = false
             begin
               Net::SSH.start(
@@ -23,7 +25,8 @@ module HybridPlatformsConductor
                 'root',
                 password: 'root_pwd',
                 auth_methods: ['password'],
-                verify_host_key: :never
+                verify_host_key: :never,
+                non_interactive: true
               ) do |ssh|
                 ssh_ok = ssh.exec!('echo Works').strip == 'Works'
               end
@@ -51,6 +54,7 @@ module HybridPlatformsConductor
                     password: 'root_pwd',
                     auth_methods: ['password'],
                     verify_host_key: :never,
+                    non_interactive: true,
                     port: ssh_port
                   ) do |ssh|
                     ssh_ok = ssh.exec!('echo Works').strip == 'Works'

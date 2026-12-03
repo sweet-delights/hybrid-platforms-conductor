@@ -4,6 +4,11 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     context 'when checking additional helpers' do
 
+      # The SSH version detected from the local installation must not influence the tests
+      before do
+        with_mocked_ssh_version
+      end
+
       # Return the connector to be tested
       #
       # Result::
@@ -129,6 +134,18 @@ describe HybridPlatformsConductor::ActionsExecutor do
               User test_user
               ControlPath #{Dir.tmpdir}/hpc_ssh/hpc_ssh_mux_%h_%p_%r
               StrictHostKeyChecking no
+          EO_SSH_CONFIG
+        end
+      end
+
+      it 'generates a global configuration when the installed OpenSSH version has several digits in its major version' do
+        # Mock an OpenSSH version whose major version has several digits (like OpenSSH 10 and beyond)
+        with_mocked_ssh_version "OpenSSH_10.0p2 Ubuntu-3ubuntu1, OpenSSL 3.5.1 1 Jul 2025\n"
+        with_test_platform({}) do
+          expect(ssh_config_for(nil)).to eq <<~EO_SSH_CONFIG
+            Host *
+              User test_user
+              ControlPath #{Dir.tmpdir}/hpc_ssh/hpc_ssh_mux_%h_%p_%r
           EO_SSH_CONFIG
         end
       end

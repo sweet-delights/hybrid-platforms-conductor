@@ -458,7 +458,7 @@ module HybridPlatformsConductor
         # Keep a cache of it.
         #
         # Result::
-        # * String: The installed SSH major version
+        # * Integer: The installed SSH major version
         def open_ssh_major_version
           cache_filled = defined?(@open_ssh_major_version)
           unless cache_filled
@@ -468,7 +468,7 @@ module HybridPlatformsConductor
               log_debug 'Mock OpenSSH version because of dry-run mode'
               stdout = 'OpenSSH_7.4p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019'
             end
-            @open_ssh_major_version = stdout.match(/^OpenSSH_(\d)\..+$/)[1].to_i
+            @open_ssh_major_version = stdout.match(/^OpenSSH_(\d+)\..+$/)[1].to_i
           end
           @open_ssh_major_version
         end

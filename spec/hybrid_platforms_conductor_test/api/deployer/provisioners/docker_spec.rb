@@ -78,10 +78,15 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
       begin
         instance.start
         instance.wait_for_state! :running
+        # The instance IP must be known to reach it: without it, the network checks below would silently target the
+        # host's own services instead (connecting to a nil host goes to localhost).
+        expect(instance.ip.to_s).not_to be_empty
         instance.wait_for_port! 22
         # Test that the instance is running correctly
         message = nil
-        Net::SSH.start(instance.ip, 'root', password: 'root_pwd', auth_methods: ['password'], verify_host_key: :never) do |ssh|
+        # non_interactive makes net-ssh raise an error instead of prompting for a password when authentication fails
+        # (prompting raises Errno::ENOTTY when there is no TTY to prompt on, for example in CI)
+        Net::SSH.start(instance.ip, 'root', password: 'root_pwd', auth_methods: ['password'], verify_host_key: :never, non_interactive: true) do |ssh|
           message = ssh.exec!('echo UpAndRunning')
         end
         expect(message).to eq "UpAndRunning\n"

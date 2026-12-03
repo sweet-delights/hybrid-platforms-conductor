@@ -134,7 +134,12 @@ module HybridPlatformsConductor
           # cf https://github.com/moby/moby/issues/2801
           # Make sure we refresh its info before querying it, as we could hit a cache of a previous IP.
           @container.refresh!
-          @container.json['NetworkSettings']['IPAddress']
+          network_settings = @container.json['NetworkSettings'] || {}
+          # Recent Docker versions don't fill the legacy 'IPAddress' field anymore: the IP is stored per network.
+          [
+            network_settings['IPAddress'],
+            *network_settings.fetch('Networks', {}).values.map { |network| network['IPAddress'] }
+          ].find { |network_ip| !network_ip.to_s.empty? }
         end
 
       end
