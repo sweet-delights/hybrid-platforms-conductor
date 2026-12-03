@@ -144,12 +144,16 @@ module HybridPlatformsConductor
         end
         @info =
           if git
-            git_status = git.status
-            git_commit = git.log.first
+            git_status = git.status_info
+            git_commit = git.log(1).execute.first
+            # Renames are reported as a single entry referencing the original path.
+            # Report them as an added file and a deleted file, as it used to be.
+            renamed_files = git_status.files.select(&:renamed?)
             {
               repo_name:
                 if @name.nil?
-                  git.remotes.empty? ? File.basename(@repository_path) : File.basename(git.remotes.first.url).gsub(/\.git$/, '')
+                  # A remote now exposes a list of fetch URLs
+                  git.remote_list.empty? ? File.basename(@repository_path) : File.basename(git.remote_list.first.url.first).gsub(/\.git$/, '')
                 else
                   @name
                 end,
@@ -165,8 +169,8 @@ module HybridPlatformsConductor
               },
               status: {
                 changed_files: git_status.changed.keys,
-                added_files: git_status.added.keys,
-                deleted_files: git_status.deleted.keys,
+                added_files: git_status.added.keys + renamed_files.map(&:path),
+                deleted_files: git_status.deleted.keys + renamed_files.map(&:original_path).compact,
                 untracked_files: git_status.untracked.keys
               }
             }

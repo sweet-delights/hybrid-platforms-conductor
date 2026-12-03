@@ -26,7 +26,7 @@ Gem::Specification.new do |s|
   # To display nicely formatted progress bars
   s.add_dependency 'ruby-progressbar', '~> 1.13'
   # To clone platform repositories if needed
-  s.add_dependency 'git', '~> 3.0'
+  s.add_dependency 'git', '~> 6.0'
   # To generate some erb templates
   s.add_dependency 'erubis', '~> 2.7'
   # To use Docker images

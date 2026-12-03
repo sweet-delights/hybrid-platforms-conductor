@@ -43,7 +43,7 @@ describe HybridPlatformsConductor::PlatformHandler do
       with_platforms "test_platform path: '#{repository}'" do
         register_platform_handlers test: HybridPlatformsConductorTest::PlatformHandlerPlugins::Test
         self.test_platforms_info = { 'my_remote_platform' => {} }
-        commit = Git.open(repository).log.first
+        commit = Git.open(repository).log(1).execute.first
         expect(test_platforms_handler.platform('my_remote_platform').info).to eq(
           repo_name: 'my_remote_platform',
           status: {
