@@ -78,6 +78,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
       begin
         instance.start
         instance.wait_for_state! :running
+        # The instance IP must be known to reach it: without it, the network checks below would silently target the
+        # host's own services instead (connecting to a nil host goes to localhost).
+        expect(instance.ip.to_s).not_to be_empty
         instance.wait_for_port! 22
         # Test that the instance is running correctly
         # The SSH server can be reachable at the TCP level while still being unable to serve SSH (while the container

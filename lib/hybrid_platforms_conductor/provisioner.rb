@@ -139,6 +139,19 @@ module HybridPlatformsConductor
       raise "[ #{@node}/#{@environment} ] - Instance fails to be in a state among (#{states.join(', ')}) with timeout #{timeout}. Currently in state #{state}" unless wait_for_state(states, timeout)
     end
 
+    # Return the IP address to use to reach an instance.
+    # A provisioner might not provide an instance's IP (this information is optional), in which case the node's
+    # known IP is used. Never return nil silently for network operations: connecting to a nil host would target
+    # localhost, hence testing the host's own services instead of the instance's.
+    #
+    # Result::
+    # * String or nil: The IP to use to reach the instance, or nil if none is known
+    def instance_host_ip
+      guest_ip = ip
+      guest_ip = nil if guest_ip.to_s.empty?
+      guest_ip || @nodes_handler.get_host_ip_of(@node)
+    end
+
     # Wait for a given ip/port to be listening before continuing.
     #
     # Parameters::
@@ -147,7 +160,9 @@ module HybridPlatformsConductor
     # Result::
     # * Boolean: Is port listening?
     def wait_for_port(port, timeout = default_timeout)
-      instance_ip = ip
+      instance_ip = instance_host_ip
+      raise "[ #{@node}/#{@environment} ] - Can't wait for port #{port} to be opened: no IP is known for this instance." if instance_ip.nil?
+
       log_debug "[ #{@node}/#{@environment} ] - Wait for #{instance_ip}:#{port} to be opened (timeout #{timeout})..."
       port_listening = false
       remaining_timeout = timeout
@@ -189,7 +204,9 @@ module HybridPlatformsConductor
     # Result::
     # * String or nil: The banner sent by the SSH server, or nil if none has been received
     def ssh_banner(port, timeout = 5)
-      instance_ip = ip
+      instance_ip = instance_host_ip
+      raise "[ #{@node}/#{@environment} ] - Can't get the SSH banner on port #{port}: no IP is known for this instance." if instance_ip.nil?
+
       start_time = Time.now
       banner = nil
       begin
@@ -218,7 +235,9 @@ module HybridPlatformsConductor
     # Result::
     # * Boolean: Is the instance accepting SSH connections?
     def wait_for_ssh(port, user, password = nil, timeout = default_timeout)
-      instance_ip = ip
+      instance_ip = instance_host_ip
+      raise "[ #{@node}/#{@environment} ] - Can't wait for SSH on port #{port}: no IP is known for this instance." if instance_ip.nil?
+
       log_debug "[ #{@node}/#{@environment} ] - Wait for SSH #{user}@#{instance_ip}:#{port} to be ready (timeout #{timeout})..."
       ssh_ok = false
       # A rejected password does not heal by itself: retry it only a few times, as every failing attempt consumes
