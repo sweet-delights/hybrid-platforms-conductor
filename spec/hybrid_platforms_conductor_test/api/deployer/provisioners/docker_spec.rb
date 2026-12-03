@@ -80,9 +80,28 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
         instance.wait_for_state! :running
         instance.wait_for_port! 22
         # Test that the instance is running correctly
+        # sshd might accept TCP connections before being ready to authenticate (see the pam_nologin(8) case),
+        # so we retry before failing.
+        # non_interactive makes net-ssh fail with a clear error instead of trying to prompt for a password:
+        # when there is no TTY to prompt on (for example in CI) it would otherwise raise Errno::ENOTTY.
         message = nil
-        Net::SSH.start(instance.ip, 'root', password: 'root_pwd', auth_methods: ['password'], verify_host_key: :never) do |ssh|
-          message = ssh.exec!('echo UpAndRunning')
+        remaining_timeout = 60
+        begin
+          Net::SSH.start(
+            instance.ip,
+            'root',
+            password: 'root_pwd',
+            auth_methods: ['password'],
+            verify_host_key: :never,
+            non_interactive: true
+          ) do |ssh|
+            message = ssh.exec!('echo UpAndRunning')
+          end
+        rescue Net::SSH::AuthenticationFailed, Errno::ECONNREFUSED, Errno::EHOSTUNREACH
+          raise unless (remaining_timeout -= 1) > 0
+
+          sleep 1
+          retry
         end
         expect(message).to eq "UpAndRunning\n"
         expect(instance.state).to eq :running
