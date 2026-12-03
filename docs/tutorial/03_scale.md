@@ -443,7 +443,7 @@ def check(node)
   # We will access the node's planet, hostname and IP from its metadata using the NodesHandler API, through the @nodes_handler object
   [
     {
-      remote_bash: <<~EOS
+      remote_bash: <<~EO_BASH
         echo 'Hello #{@nodes_handler.get_planet_of(node) || 'World'} from #{@nodes_handler.get_hostname_of(node)} (#{@nodes_handler.get_host_ip_of(node)})' >/tmp/hello_world.txt.wanted
         echo Diffs on hello_world.txt:
         if test -f /root/hello_world.txt; then
@@ -452,7 +452,7 @@ def check(node)
           echo "Create hello_world.txt from scratch"
           cat /tmp/hello_world.txt.wanted
         fi
-      EOS
+      EO_BASH
     }
   ]
 end
@@ -468,10 +468,10 @@ def deploy(node)
   # And then we really deploy the file on our node.
   check(node) + [
     {
-      remote_bash: <<~EOS
+      remote_bash: <<~EO_BASH
         mkdir -p ~/hpc_tutorial/node
         cp /tmp/hello_world.txt.wanted /root/hello_world.txt
-      EOS
+      EO_BASH
     }
   ]
 end
