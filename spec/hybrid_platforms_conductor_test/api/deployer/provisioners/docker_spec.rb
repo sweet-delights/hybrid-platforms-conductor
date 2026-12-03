@@ -83,13 +83,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
         expect(instance.ip.to_s).not_to be_empty
         instance.wait_for_port! 22
         # Test that the instance is running correctly
-        # The SSH server can be reachable at the TCP level while still being unable to serve SSH (while the container
-        # is booting, connections can even be closed before the SSH banner is sent), so wait for it to be ready.
-        ssh_ready = instance.wait_for_ssh(22, 'root', 'root_pwd', 60)
-        # Dump the instance's state, SSH banner and logs to understand why SSH is not ready
-        raise "[ #{instance.ip} ] - SSH is not ready on the instance.\nInstance state: #{instance.state}\nSSH banner: #{instance.ssh_banner(22).inspect}\nContainer logs:\n#{instance.logs}" unless ssh_ready
-
         message = nil
+        # non_interactive makes net-ssh raise an error instead of prompting for a password when authentication fails
+        # (prompting raises Errno::ENOTTY when there is no TTY to prompt on, for example in CI)
         Net::SSH.start(instance.ip, 'root', password: 'root_pwd', auth_methods: ['password'], verify_host_key: :never, non_interactive: true) do |ssh|
           message = ssh.exec!('echo UpAndRunning')
         end

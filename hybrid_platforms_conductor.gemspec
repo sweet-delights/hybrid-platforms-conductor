@@ -30,9 +30,7 @@ Gem::Specification.new do |s|
   # To use Docker images
   s.add_dependency 'docker-api', '~> 2.4'
   # To test SSH access
-  # From version 8.1 net-ssh does not prompt for passwords or passphrases anymore when $stdin is not a TTY,
-  # which avoids Errno::ENOTTY errors when running in non-interactive environments such as CI.
-  s.add_dependency 'net-ssh', '~> 8.2'
+  s.add_dependency 'net-ssh', '~> 7.3'
   # To have colored output
   s.add_dependency 'colorize', '~> 1.1'
   # To run commands in an efficient way and colored output

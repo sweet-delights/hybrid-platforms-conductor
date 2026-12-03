@@ -142,22 +142,6 @@ module HybridPlatformsConductor
           ].find { |network_ip| !network_ip.to_s.empty? }
         end
 
-        # Return the logs of an instance.
-        # Prerequisite: create has been called before.
-        # [API] - This method is optional
-        #
-        # Result::
-        # * String or nil: The instance's logs, or nil if this information is not available
-        def logs
-          return nil unless defined?(@container) && @container
-
-          # streaming_logs aggregates and demultiplexes stdout and stderr, unlike logs that returns them framed
-          @container.streaming_logs(stdout: true, stderr: true)
-        rescue
-          # Logs are only used for debugging: they must never prevent the caller from getting its own error
-          nil
-        end
-
       end
 
     end

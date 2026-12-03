@@ -24,22 +24,19 @@ module HybridPlatformsConductor
         def test_for_node
           @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'check_deploy_and_idempotence', reuse_instance: log_debug?) do |deployer, instance|
             # Check that we can connect with root
-            # The SSH server might not be ready as soon as the instance's port is opened, so wait for it first.
-            # The instance's checks then use non_interactive so that net-ssh fails instead of prompting for a password
-            # (prompting raises Errno::ENOTTY when there is no TTY to prompt on, for example in CI).
+            # non_interactive makes net-ssh fail instead of prompting for a password when authentication fails.
+            # Prompting would raise Errno::ENOTTY when there is no TTY to prompt on (for example in CI).
             ssh_ok = false
             begin
-              if instance.wait_for_ssh(22, 'root', 'root_pwd')
-                Net::SSH.start(
-                  instance.ip,
-                  'root',
-                  password: 'root_pwd',
-                  auth_methods: ['password'],
-                  verify_host_key: :never,
-                  non_interactive: true
-                ) do |ssh|
-                  ssh_ok = ssh.exec!('echo Works').strip == 'Works'
-                end
+              Net::SSH.start(
+                instance.ip,
+                'root',
+                password: 'root_pwd',
+                auth_methods: ['password'],
+                verify_host_key: :never,
+                non_interactive: true
+              ) do |ssh|
+                ssh_ok = ssh.exec!('echo Works').strip == 'Works'
               end
             rescue
               nil
