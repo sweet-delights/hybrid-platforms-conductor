@@ -80,35 +80,15 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
         instance.wait_for_state! :running
         instance.wait_for_port! 22
         # Test that the instance is running correctly
-        # The SSH server can be reachable at the TCP level while still being unable to serve SSH: the container might
-        # still be booting (PAM then rejects connections with "System is booting up. See pam_nologin(8)"), or sshd might
-        # reset the connection (Errno::ECONNRESET) while initializing.
-        # As net-ssh does not retry a rejected password (it prompts for one instead, which raises Errno::ENOTTY when
-        # there is no TTY to prompt on, as in CI), we retry the whole check, as long as the instance is running.
-        message = nil
-        timeout = 60
-        start_time = Time.now
-        begin
-          Net::SSH.start(
-            instance.ip,
-            'root',
-            password: 'root_pwd',
-            auth_methods: ['password'],
-            verify_host_key: :never,
-            non_interactive: true,
-            # Don't let a hanging attempt eat the whole retry budget
-            timeout: 10
-          ) do |ssh|
-            message = ssh.exec!('echo UpAndRunning')
-          end
-        rescue Net::SSH::Exception, SystemCallError, IOError, SocketError => e
-          # Any of those errors can happen while the instance's SSH server is still initializing
-          raise "[ #{instance.ip} ] - Instance is in state #{instance.state} while waiting for SSH to be ready (#{e.class}: #{e.message})" if instance.state != :running
-          raise if Time.now - start_time > timeout
+        # The SSH server can be reachable at the TCP level while still being unable to serve SSH (while the container
+        # is booting, connections can even be closed before the SSH banner is sent), so wait for it to be ready.
+        ssh_ready = instance.wait_for_ssh(22, 'root', 'root_pwd', 60)
+        # Dump the instance's state, SSH banner and logs to understand why SSH is not ready
+        raise "[ #{instance.ip} ] - SSH is not ready on the instance.\nInstance state: #{instance.state}\nSSH banner: #{instance.ssh_banner(22).inspect}\nContainer logs:\n#{instance.logs}" unless ssh_ready
 
-          instance.log_warn "SSH is not ready yet on #{instance.ip}:22 (#{e.class}: #{e.message}), retrying in 1s..."
-          sleep 1
-          retry
+        message = nil
+        Net::SSH.start(instance.ip, 'root', password: 'root_pwd', auth_methods: ['password'], verify_host_key: :never, non_interactive: true) do |ssh|
+          message = ssh.exec!('echo UpAndRunning')
         end
         expect(message).to eq "UpAndRunning\n"
         expect(instance.state).to eq :running

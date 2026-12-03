@@ -1,4 +1,6 @@
 require 'net/ssh'
+require 'socket'
+require 'timeout'
 require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
@@ -176,6 +178,31 @@ module HybridPlatformsConductor
       raise "[ #{@node}/#{@environment} ] - Instance fails to have port #{port} opened with timeout #{timeout}." unless wait_for_port(port, timeout)
     end
 
+    # Return the SSH banner sent by an instance, if any.
+    # Accepting a TCP connection does not mean that the SSH server is able to serve SSH: it might close the connection
+    # before sending its banner (while it initializes, for example). Getting this banner is the most reliable way to
+    # know that the SSH server is ready to be used, and it is also a useful debugging information.
+    #
+    # Parameters::
+    # * *port* (Integer): SSH port to connect to
+    # * *timeout* (Integer): Timeout to get the banner, in seconds [default: 5]
+    # Result::
+    # * String or nil: The banner sent by the SSH server, or nil if none has been received
+    def ssh_banner(port, timeout = 5)
+      instance_ip = ip
+      start_time = Time.now
+      banner = nil
+      begin
+        Socket.tcp(instance_ip, port, connect_timeout: timeout) do |socket|
+          Timeout.timeout([timeout - (Time.now - start_time), 0.1].max) { banner = socket.gets }
+        end
+      rescue SystemCallError, IOError, Timeout::Error, SocketError
+        banner = nil
+      end
+      log_debug "[ #{@node}/#{@environment} ] - SSH banner from #{instance_ip}:#{port}: #{banner.inspect} (got in #{(Time.now - start_time).round(1)}s)"
+      banner
+    end
+
     # Wait for an instance to accept SSH connections.
     # An SSH server can be listening while still being unable to serve SSH: for example while the OS is booting
     # and PAM rejects the connection with "System is booting up. See pam_nologin(8)", or when the SSH server
@@ -194,27 +221,45 @@ module HybridPlatformsConductor
       instance_ip = ip
       log_debug "[ #{@node}/#{@environment} ] - Wait for SSH #{user}@#{instance_ip}:#{port} to be ready (timeout #{timeout})..."
       ssh_ok = false
-      remaining_timeout = timeout
-      until ssh_ok || remaining_timeout <= 0
-        start_time = Time.now
-        begin
-          ssh_options = {
-            port: port,
-            verify_host_key: :never,
-            # Never let net-ssh prompt on a terminal: this fails with Errno::ENOTTY when there is no TTY
-            non_interactive: true,
-            # Don't let a hanging attempt eat the whole retry budget
-            timeout: [remaining_timeout, 10].min
-          }
-          # Don't pass nil values: net-ssh rejects them (they have to be omitted to get the default behaviour)
-          ssh_options.merge!(password: password, auth_methods: ['password']) unless password.nil?
-          Net::SSH.start(instance_ip, user, **ssh_options) { ssh_ok = true }
-        rescue Net::SSH::Exception, SystemCallError, IOError, SocketError => e
-          # Those errors are expected while the SSH server is still initializing
-          log_warn "[ #{@node}/#{@environment} ] - SSH is not ready yet on #{instance_ip}:#{port}: #{e.class} (#{e.message})"
-          sleep 1 if remaining_timeout > 1
+      # A rejected password does not heal by itself: retry it only a few times, as every failing attempt consumes
+      # a pre-authentication slot on the SSH server.
+      remaining_auth_retries = 2
+      start_time = Time.now
+      # Exponential backoff: hammering a server that is still initializing only makes it worse.
+      sleep_time = 1
+      loop do
+        remaining_time = timeout - (Time.now - start_time)
+        # First wait for the SSH server to answer as an SSH server: some are listening while still initializing,
+        # and then close connections before even sending their banner.
+        banner = ssh_banner(port, [remaining_time, 5].min)
+        if banner.nil? || !banner.start_with?('SSH-')
+          log_debug "[ #{@node}/#{@environment} ] - SSH #{user}@#{instance_ip}:#{port} is not serving SSH yet."
+        else
+          begin
+            ssh_options = {
+              port: port,
+              verify_host_key: :never,
+              # Never let net-ssh prompt on a terminal: this fails with Errno::ENOTTY when there is no TTY
+              non_interactive: true,
+              # Don't let a hanging attempt eat the whole retry budget
+              timeout: [remaining_time, 10].min
+            }
+            # Don't pass nil values: net-ssh rejects them (they have to be omitted to get the default behaviour)
+            ssh_options.merge!(password: password, auth_methods: ['password']) unless password.nil?
+            Net::SSH.start(instance_ip, user, **ssh_options) { ssh_ok = true }
+          rescue Net::SSH::AuthenticationFailed => e
+            remaining_auth_retries -= 1
+            log_warn "[ #{@node}/#{@environment} ] - SSH authentication failed on #{instance_ip}:#{port}: #{e.class} (#{e.message})"
+          rescue Net::SSH::Exception, SystemCallError, IOError, SocketError => e
+            # Those errors are expected while the SSH server is still initializing
+            log_warn "[ #{@node}/#{@environment} ] - SSH is not ready yet on #{instance_ip}:#{port}: #{e.class} (#{e.message})"
+          end
         end
-        remaining_timeout -= Time.now - start_time
+        break if ssh_ok || remaining_auth_retries.negative? || Time.now - start_time >= timeout
+
+        sleep_duration = [sleep_time, timeout - (Time.now - start_time)].min
+        sleep sleep_duration if sleep_duration.positive?
+        sleep_time = [sleep_time * 2, 8].min
       end
       log_debug "[ #{@node}/#{@environment} ] - SSH #{user}@#{instance_ip}:#{port} #{ssh_ok ? 'is ready' : 'is not ready'}."
       ssh_ok
@@ -238,6 +283,16 @@ module HybridPlatformsConductor
     # Result::
     # * String or nil: The instance IP address, or nil if this information is not relevant
     def ip
+      nil
+    end
+
+    # Return the logs of an instance, if available.
+    # Useful to debug what happens inside an instance (like a failing SSH server).
+    # [API] - This method is optional
+    #
+    # Result::
+    # * String or nil: The instance's logs, or nil if this information is not available
+    def logs
       nil
     end
 
