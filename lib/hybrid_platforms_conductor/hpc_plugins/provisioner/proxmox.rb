@@ -101,7 +101,7 @@ module HybridPlatformsConductor
 
                 # Get the HPC info associated to this VM
                 # Hash<Symbol,String>
-                vm_hpc_info = vm_description_lines[hpc_marker_idx + 1..].to_h do |line|
+                vm_hpc_info = vm_description_lines[(hpc_marker_idx + 1)..].to_h do |line|
                   property, value = line.split(': ')
                   [property.to_sym, value]
                 end
@@ -161,7 +161,7 @@ module HybridPlatformsConductor
             # In the end the hostname looks like:
             # <truncated_node_environment>.<unique_id>.hpc-test.com
             hostname = "-#{Digest::MD5.hexdigest(hostname)[0..7]}.hpc-test.com"
-            hostname = "#{@node}.#{@environment}"[0..MAX_PROXMOX_HOSTNAME_SIZE - hostname.size - 1] + hostname
+            hostname = "#{@node}.#{@environment}"[0..(MAX_PROXMOX_HOSTNAME_SIZE - hostname.size - 1)] + hostname
           end
           @lxc_details = request_lxc_creation_for(
             ostemplate: pve_template,
@@ -390,7 +390,7 @@ module HybridPlatformsConductor
         # * String: The task status
         def task_status(proxmox, pve_node, task)
           status_info = proxmox_get(proxmox, "nodes/#{pve_node}/tasks/#{task}/status")
-          "#{status_info['status']}#{status_info['exitstatus'] ? ":#{status_info['exitstatus']}" : ''}"
+          "#{status_info['status']}#{":#{status_info['exitstatus']}" if status_info['exitstatus']}"
         end
 
         # Execute a command on the sync node and get back its JSON result
@@ -450,7 +450,7 @@ module HybridPlatformsConductor
               )[proxmox_test_info[:sync_node]]
             end
             stdout_lines = stdout.split("\n")
-            result = JSON.parse(stdout_lines[stdout_lines.index('===== JSON =====') + 1..].join("\n")).transform_keys(&:to_sym)
+            result = JSON.parse(stdout_lines[(stdout_lines.index('===== JSON =====') + 1)..].join("\n")).transform_keys(&:to_sym)
             raise "[ #{@node}/#{@environment} ] - Error returned by #{cmd}: #{result[:error]}" if result.key?(:error)
           ensure
             File.unlink(config_file)
@@ -530,7 +530,7 @@ module HybridPlatformsConductor
           if result.size > MAX_FILE_ID_SIZE
             # Truncate it, but add a unique ID in it.
             result = "-#{Digest::MD5.hexdigest(result)[0..7]}"
-            result = "#{@node}_#{@environment}"[0..MAX_FILE_ID_SIZE - result.size - 1] + result
+            result = "#{@node}_#{@environment}"[0..(MAX_FILE_ID_SIZE - result.size - 1)] + result
           end
           result
         end

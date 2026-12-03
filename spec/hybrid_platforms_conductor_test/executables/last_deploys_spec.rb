@@ -6,8 +6,8 @@ describe 'last_deploys executable' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_last_deploys(&block)
-    with_test_platform({ nodes: { 'node1' => {}, 'node2' => {} } }, &block)
+  def with_test_platform_for_last_deploys(&)
+    with_test_platform({ nodes: { 'node1' => {}, 'node2' => {} } }, &)
   end
 
   it 'checks all nodes by default' do

@@ -4,8 +4,8 @@ module Bundler
   class << self
 
     # Run block with all bundler-related variables removed from the current environment
-    def without_bundled_env(&block)
-      with_env(current_unbundled_env, &block)
+    def without_bundled_env(&)
+      with_env(current_unbundled_env, &)
     end
 
     # @return [Hash] Environment with all bundler-related variables removed

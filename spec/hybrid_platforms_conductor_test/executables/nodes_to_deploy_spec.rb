@@ -7,11 +7,11 @@ describe 'nodes_to_deploy executable' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_nodes_to_deploy(additional_config: '', &block)
+  def with_test_platform_for_nodes_to_deploy(additional_config: '', &)
     with_test_platform(
       { nodes: { 'node1' => {}, 'node2' => {} } },
       additional_config: "#{additional_config}\nsend_logs_to :test_log",
-      &block
+      &
     )
   end
 

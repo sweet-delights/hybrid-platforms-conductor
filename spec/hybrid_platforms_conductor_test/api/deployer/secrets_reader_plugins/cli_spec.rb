@@ -10,14 +10,14 @@ describe HybridPlatformsConductor::Deployer do
       # * *block* (Proc): Code called when the platform is setup
       #   * Parameters::
       #     * *repository* (String): Platform's repository
-      def with_test_platform_for_cli_test(&block)
+      def with_test_platform_for_cli_test(&)
         with_test_platform(
           {
             nodes: { 'node' => { services: %w[service] } },
             deployable_services: %w[service]
           },
           additional_config: 'read_secrets_from :cli',
-          &block
+          &
         )
       end
 

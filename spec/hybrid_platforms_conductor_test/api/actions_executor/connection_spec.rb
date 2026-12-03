@@ -8,14 +8,14 @@ describe HybridPlatformsConductor::ActionsExecutor do
     # * *block* (Proc): Code called with platform setup
     #   * Parameters::
     #     * *repository* (String): Repository where the platform has been setup
-    def with_test_platform_for_connections(&block)
+    def with_test_platform_for_connections(&)
       with_test_platform_for_executor(
         nodes: {
           'node1' => {},
           'node2' => {},
           'node3' => {},
           'node4' => {}
-        }, &block
+        }, &
       )
     end
 

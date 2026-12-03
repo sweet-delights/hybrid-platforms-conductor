@@ -506,8 +506,8 @@ module HybridPlatformsConductor
     # * *block* (Proc): The code called for each node being iterated on.
     #   * Parameters::
     #     * *node* (String): The node name
-    def for_each_node_in(nodes, parallel: false, nbr_threads_max: nil, progress: 'Processing nodes', &block)
-      for_each_element_in(nodes.sort, parallel: parallel, nbr_threads_max: nbr_threads_max, progress: progress, &block)
+    def for_each_node_in(nodes, parallel: false, nbr_threads_max: nil, progress: 'Processing nodes', &)
+      for_each_element_in(nodes.sort, parallel: parallel, nbr_threads_max: nbr_threads_max, progress: progress, &)
     end
 
     # Get the list of impacted nodes from a git diff on a platform
@@ -527,7 +527,7 @@ module HybridPlatformsConductor
       raise "Unkown platform #{platform_name}. Possible platforms are #{@platforms_handler.known_platforms.map(&:name).sort.join(', ')}" if platform.nil?
 
       begin
-        _exit_status, stdout, _stderr = @cmd_runner.run_cmd "cd #{platform.repository_path} && git --no-pager diff --no-color #{from_commit} #{to_commit.nil? ? '' : to_commit}", log_to_stdout: log_debug?
+        _exit_status, stdout, _stderr = @cmd_runner.run_cmd "cd #{platform.repository_path} && git --no-pager diff --no-color #{from_commit} #{to_commit unless to_commit.nil?}", log_to_stdout: log_debug?
       rescue CmdRunner::UnexpectedExitCodeError
         raise GitError, $ERROR_INFO.to_s
       end
@@ -549,7 +549,7 @@ module HybridPlatformsConductor
           current_file_diff[:moved_to] = to unless from == to
           files_diffs[from] = current_file_diff
         else
-          current_file_diff[:diff] << "#{current_file_diff[:diff].empty? ? '' : "\n"}#{line}" unless current_file_diff.nil?
+          current_file_diff[:diff] << "#{"\n" unless current_file_diff[:diff].empty?}#{line}" unless current_file_diff.nil?
         end
       end
       impacted_nodes, impacted_services, impact_global = platform.impacts_from files_diffs

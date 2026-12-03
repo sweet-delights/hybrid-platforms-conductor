@@ -16,7 +16,7 @@ module HybridPlatformsConductor
           # Flatten the paths rules so that we can spot inconsistencies in configuration
           @config.aggregate_files_rules(@nodes_handler, @node, file_system_type: :hdfs).to_h do |path, rule_info|
             [
-              "if sudo#{rule_info[:context][:sudo_user] ? " -u #{rule_info[:context][:sudo_user]}" : ''} hdfs dfs -ls \"#{path}\" ; then echo 1 ; else echo 0 ; fi",
+              "if sudo#{" -u #{rule_info[:context][:sudo_user]}" if rule_info[:context][:sudo_user]} hdfs dfs -ls \"#{path}\" ; then echo 1 ; else echo 0 ; fi",
               {
                 validator: proc do |stdout, stderr|
                   case stdout.last

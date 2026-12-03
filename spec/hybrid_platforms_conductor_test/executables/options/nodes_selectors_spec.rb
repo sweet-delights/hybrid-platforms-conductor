@@ -6,7 +6,7 @@ describe 'executables\' nodes selection options' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_nodes_selector_options(&block)
+  def with_test_platform_for_nodes_selector_options(&)
     with_test_platforms(
       {
         'platform_1' => {
@@ -24,7 +24,7 @@ describe 'executables\' nodes selection options' do
           }
         }
       },
-      &block
+      &
     )
   end
 

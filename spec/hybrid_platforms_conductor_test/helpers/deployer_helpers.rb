@@ -14,7 +14,7 @@ module HybridPlatformsConductorTest
         expect(action[:scp].size).to eq 1
         expect(action[:scp].first[0]).to match(%r{^.+/mutex_dir$})
         expect(action[:scp].first[1]).to eq '.'
-        expect(action[:remote_bash]).to eq "while ! #{sudo ? "#{sudo} " : ''}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
+        expect(action[:remote_bash]).to eq "while ! #{"#{sudo} " if sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
       end
 
       # Expect a given action to be releasing the mutex on a given node
@@ -24,7 +24,7 @@ module HybridPlatformsConductorTest
       # * *node* (String): The concerned node
       # * *sudo* (String or nil): sudo supposed to be used, or nil if none [default: 'sudo -u root']
       def expect_action_to_unlock_node(action, _node, sudo: 'sudo -u root')
-        expect(action).to eq(remote_bash: "#{sudo ? "#{sudo} " : ''}./mutex_dir unlock /tmp/hybrid_platforms_conductor_deploy_lock")
+        expect(action).to eq(remote_bash: "#{"#{sudo} " if sudo}./mutex_dir unlock /tmp/hybrid_platforms_conductor_deploy_lock")
       end
 
       # Expect a given set of actions to be a deployment
@@ -292,7 +292,7 @@ module HybridPlatformsConductorTest
       # * *block* (Proc): Code called once the platform is ready for testing the deployer
       #   * Parameters::
       #     * *repository* (String): Path to the repository
-      def with_platform_to_retry_deploy(nodes_info: { nodes: { 'node' => { services: %w[service] } } }, &block)
+      def with_platform_to_retry_deploy(nodes_info: { nodes: { 'node' => { services: %w[service] } } }, &)
         with_platform_to_deploy(
           nodes_info: nodes_info,
           expect_default_actions: false,
@@ -312,7 +312,7 @@ module HybridPlatformsConductorTest
             ]
           end
           ",
-          &block
+          &
         )
       end
 

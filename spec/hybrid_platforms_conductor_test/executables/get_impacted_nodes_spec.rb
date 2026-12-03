@@ -6,7 +6,7 @@ describe 'get_impacted_nodes executable' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_get_impacted_nodes(&block)
+  def with_test_platform_for_get_impacted_nodes(&)
     with_test_platform(
       {
         nodes: {
@@ -14,7 +14,7 @@ describe 'get_impacted_nodes executable' do
           'node2' => { services: %w[service2] }
         }
       },
-      &block
+      &
     )
   end
 

@@ -117,7 +117,7 @@ module HybridPlatformsConductor
     # * *message* (String): The error message
     # * *details* (String or nil): Additional details, or nil if none [default = nil]
     def error(message, details = nil)
-      log_error "[ #{self} ] - #{message}#{details.nil? ? '' : "\n#{details}"}" if @expected_failure.nil?
+      log_error "[ #{self} ] - #{message}#{"\n#{details}" unless details.nil?}" if @expected_failure.nil?
       @errors << message
     end
 

@@ -15,7 +15,7 @@ module HybridPlatformsConductor
     # * *block* (Proc): The code called for each node being iterated on.
     #   * Parameters::
     #     * *element* (Object): The object
-    def for_each_element_in(list, parallel: false, nbr_threads_max: nil, progress: 'Process', &block)
+    def for_each_element_in(list, parallel: false, nbr_threads_max: nil, progress: 'Process', &)
       if parallel
         # Threads to wait for
         threads_to_join = []
@@ -84,7 +84,7 @@ module HybridPlatformsConductor
         threads_to_join.each(&:join)
       else
         # Execute synchronously
-        list.each(&block)
+        list.each(&)
       end
     end
 

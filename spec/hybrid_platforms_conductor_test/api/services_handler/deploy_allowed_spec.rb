@@ -8,14 +8,14 @@ describe HybridPlatformsConductor::ServicesHandler do
     # * *block* (Proc): Code called when platform is setup
     #   * Parameters::
     #     * *repository* (String): Platform repository path
-    def with_test_platform_for_services_test(&block)
+    def with_test_platform_for_services_test(&)
       with_test_platform(
         {
           nodes: { 'node1' => { services: %w[service1] }, 'node2' => {}, 'node3' => {} },
           deployable_services: %w[service1]
         },
         as_git: true,
-        &block
+        &
       )
     end
 

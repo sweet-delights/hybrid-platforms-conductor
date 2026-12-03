@@ -6,7 +6,7 @@ describe 'executables\' common options' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_common_options(&block)
+  def with_test_platform_for_common_options(&)
     with_test_platform(
       {
         nodes: { 'node1' => { meta: { host_ip: '192.168.42.42' }, services: ['node1_service'] } },
@@ -14,7 +14,7 @@ describe 'executables\' common options' do
       },
       as_git: true,
       additional_config: 'send_logs_to :test_log',
-      &block
+      &
     )
   end
 

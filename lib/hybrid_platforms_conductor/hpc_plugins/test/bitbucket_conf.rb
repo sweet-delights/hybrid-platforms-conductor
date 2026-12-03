@@ -120,7 +120,7 @@ module HybridPlatformsConductor
               assert_equal(
                 reviewers_found,
                 true,
-                "[#{repo_id}] - Missing mandatory reviewers among #{mandatory_default_reviewers.join(', ')}#{required_approvers.nil? ? '' : " with a minimum of #{required_approvers} approvals"} from any branch to any branch"
+                "[#{repo_id}] - Missing mandatory reviewers among #{mandatory_default_reviewers.join(', ')}#{" with a minimum of #{required_approvers} approvals" unless required_approvers.nil?} from any branch to any branch"
               )
             end
             # Make sure the repository has master being tagged correctly

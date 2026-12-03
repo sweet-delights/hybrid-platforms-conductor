@@ -132,7 +132,7 @@ module HybridPlatformsConductor
               stdout_idx = stdout_lines.index(MARKER_STDOUT)
               stderr_idx = stdout_lines.index(MARKER_STDERR)
               deploy_info = {}
-              stdout_lines[0..stdout_idx - 1].each do |line|
+              stdout_lines[0..(stdout_idx - 1)].each do |line|
                 if line =~ /^([^:]+): (.+)$/
                   key_str = Regexp.last_match(1)
                   value = Regexp.last_match(2)
@@ -166,8 +166,8 @@ module HybridPlatformsConductor
                 services: services,
                 deployment_info: deploy_info,
                 exit_status: exit_status =~ /^\d+$/ ? Integer(exit_status) : exit_status.to_sym,
-                stdout: stdout_lines[stdout_idx + 1..stderr_idx - 1].join("\n"),
-                stderr: stdout_lines[stderr_idx + 1..].join("\n")
+                stdout: stdout_lines[(stdout_idx + 1)..(stderr_idx - 1)].join("\n"),
+                stderr: stdout_lines[(stderr_idx + 1)..].join("\n")
               }
             end
           end

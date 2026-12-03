@@ -88,7 +88,7 @@ module HybridPlatformsConductorTest
             repositories.map do |platform, dir|
               platform_type = platforms_info[platform].key?(:platform_type) ? platforms_info[platform][:platform_type] : :test
               platform_types << platform_type unless platform_types.include?(platform_type)
-              "#{platform_type}_platform path: '#{dir}'#{platforms_info[platform].key?(:name) ? ", name: '#{platforms_info[platform][:name]}'" : ''}"
+              "#{platform_type}_platform path: '#{dir}'#{", name: '#{platforms_info[platform][:name]}'" if platforms_info[platform].key?(:name)}"
             end.join("\n") + "\n#{additional_config}"
           ) do
             register_platform_handlers(platform_types.to_h do |platform_type|

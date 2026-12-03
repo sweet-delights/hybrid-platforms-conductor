@@ -499,7 +499,7 @@ class ProxmoxWaiter
     if hpc_marker_idx.nil?
       {}
     else
-      vm_description_lines[hpc_marker_idx + 1..].to_h do |line|
+      vm_description_lines[(hpc_marker_idx + 1)..].to_h do |line|
         property, value = line.split(': ')
         [property.to_sym, value]
       end
@@ -654,7 +654,7 @@ class ProxmoxWaiter
   # * String: The task status
   def task_status(pve_node, task)
     status_info = @proxmox.get("nodes/#{pve_node}/tasks/#{task}/status")
-    "#{status_info['status']}#{status_info['exitstatus'] ? ":#{status_info['exitstatus']}" : ''}"
+    "#{status_info['status']}#{":#{status_info['exitstatus']}" if status_info['exitstatus']}"
   end
 
   # Get a path from the API it returns its JSON result.

@@ -85,7 +85,7 @@ describe HybridPlatformsConductor::Deployer do
             expect_calls_to_kpscript(
               mock_databases.map do |database, xml|
                 [
-                  %r{/path/to/kpscript "#{Regexp.escape(database)}"#{mock_keepass_password.nil? ? '' : " -pw:\"#{Regexp.escape(mock_keepass_password)}\""}#{expect_password_enc.nil? ? '' : " -pw-enc:\"#{Regexp.escape(expect_password_enc)}\""}#{expect_key_file.nil? ? '' : " -keyfile:\"#{Regexp.escape(expect_key_file)}\""} -c:Export -Format:"KeePass XML \(2.x\)" -OutFile:"/tmp/.+"},
+                  %r{/path/to/kpscript "#{Regexp.escape(database)}"#{" -pw:\"#{Regexp.escape(mock_keepass_password)}\"" unless mock_keepass_password.nil?}#{" -pw-enc:\"#{Regexp.escape(expect_password_enc)}\"" unless expect_password_enc.nil?}#{" -keyfile:\"#{Regexp.escape(expect_key_file)}\"" unless expect_key_file.nil?} -c:Export -Format:"KeePass XML \(2.x\)" -OutFile:"/tmp/.+"},
                   {
                     stdout: 'OK: Operation completed successfully.',
                     xml: xml

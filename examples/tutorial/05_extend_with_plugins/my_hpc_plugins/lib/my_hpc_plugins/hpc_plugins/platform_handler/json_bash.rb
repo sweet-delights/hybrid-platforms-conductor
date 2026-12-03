@@ -75,7 +75,7 @@ module MyHpcPlugins
           # The use_why_run switch is on if the deployment should just be simulated.
           # Those actions (bash commands, scp of files, ruby code...) should be thread safe as they can be executed in parallel with other deployment actions for other nodes in case of a concurrent deployment on several nodes.
           # In our case it's very simple: we just call our bash script on the node's hostname.
-          [{ bash: "#{repository_path}/install-#{service}.bash #{@nodes_handler.get_hostname_of(node)} #{use_why_run ? 'check' : ''}" }]
+          [{ bash: "#{repository_path}/install-#{service}.bash #{@nodes_handler.get_hostname_of(node)} #{'check' if use_why_run}" }]
         end
 
         # Parse stdout and stderr of a given deploy run and get the list of tasks with their status
@@ -91,7 +91,7 @@ module MyHpcPlugins
         #     * *:changed*: The task has been changed
         #     * *:identical*: The task has not been changed
         #   * *diffs* (String): Differences, if any
-        def parse_deploy_output(stdout, stderr)
+        def parse_deploy_output(stdout, _stderr)
           # In our case our bash scripts return the last line as a status, so use it.
           [{
             name: 'Install tool',

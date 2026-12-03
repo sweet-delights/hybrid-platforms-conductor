@@ -288,7 +288,7 @@ module HybridPlatformsConductor
           output: stdout_log_device.is_a?(ProgressBarLogDevice) ? $stdout : stdout_log_device,
           title: 'Initializing...',
           total: nbr_total,
-          format: "#{name ? "#{name} " : ''}[%j%%] - |%bC%i| - [ %t ]",
+          format: "#{"#{name} " if name}[%j%%] - |%bC%i| - [ %t ]",
           progress_mark: ' ',
           remainder_mark: '-'
         )

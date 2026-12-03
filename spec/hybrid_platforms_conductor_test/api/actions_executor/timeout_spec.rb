@@ -6,8 +6,8 @@ describe HybridPlatformsConductor::ActionsExecutor do
     #
     # Parameters::
     # * *block* (Proc): Code called with platform setup
-    def with_test_platform_for_timeouts_tests(&block)
-      with_test_platform_for_executor(nodes: { 'node' => {} }, &block)
+    def with_test_platform_for_timeouts_tests(&)
+      with_test_platform_for_executor(nodes: { 'node' => {} }, &)
     end
 
     it 'executes an action without timeout' do

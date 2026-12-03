@@ -161,7 +161,7 @@ module HybridPlatformsConductor
         remaining_timeout -= Time.now - start_time
         break if remaining_timeout <= 0
       end
-      log_debug "[ #{@node}/#{@environment} ] - #{instance_ip}:#{port} is#{port_listening ? '' : ' not'} opened."
+      log_debug "[ #{@node}/#{@environment} ] - #{instance_ip}:#{port} is#{' not' unless port_listening} opened."
       port_listening
     end
 

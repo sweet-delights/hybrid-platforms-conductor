@@ -218,8 +218,8 @@ module HybridPlatformsConductor
         # * *block* (Proc): Code called with the connections prepared.
         #   * Parameters::
         #     * *connected_nodes* (Array<String>): The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
-        def with_connection_to(nodes, no_exception: false, &block)
-          with_ssh_master_to(nodes, no_exception: no_exception, &block)
+        def with_connection_to(nodes, no_exception: false, &)
+          with_ssh_master_to(nodes, no_exception: no_exception, &)
         end
 
         # Integer: Max size for an argument that can be executed without getting through an intermediary file
@@ -328,12 +328,12 @@ module HybridPlatformsConductor
                 --create \
                 --gzip \
                 --file - \
-                #{owner.nil? ? '' : "--owner #{owner}"} \
-                #{group.nil? ? '' : "--group #{group}"} \
+                #{"--owner #{owner}" unless owner.nil?} \
+                #{"--group #{group}" unless group.nil?} \
                 #{File.basename(from)} | \
               #{ssh_exec} \
                 #{ssh_url} \
-                "#{need_sudo ? @actions_executor.sudo_prefix(@node) : ''}tar \
+                "#{@actions_executor.sudo_prefix(@node) if need_sudo}tar \
                   --extract \
                   --gunzip \
                   --file - \
@@ -374,7 +374,7 @@ module HybridPlatformsConductor
             # GATEWAYS #
             ############
 
-            #{@ssh_gateways_conf.nil? || !@config.known_gateways.include?(@ssh_gateways_conf) ? '' : @config.ssh_for_gateway(@ssh_gateways_conf, ssh_exec: ssh_exec, user: @ssh_user)}
+            #{@config.ssh_for_gateway(@ssh_gateways_conf, ssh_exec: ssh_exec, user: @ssh_user) unless @ssh_gateways_conf.nil? || !@config.known_gateways.include?(@ssh_gateways_conf)}
 
             #############
             # ENDPOINTS #
@@ -415,9 +415,9 @@ module HybridPlatformsConductor
               User #{@ssh_user}
               # Default control socket path to be used when multiplexing SSH connections
               ControlPath #{control_master_file('%h', '%p', '%r')}
-              #{open_ssh_major_version >= 7 && open_ssh_major_version < 9 ? 'PubkeyAcceptedKeyTypes +ssh-dss' : ''}
-              #{known_hosts_file.nil? ? '' : "UserKnownHostsFile #{known_hosts_file}"}
-              #{@ssh_strict_host_key_checking ? '' : 'StrictHostKeyChecking no'}
+              #{'PubkeyAcceptedKeyTypes +ssh-dss' if open_ssh_major_version >= 7 && open_ssh_major_version < 9}
+              #{"UserKnownHostsFile #{known_hosts_file}" unless known_hosts_file.nil?}
+              #{'StrictHostKeyChecking no' unless @ssh_strict_host_key_checking}
 
           EO_SSH_CONFIG
           config_content
@@ -550,7 +550,7 @@ module HybridPlatformsConductor
                         end
                       else
                         # Create the control master
-                        ssh_control_master_start_cmd = "#{ssh_exec}#{@passwords.key?(node) || @auth_password ? '' : ' -o BatchMode=yes'} -o ControlMaster=yes -o ControlPersist=yes #{ssh_url} true"
+                        ssh_control_master_start_cmd = "#{ssh_exec}#{' -o BatchMode=yes' unless @passwords.key?(node) || @auth_password} -o ControlMaster=yes -o ControlPersist=yes #{ssh_url} true"
                         idx_try = 0
                         loop do
                           exit_status, _stdout, stderr = @cmd_runner.run_cmd ssh_control_master_start_cmd, log_to_stdout: log_debug?, no_exception: true, timeout: timeout
@@ -716,7 +716,7 @@ module HybridPlatformsConductor
               # TODO: Make a mechanism that uses sshpass and the correct password only for the correct hostname (this requires parsing ssh parameters $*).
               # Current implementation is much simpler: it uses sshpass if at least 1 password is needed, and always uses the first password.
               # So far it is enough for our usage as we intend to use this only when deploying first time using root account, and all root accounts will have the same password.
-              file.puts "#{@passwords.empty? ? '' : "sshpass -p#{@passwords.first[1]} "}ssh -F #{ssh_conf_file} $*"
+              file.puts "#{"sshpass -p#{@passwords.first[1]} " unless @passwords.empty?}ssh -F #{ssh_conf_file} $*"
             end
             File.write(ssh_conf_file, ssh_config(ssh_exec: ssh_exec_file, known_hosts_file: known_hosts_file, nodes: nodes))
             # Make sure all host keys are setup in the known hosts file
