@@ -39,7 +39,7 @@ def gen_mermaid(file)
         Tempfile.create('mermaid') do |mermaid_file|
           mermaid_file.write(mermaid_content.join("\n"))
           mermaid_file.flush
-          mmdc_cmd = "./node_modules/.bin/mmdc -p #{@puppeteer_conf} -i #{mermaid_file.path} -o #{gen_file} -w 2048"
+          mmdc_cmd = "./node_modules/.bin/mmdc -p #{@puppeteer_conf} -i #{mermaid_file.path} -o #{gen_file} --size 2048"
           raise "Error while running mmdc: #{mmdc_cmd}" unless system mmdc_cmd
         end
         markdown.concat [
