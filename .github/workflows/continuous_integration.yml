@@ -20,7 +20,7 @@ jobs:
         run: sudo apt install sshpass
 
       - name: Install Node
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v7
 
       - name: Install Mermaid
         run: npm install @mermaid-js/mermaid-cli
@@ -67,7 +67,7 @@ jobs:
           bundler-cache: true
 
       - name: Install Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
 
       - name: Install Mermaid
         run: npm install @mermaid-js/mermaid-cli
