@@ -100,6 +100,10 @@ module HybridPlatformsConductor
         #   String
         attr_accessor :ssh_user
 
+        # Port to be forced for SSH connections, or nil to use the nodes' metadata. [default: nil]
+        # Integer, nil
+        attr_accessor :ssh_port
+
         # Do we use strict host key checking in our SSH commands? [default: true]
         # Boolean
         attr_accessor :ssh_strict_host_key_checking

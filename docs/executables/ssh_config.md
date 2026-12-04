@@ -50,6 +50,8 @@ Connector ssh options:
     -g, --ssh-gateway-user USER      Name of the gateway user to be used by the gateways. Can also be set from environment variable hpc_ssh_gateway_user. Defaults to ubradm.
     -j, --ssh-no-control-master      If used, don't create SSH control masters for connections.
     -q, --ssh-no-host-key-checking   If used, don't check for SSH host keys.
+        --ssh-port PORT_NUMBER       If used, then force SSH to use a given port number. Useful for first time setups when SSH port is different from CMDB data.
+        --ssh-rsa                    If used, then expect SSH connections to accept old ssh-rsa algorithm.
     -u, --ssh-user USER              Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)
     -w, --password                   If used, then expect SSH connections to ask for a password.
     -y GATEWAYS_CONF,                Name of the gateways configuration to be used. Can also be set from environment variable hpc_ssh_gateways_conf.
