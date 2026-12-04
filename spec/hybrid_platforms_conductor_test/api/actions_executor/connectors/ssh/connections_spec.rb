@@ -234,7 +234,12 @@ describe HybridPlatformsConductor::ActionsExecutor do
             expect do
               test_connector.with_connection_to(%w[node1 node2
                                                    node3])
-            end.to raise_error(%r{^Error while starting SSH Control Master with .+/ssh -o BatchMode=yes -o ControlMaster=yes -o ControlPersist=yes hpc.node2 true: Can't connect to 192.168.42.2$})
+            end.to raise_error(
+              Regexp.new(
+                '^Error while starting SSH Control Master with .+/ssh -o BatchMode=yes -o ControlMaster=yes ' \
+                '-o ControlPersist=yes hpc.node2 true: Can\'t connect to 192.168.42.2$'
+              )
+            )
           end
         end
       end
