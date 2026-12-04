@@ -1,3 +1,11 @@
+# [v34.0.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.0...v34.0.1) (2026-12-04 10:12:18)
+
+### Patches
+
+* [chore: update to Ruby 4, update dependencies, modernize pipeline with Codecov](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/a9e4f2080ee2f77692dc9698e089aba8c6ecd7c1)
+* [chore: Fix Rubocop issues so that Ruby 4 migration gets easier to review](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/e35ebb53d0e07afc17b716591c781fb8940e6640)
+* [fix(ssh): support multi-digit OpenSSH major versions](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/8102a9dc6aa512c5b75f1ddcf3a39bdff7f4cc5e)
+
 # [v34.0.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v33.9.5...v34.0.0) (2025-04-25 22:44:39)
 
 ### Patches

@@ -1,5 +1,5 @@
 module HybridPlatformsConductor
 
-  VERSION = '34.0.0'
+  VERSION = '34.0.1'
 
 end
