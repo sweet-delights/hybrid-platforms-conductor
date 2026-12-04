@@ -2,22 +2,17 @@ require 'erb'
 require 'digest'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for connector plugins
     module Connector
-
       # Connect to node using SSH
       class Ssh < HybridPlatformsConductor::Connector
-
         # Exception raise when a node is not connectable using SSH
         class NotConnectableError < RuntimeError
         end
 
         # Config DSL extension
         module PlatformsDslSsh
-
           # @return [Array<Hash{Symbol => Object}>] List of SSH connection transformations:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
           #   - transform [Proc] Code called to transform SSH connection info (see its `#call` signature):
@@ -69,14 +64,12 @@ module HybridPlatformsConductor
 
           # Context used to evaluate ERB templates, giving access to the binding of the context itself
           module ErbContext
-
             # Get the binding of this context, so that ERB templates can access the context's variables
             #
             # @return [Binding] The binding of this context
             def private_binding
               binding
             end
-
           end
 
           # Get the SSH configuration for a given gateway configuration name and a list of variables that could be used in the gateway template.
@@ -92,7 +85,6 @@ module HybridPlatformsConductor
             end
             ERB.new(@gateways[gateway_conf]).result(erb_context.private_binding)
           end
-
         end
         extend_config_dsl_with PlatformsDslSsh, :init_ssh
 
@@ -163,7 +155,8 @@ module HybridPlatformsConductor
         #
         # @param options_parser [OptionParser] The option parser to complete
         def options_parse(options_parser)
-          options_parser.on('-g', '--ssh-gateway-user USER', "Name of the gateway user to be used by the gateways. Can also be set from environment variable hpc_ssh_gateway_user. Defaults to #{@ssh_gateway_user}.") do |user|
+          options_parser.on('-g', '--ssh-gateway-user USER',
+                            "Name of the gateway user to be used by the gateways. Can also be set from environment variable hpc_ssh_gateway_user. Defaults to #{@ssh_gateway_user}.") do |user|
             @ssh_gateway_user = user
           end
           options_parser.on('-j', '--ssh-no-control-master', 'If used, don\'t create SSH control masters for connections.') do
@@ -172,13 +165,15 @@ module HybridPlatformsConductor
           options_parser.on('-q', '--ssh-no-host-key-checking', 'If used, don\'t check for SSH host keys.') do
             @ssh_strict_host_key_checking = false
           end
-          options_parser.on('-u', '--ssh-user USER', 'Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)') do |user|
+          options_parser.on('-u', '--ssh-user USER',
+                            'Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)') do |user|
             @ssh_user = user
           end
           options_parser.on('-w', '--password', 'If used, then expect SSH connections to ask for a password.') do
             @auth_password = true
           end
-          options_parser.on('-y', '--ssh-gateways-conf GATEWAYS_CONF', 'Name of the gateways configuration to be used. Can also be set from environment variable hpc_ssh_gateways_conf.') do |gateway|
+          options_parser.on('-y', '--ssh-gateways-conf GATEWAYS_CONF',
+                            'Name of the gateways configuration to be used. Can also be set from environment variable hpc_ssh_gateways_conf.') do |gateway|
             @ssh_gateways_conf = gateway.to_sym
           end
         end
@@ -191,7 +186,9 @@ module HybridPlatformsConductor
           raise 'No SSH user name specified. Please use --ssh-user option or hpc_ssh_user environment variable to set it.' if @ssh_user.nil? || @ssh_user.empty?
 
           known_gateways = @config.known_gateways
-          raise "Unknown gateway configuration provided: #{@ssh_gateways_conf}. Possible values are: #{known_gateways.join(', ')}." if !@ssh_gateways_conf.nil? && !known_gateways.include?(@ssh_gateways_conf)
+          return unless !@ssh_gateways_conf.nil? && !known_gateways.include?(@ssh_gateways_conf)
+
+          raise "Unknown gateway configuration provided: #{@ssh_gateways_conf}. Possible values are: #{known_gateways.join(', ')}."
         end
 
         # Select nodes where this connector can connect.
@@ -539,14 +536,16 @@ module HybridPlatformsConductor
                         ssh_control_master_start_cmd = "#{ssh_exec}#{' -o BatchMode=yes' unless @passwords.key?(node) || @auth_password} -o ControlMaster=yes -o ControlPersist=yes #{ssh_url} true"
                         idx_try = 0
                         loop do
-                          exit_status, _stdout, stderr = @cmd_runner.run_cmd ssh_control_master_start_cmd, log_to_stdout: log_debug?, no_exception: true, timeout: timeout
+                          exit_status, _stdout, stderr = @cmd_runner.run_cmd ssh_control_master_start_cmd, log_to_stdout: log_debug?, no_exception: true,
+                                                                                                           timeout: timeout
                           break if exit_status.zero?
 
                           if stderr =~ /System is booting up/
                             if idx_try == MAX_RETRIES_FOR_BOOT
                               break if no_exception
 
-                              raise ActionsExecutor::ConnectionError, "Tried #{idx_try} times to create SSH Control Master with #{ssh_control_master_start_cmd} but system says it's booting up."
+                              raise ActionsExecutor::ConnectionError,
+                                    "Tried #{idx_try} times to create SSH Control Master with #{ssh_control_master_start_cmd} but system says it's booting up."
                             end
                             # Wait a bit and try again
                             idx_try += 1
@@ -555,7 +554,8 @@ module HybridPlatformsConductor
                           elsif no_exception
                             break
                           else
-                            raise ActionsExecutor::ConnectionError, "Error while starting SSH Control Master with #{ssh_control_master_start_cmd}: #{stderr.strip}"
+                            raise ActionsExecutor::ConnectionError,
+                                  "Error while starting SSH Control Master with #{ssh_control_master_start_cmd}: #{stderr.strip}"
                           end
                         end
                       end
@@ -571,7 +571,8 @@ module HybridPlatformsConductor
                       # Test that it is working
                       ssh_control_master_check_cmd = "#{ssh_exec} -O check #{ssh_url}"
                       begin
-                        exit_status, _stdout, _stderr = @cmd_runner.run_cmd ssh_control_master_check_cmd, log_to_stdout: log_debug?, no_exception: no_exception, timeout: timeout
+                        exit_status, _stdout, _stderr = @cmd_runner.run_cmd ssh_control_master_check_cmd, log_to_stdout: log_debug?,
+                                                                                                          no_exception: no_exception, timeout: timeout
                       rescue CmdRunner::UnexpectedExitCodeError
                         raise ActionsExecutor::ConnectionError, "Error while checking SSH Control Master with #{ssh_control_master_check_cmd}"
                       end
@@ -602,14 +603,17 @@ module HybridPlatformsConductor
                   user_locks.each do |node, user_id|
                     with_lock_on_control_master_for(node, user_id: user_id) do |current_users, current_user_id|
                       ssh_url = "hpc.#{node}"
-                      log_warn "[ ControlMaster - #{ssh_url} ] - Current process/thread was not part of the ControlMaster users anymore whereas it should have been" unless current_users.include?(current_user_id)
+                      unless current_users.include?(current_user_id)
+                        log_warn "[ ControlMaster - #{ssh_url} ] - Current process/thread was not part of the ControlMaster users anymore whereas it should have been"
+                      end
                       remaining_users = current_users - [current_user_id]
                       if remaining_users.empty?
                         # Stop the ControlMaster
                         log_debug "[ ControlMaster - #{ssh_url} ] - Stopping ControlMaster..."
                         # Dumb verbose ssh! Tricky trick to just silence what is useless.
                         # Don't fail if the connection close fails (but still log the error), as it can be seen as only a warning: it means the connection was closed anyway.
-                        @cmd_runner.run_cmd "#{ssh_exec_for(node)} -O exit #{ssh_url} 2>&1 | grep -v 'Exit request sent.'", log_to_stdout: log_debug?, expected_code: 1, timeout: timeout, no_exception: true
+                        @cmd_runner.run_cmd "#{ssh_exec_for(node)} -O exit #{ssh_url} 2>&1 | grep -v 'Exit request sent.'", log_to_stdout: log_debug?,
+                                                                                                                            expected_code: 1, timeout: timeout, no_exception: true
                         log_debug "[ ControlMaster - #{ssh_url} ] - ControlMaster stopped"
                         # Uncomment if you want to test that the connection has been closed
                         # @cmd_runner.run_cmd "#{ssh_exec_for(node)} -O check #{ssh_url}", log_to_stdout: log_debug?, expected_code: 255, timeout: timeout
@@ -690,7 +694,9 @@ module HybridPlatformsConductor
             ssh_conf_file = "#{platforms_ssh_dir}/ssh_config"
             ssh_exec_file = "#{platforms_ssh_dir}/ssh"
             known_hosts_file = "#{platforms_ssh_dir}/known_hosts"
-            raise 'sshpass is not installed. Can\'t use automatic passwords handling without it. Please install it.' if !@passwords.empty? && !ssh_pass_installed?
+            if !@passwords.empty? && !ssh_pass_installed?
+              raise 'sshpass is not installed. Can\'t use automatic passwords handling without it. Please install it.'
+            end
 
             File.open(ssh_exec_file, 'w+', 0o700) do |file|
               file.puts "#!#{env_system_path} bash"
@@ -781,11 +787,7 @@ module HybridPlatformsConductor
           end
           aliases
         end
-
       end
-
     end
-
   end
-
 end

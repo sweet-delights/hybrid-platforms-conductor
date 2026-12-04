@@ -1,5 +1,4 @@
 describe 'check-node executable' do
-
   # Setup a platform for check-node tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -27,5 +26,4 @@ describe 'check-node executable' do
       expect { run 'check-node' }.to raise_error(RuntimeError, 'No node selected. Please use --node option to set at least one.')
     end
   end
-
 end

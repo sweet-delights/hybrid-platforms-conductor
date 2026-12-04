@@ -5,14 +5,10 @@ require 'hybrid_platforms_conductor/bitbucket'
 require 'hybrid_platforms_conductor/common_config_dsl/bitbucket'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Check that all repositories have a correct Jenkins CI configuration.
       class JenkinsCiConf < HybridPlatformsConductor::Test
-
         extend_config_dsl_with CommonConfigDsl::Bitbucket, :init_bitbucket
 
         include Credentials
@@ -26,7 +22,8 @@ module HybridPlatformsConductor
             else
               with_credentials_for(:jenkins_ci, resource: repo_info[:jenkins_ci_url]) do |jenkins_user, jenkins_password|
                 # Get its config
-                doc = Nokogiri::XML(URI.parse("#{repo_info[:jenkins_ci_url]}/config.xml").open(http_basic_authentication: [jenkins_user, jenkins_password&.to_unprotected]).read)
+                doc = Nokogiri::XML(URI.parse("#{repo_info[:jenkins_ci_url]}/config.xml").open(http_basic_authentication: [jenkins_user,
+                                                                                                                           jenkins_password&.to_unprotected]).read)
                 # Check that this job builds the correct Bitbucket repository
                 assert_equal(
                   doc.xpath('/org.jenkinsci.plugins.workflow.multibranch.WorkflowMultiBranchProject/sources/data/jenkins.branch.BranchSource/source/serverUrl').text,
@@ -49,11 +46,7 @@ module HybridPlatformsConductor
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

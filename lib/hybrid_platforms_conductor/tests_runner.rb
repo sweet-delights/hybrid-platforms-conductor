@@ -8,10 +8,8 @@ require 'hybrid_platforms_conductor/test'
 require 'hybrid_platforms_conductor/test_report'
 
 module HybridPlatformsConductor
-
   # Class running tests
   class TestsRunner
-
     include ParallelThreads
     include LoggerHelpers
 
@@ -96,30 +94,36 @@ module HybridPlatformsConductor
     def options_parse(options_parser)
       options_parser.separator ''
       options_parser.separator 'Tests runner options:'
-      options_parser.on('-i', '--tests-list FILE_NAME', 'Specify a tests file name. The file should contain a list of tests name (1 per line). Can be used several times.') do |file_name|
+      options_parser.on('-i', '--tests-list FILE_NAME',
+                        'Specify a tests file name. The file should contain a list of tests name (1 per line). Can be used several times.') do |file_name|
         @tests.concat(
-          File.read(file_name).
-            split("\n").
-            reject { |line| line.strip.empty? || line =~ /^#.+/ }.
-            map(&:to_sym)
+          File.read(file_name)
+            .split("\n")
+            .reject { |line| line.strip.empty? || line =~ /^#.+/ }
+            .map(&:to_sym)
         )
       end
       options_parser.on('-k', '--skip-run', 'Skip running the check-node commands for real, and just analyze existing run logs.') do
         @skip_run = true
       end
-      options_parser.on('-r', '--report REPORT', "Specify a report name. Can be used several times. Can be all for all reports. Possible values: #{@reports_plugins.keys.sort.join(', ')} (defaults to stdout).") do |report|
+      options_parser.on('-r', '--report REPORT',
+                        "Specify a report name. Can be used several times. Can be all for all reports. Possible values: #{@reports_plugins.keys.sort.join(', ')} (defaults to stdout).") do |report|
         @reports << report.to_sym
       end
-      options_parser.on('-t', '--test TEST', "Specify a test name. Can be used several times. Can be all for all tests. Possible values: #{@tests_plugins.keys.sort.join(', ')} (defaults to all).") do |test_name|
+      options_parser.on('-t', '--test TEST',
+                        "Specify a test name. Can be used several times. Can be all for all tests. Possible values: #{@tests_plugins.keys.sort.join(', ')} (defaults to all).") do |test_name|
         @tests << test_name.to_sym
       end
-      options_parser.on('--max-threads-connections NBR_THREADS', "Specify the max number of threads to parallelize tests connecting on nodes (defaults to #{@max_threads_connection_on_nodes}).") do |nbr_threads|
+      options_parser.on('--max-threads-connections NBR_THREADS',
+                        "Specify the max number of threads to parallelize tests connecting on nodes (defaults to #{@max_threads_connection_on_nodes}).") do |nbr_threads|
         @max_threads_connection_on_nodes = Integer(nbr_threads)
       end
-      options_parser.on('--max-threads-nodes NBR_THREADS', "Specify the max number of threads to parallelize tests at node level (defaults to #{@max_threads_nodes}).") do |nbr_threads|
+      options_parser.on('--max-threads-nodes NBR_THREADS',
+                        "Specify the max number of threads to parallelize tests at node level (defaults to #{@max_threads_nodes}).") do |nbr_threads|
         @max_threads_nodes = Integer(nbr_threads)
       end
-      options_parser.on('--max-threads-platforms NBR_THREADS', "Specify the max number of threads to parallelize tests at platform level (defaults to #{@max_threads_platforms}).") do |nbr_threads|
+      options_parser.on('--max-threads-platforms NBR_THREADS',
+                        "Specify the max number of threads to parallelize tests at platform level (defaults to #{@max_threads_platforms}).") do |nbr_threads|
         @max_threads_platforms = Integer(nbr_threads)
       end
     end
@@ -480,7 +484,10 @@ module HybridPlatformsConductor
                 stdout_lines = cmd_stdout.split("\n")
                 # Last line of stdout is the return code
                 return_code = stdout_lines.empty? ? :command_cant_run : Integer(stdout_lines.last)
-                test.error "Command '#{cmd}' returned error code #{return_code}", "----- STDOUT:\n#{stdout_lines[0..-2].join("\n")}\n----- STDERR:\n#{cmd_stderr}" unless return_code.zero?
+                unless return_code.zero?
+                  test.error "Command '#{cmd}' returned error code #{return_code}",
+                             "----- STDOUT:\n#{stdout_lines[0..-2].join("\n")}\n----- STDERR:\n#{cmd_stderr}"
+                end
                 test_info[:validator].call(stdout_lines[0..-2], cmd_stderr.split("\n"), return_code)
               end
             end
@@ -574,7 +581,5 @@ module HybridPlatformsConductor
         true
       end
     end
-
   end
-
 end

@@ -1,15 +1,11 @@
 require 'terminal-table'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for test report plugins
     module TestReport
-
       # Report tests results on stdout
       class Stdout < HybridPlatformsConductor::TestReport
-
         # Size of the progress bar, in characters
         PROGRESS_BAR_SIZE = 41
 
@@ -93,7 +89,8 @@ module HybridPlatformsConductor
 
           out '========== Stats by nodes list:'
           out
-          out(Terminal::Table.new(headings: ['List name', '# nodes', '% tested', '% expected success', '% success', '[Expected] '.yellow.bold + '[Error] '.red.bold + '[Success] '.green.bold + '[Non tested]'.white.bold]) do |table|
+          out(Terminal::Table.new(headings: ['List name', '# nodes', '% tested', '% expected success', '% success',
+                                             '[Expected] '.yellow.bold + '[Error] '.red.bold + '[Success] '.green.bold + '[Non tested]'.white.bold]) do |table|
             nodes_by_nodes_list.each do |nodes_list, nodes_info|
               table << [
                 nodes_list,
@@ -113,11 +110,7 @@ module HybridPlatformsConductor
             end
           end)
         end
-
       end
-
     end
-
   end
-
 end

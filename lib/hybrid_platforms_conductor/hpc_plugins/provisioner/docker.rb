@@ -2,14 +2,10 @@ require 'docker-api'
 require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Provisioner
-
       # Provision Docker containers
       class Docker < HybridPlatformsConductor::Provisioner
-
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
@@ -138,11 +134,7 @@ module HybridPlatformsConductor
             *network_settings.fetch('Networks', {}).values.map { |network| network['IPAddress'] }
           ].find { |network_ip| !network_ip.to_s.empty? }
         end
-
       end
-
     end
-
   end
-
 end

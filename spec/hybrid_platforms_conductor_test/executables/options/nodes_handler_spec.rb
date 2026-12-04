@@ -1,5 +1,4 @@
 describe 'executables\' Nodes Handler options' do
-
   # Setup a platform for tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -91,19 +90,18 @@ describe 'executables\' Nodes Handler options' do
           node22
 
           * Known nodes with description:
-          node11 (192.168.42.11) - service1 - 
+          node11 (192.168.42.11) - service1 -#{' '}
           node12 (192.168.42.12) - service1 - Node12 description
-          node13 (192.168.42.13) - service2 - 
-          node14 (192.168.42.14) -  - 
-          node15 (my_host15.my_domain) -  - 
-          node16 (my_host16.my_domain) -  - 
-          node21 (192.168.42.21) - service2, service3 - 
-          node22 (192.168.42.22) - service1 - 
+          node13 (192.168.42.13) - service2 -#{' '}
+          node14 (192.168.42.14) -  -#{' '}
+          node15 (my_host15.my_domain) -  -#{' '}
+          node16 (my_host16.my_domain) -  -#{' '}
+          node21 (192.168.42.21) - service2, service3 -#{' '}
+          node22 (192.168.42.22) - service1 -#{' '}
 
         EO_STDOUT
         expect(stderr).to eq ''
       end
     end
   end
-
 end

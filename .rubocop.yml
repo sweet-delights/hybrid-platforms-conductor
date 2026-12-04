@@ -5,40 +5,12 @@ plugins:
 AllCops:
   NewCops: enable
 
-# Method chaining is more readable with trailing dots.
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: leading, trailing
-Layout/DotPosition:
-  EnforcedStyle: trailing
-
-# Empty lines around blocks is more readable for RSpec contexts
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: empty_lines, no_empty_lines
-Layout/EmptyLinesAroundBlockBody:
-  Enabled: false
-
-# Empty lines around class bodies is more readable
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: empty_lines, empty_lines_except_namespace, empty_lines_special, no_empty_lines, beginning_only, ending_only
-Layout/EmptyLinesAroundClassBody:
-  EnforcedStyle: empty_lines
-
-# Empty lines around module bodies is more readable
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: empty_lines, empty_lines_except_namespace, empty_lines_special, no_empty_lines
-Layout/EmptyLinesAroundModuleBody:
-  EnforcedStyle: empty_lines
-
 # Limiting line length causes often less readable code.
 # Cop supports --auto-correct.
 # Configuration parameters: AutoCorrect, AllowHeredoc, AllowURI, URISchemes, IgnoreCopDirectives, IgnoredPatterns.
 # URISchemes: http, https
 Layout/LineLength:
-  Enabled: false
+  Max: 160
 
 # Prefer clean indentation in method chaining
 # Cop supports --auto-correct.
@@ -53,12 +25,6 @@ Layout/MultilineMethodCallIndentation:
 # SupportedStyles: aligned, indented
 Layout/MultilineOperationIndentation:
   EnforcedStyle: indented
-
-# Trailing whitespaces are allowed in heredocs.
-# Cop supports --auto-correct.
-# Configuration parameters: AllowInHeredoc.
-Layout/TrailingWhitespace:
-  AllowInHeredoc: true
 
 # Empty blocks are perfectly valid, especially in test cases
 # Configuration parameters: AllowComments, AllowEmptyLambdas.
@@ -152,15 +118,15 @@ RSpec:
       - with_test_podman_platform
       - with_test_proxmox_platform
 
-# Executables tests are not linked to a given class/module, so skip this cop for them.
+# Those tests are not linked to a given class/module
 # Configuration parameters: IgnoredMetadata.
 RSpec/DescribeClass:
   Exclude:
     - 'spec/hybrid_platforms_conductor_test/code_quality_spec.rb'
     - 'spec/hybrid_platforms_conductor_test/docs_spec.rb'
     - 'spec/hybrid_platforms_conductor_test/documentation_spec.rb'
-    - 'spec/hybrid_platforms_conductor_test/executables/**/*'
     - 'spec/hybrid_platforms_conductor_test/packaging_spec.rb'
+    - 'spec/hybrid_platforms_conductor_test/executables/**/*'
 
 # Examples can be complex and limiting them might produce useless methods calls complexity
 # Configuration parameters: CountAsOne.

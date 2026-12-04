@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking CMDB plugin HostIp' do
-
     it 'makes sure to have hostname set to compute host_ip' do
       with_test_platform({}) do
         expect(cmdb(:host_ip).property_dependencies[:host_ip]).to eq :hostname
@@ -92,7 +90,5 @@ describe HybridPlatformsConductor::NodesHandler do
         end
       end
     end
-
   end
-
 end

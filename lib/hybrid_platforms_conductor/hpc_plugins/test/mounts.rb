@@ -1,17 +1,12 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Various tests on mounts
       class Mounts < TestOnlyRemoteNode
-
         # Config DSL extension for this test plugin
         module ConfigDslExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of mount rules that should be absent. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
           #   - mount_rules [Hash\\{String => Regexp}] List of rules to check for absence.
@@ -51,7 +46,6 @@ module HybridPlatformsConductor
               nodes_selectors_stack: current_nodes_selectors_stack
             }
           end
-
         end
 
         extend_config_dsl_with ConfigDslExtension, :init_mounts_test
@@ -72,13 +66,22 @@ module HybridPlatformsConductor
               # Check all mount rules
               @nodes_handler.select_confs_for_node(@node, @config.mount_rules_that_should_be_present).each do |mount_rules_info|
                 mount_rules_info[:mount_rules].each do |rule_src, rule_dst|
-                  error "Missing mount matching #{rule_src} => #{rule_dst}", "Mounts: #{JSON.pretty_generate(mounts_info)}" unless mounts_info.any? { |mount_info| mount_matches?(mount_info, rule_src, rule_dst) }
+                  next if mounts_info.any? do |mount_info|
+                    mount_matches?(mount_info, rule_src, rule_dst)
+                  end
+
+                  error "Missing mount matching #{rule_src} => #{rule_dst}",
+                        "Mounts: #{JSON.pretty_generate(mounts_info)}"
                 end
               end
               @nodes_handler.select_confs_for_node(@node, @config.mount_rules_that_should_be_absent).each do |mount_rules_info|
                 mount_rules_info[:mount_rules].each do |rule_src, rule_dst|
                   extra_mounts = mounts_info.select { |mount_info| mount_matches?(mount_info, rule_src, rule_dst) }
-                  error "The following mounts should not be present: #{extra_mounts.map { |mount_info| "#{mount_info[:src]} => #{mount_info[:dst]}" }.join(', ')} as forbidden by the rule #{rule_src} => #{rule_dst}", "Mounts: #{JSON.pretty_generate(mounts_info)}" unless extra_mounts.empty?
+                  next if extra_mounts.empty?
+
+                  error "The following mounts should not be present: #{extra_mounts.map do |mount_info|
+                    "#{mount_info[:src]} => #{mount_info[:dst]}"
+                  end.join(', ')} as forbidden by the rule #{rule_src} => #{rule_dst}", "Mounts: #{JSON.pretty_generate(mounts_info)}"
                 end
               end
             end
@@ -107,11 +110,7 @@ module HybridPlatformsConductor
             (rule_dst.is_a?(Regexp) && mount_info[:dst] =~ rule_dst)
           )
         end
-
       end
-
     end
-
   end
-
 end

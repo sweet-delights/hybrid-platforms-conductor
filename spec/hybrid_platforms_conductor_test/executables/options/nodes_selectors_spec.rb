@@ -1,5 +1,4 @@
 describe 'executables\' nodes selection options' do
-
   # Setup a platform for tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -53,7 +52,6 @@ describe 'executables\' nodes selection options' do
       { git_diff: { platform: 'platform_2', smallest_set: true } }
     ]
   }.each do |args, expected_nodes|
-
     it "resolves '#{args.join(' ')}' into #{expected_nodes.join(', ')}" do
       with_test_platform_for_nodes_selector_options do
         expect(test_deployer).to receive(:deploy_on).with(expected_nodes).and_return({})
@@ -62,7 +60,5 @@ describe 'executables\' nodes selection options' do
         expect(stderr).to eq ''
       end
     end
-
   end
-
 end

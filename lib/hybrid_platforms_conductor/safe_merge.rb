@@ -1,8 +1,6 @@
 module HybridPlatformsConductor
-
   # Provide an easy way to safe-merge hashes
   module SafeMerge
-
     # Safe-merge 2 hashes.
     # Safe-merging is done by:
     #
@@ -29,7 +27,5 @@ module HybridPlatformsConductor
       end
       conflicting_path
     end
-
   end
-
 end

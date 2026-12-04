@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module PluginsHelpers
-
       # Register given plugins for a given plugin type
       #
       # @param plugin_type [Symbol] The plugin type
@@ -40,9 +37,6 @@ module HybridPlatformsConductorTest
           replace: replace
         }
       end
-
     end
-
   end
-
 end

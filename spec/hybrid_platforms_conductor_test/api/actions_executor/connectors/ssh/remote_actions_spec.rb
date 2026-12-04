@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking remote actions' do
-
       it 'executes bash commands remotely' do
         with_test_platform_for_remote_testing(
           expected_cmds: [[%r{.+/ssh hpc\.node /bin/bash <<'HPC_EOF'\nbash_cmd.bash\nHPC_EOF}, proc { [0, 'Bash commands executed on node', ''] }]],
@@ -213,7 +210,9 @@ describe HybridPlatformsConductor::ActionsExecutor do
               %r{^scp -S .+/ssh /path/to/src.file hpc\.node:\./hpc_tmp_scp$},
               proc { [0, '', ''] }
             ],
-            [%r{^\{ cat \| .+/ssh hpc\.node -T; \} <<'HPC_EOF'\nsudo -u root mv \./hpc_tmp_scp/src\.file /remote_path/to/dst\.dir\nHPC_EOF$}, proc { [0, '', ''] }]
+            [%r{^\{ cat \| .+/ssh hpc\.node -T; \} <<'HPC_EOF'\nsudo -u root mv \./hpc_tmp_scp/src\.file /remote_path/to/dst\.dir\nHPC_EOF$}, proc {
+              [0, '', '']
+            }]
           ],
           session_exec: false
         ) do
@@ -229,7 +228,9 @@ describe HybridPlatformsConductor::ActionsExecutor do
               %r{^scp -S .+/ssh /path/to/src.file hpc\.node:\./hpc_tmp_scp$},
               proc { [0, '', ''] }
             ],
-            [%r{^\{ cat \| .+/ssh hpc\.node -T; \} <<'HPC_EOF'\nother_sudo --user root mv \./hpc_tmp_scp/src\.file /remote_path/to/dst\.dir\nHPC_EOF$}, proc { [0, '', ''] }]
+            [%r{^\{ cat \| .+/ssh hpc\.node -T; \} <<'HPC_EOF'\nother_sudo --user root mv \./hpc_tmp_scp/src\.file /remote_path/to/dst\.dir\nHPC_EOF$}, proc {
+              [0, '', '']
+            }]
           ],
           additional_config: <<~'EO_CONFIG',
             sudo_for { |user| "other_sudo --user #{user}" }
@@ -239,9 +240,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           test_connector.remote_copy('/path/to/src.file', '/remote_path/to/dst.dir', sudo: true)
         end
       end
-
     end
-
   end
-
 end

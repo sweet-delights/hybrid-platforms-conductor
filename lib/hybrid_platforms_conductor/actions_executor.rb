@@ -13,10 +13,8 @@ require 'hybrid_platforms_conductor/nodes_handler'
 require 'hybrid_platforms_conductor/plugins'
 
 module HybridPlatformsConductor
-
   # Gives ways to execute actions on the nodes
   class ActionsExecutor
-
     # Error class returned when the issue is due to a connection issue to the node
     class ConnectionError < RuntimeError
     end
@@ -33,7 +31,8 @@ module HybridPlatformsConductor
     # @param config [Config] Config to be used.
     # @param cmd_runner [CmdRunner] Command runner to be used.
     # @param nodes_handler [NodesHandler] Nodes handler to be used.
-    def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr), config: Config.new, cmd_runner: CmdRunner.new, nodes_handler: NodesHandler.new)
+    def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr), config: Config.new, cmd_runner: CmdRunner.new,
+                   nodes_handler: NodesHandler.new)
       init_loggers(logger, logger_stderr)
       @config = config
       @cmd_runner = cmd_runner
@@ -314,7 +313,5 @@ module HybridPlatformsConductor
       end
       [exit_status, stdout, stderr]
     end
-
   end
-
 end

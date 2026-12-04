@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking config DSL' do
-
     it 'adds helpers for master cmdbs' do
       with_test_platform(
         {
@@ -63,7 +61,5 @@ describe HybridPlatformsConductor::NodesHandler do
         expect(test_config.sudo_procs[1][:sudo_proc].call('test_user')).to eq 'alt_sudo2 -q test_user'
       end
     end
-
   end
-
 end

@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ServicesHandler do
-
   context 'when checking preparation for deployment' do
-
     it 'prepares 1 platform' do
       called = false
       with_test_platform(
@@ -272,7 +270,5 @@ describe HybridPlatformsConductor::ServicesHandler do
         )
       end
     end
-
   end
-
 end

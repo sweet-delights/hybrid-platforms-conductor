@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking computation of impacted nodes by a git diff' do
-
     it 'returns all the impacted platform nodes by default' do
       with_test_platforms(
         {
@@ -36,9 +34,14 @@ describe HybridPlatformsConductor::NodesHandler do
     it 'fails when the commit id is invalid' do
       with_test_platform({}, as_git: true) do
         with_cmd_runner_mocked [
-          [%r{cd .+/my_remote_platform && git --no-pager diff --no-color invalid_id}, proc { raise HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Mocked git error due to an invalid commit id' }]
+          [%r{cd .+/my_remote_platform && git --no-pager diff --no-color invalid_id}, proc {
+            raise HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Mocked git error due to an invalid commit id'
+          }]
         ] do
-          expect { test_nodes_handler.impacted_nodes_from_git_diff('my_remote_platform', from_commit: 'invalid_id') }.to raise_error HybridPlatformsConductor::NodesHandler::GitError, 'Mocked git error due to an invalid commit id'
+          expect do
+            test_nodes_handler.impacted_nodes_from_git_diff('my_remote_platform',
+                                                            from_commit: 'invalid_id')
+          end.to raise_error HybridPlatformsConductor::NodesHandler::GitError, 'Mocked git error due to an invalid commit id'
         end
       end
     end
@@ -66,7 +69,7 @@ describe HybridPlatformsConductor::NodesHandler do
                 +++ b/Gemfile
                 @@ -1,3 +1,5 @@
                  source 'http://rubygems.org'
-                 
+                #{' '}
                  gemspec
                 +
                 +gem 'byebug'
@@ -97,7 +100,7 @@ describe HybridPlatformsConductor::NodesHandler do
                 +++ b/Gemfile
                 @@ -1,3 +1,5 @@
                  source 'http://rubygems.org'
-                 
+                #{' '}
                  gemspec
                 +
                 +gem 'byebug'
@@ -298,7 +301,5 @@ describe HybridPlatformsConductor::NodesHandler do
         end
       end
     end
-
   end
-
 end

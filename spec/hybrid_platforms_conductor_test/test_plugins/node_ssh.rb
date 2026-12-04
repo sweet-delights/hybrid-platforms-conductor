@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   module TestPlugins
-
     # Test plugin at node level using SSH
     class NodeSsh < HybridPlatformsConductor::Test
-
       class << self
-
         # List of Bash commands and their corresponding testing code, per node name, per test name
         # Hash{Symbol => Hash{String => Hash{String => Proc}}}
         attr_accessor :node_tests
@@ -18,7 +14,6 @@ module HybridPlatformsConductorTest
         # List of nodes that should only be concerned by this test
         # Array<Symbol>
         attr_accessor :only_on_nodes
-
       end
 
       # Check my_test_plugin.rb.sample documentation for signature details.
@@ -32,9 +27,6 @@ module HybridPlatformsConductorTest
       def self.only_on_platforms
         NodeSsh.only_on_platform_types
       end
-
     end
-
   end
-
 end

@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   # Test log
   class TestLogPlugin < HybridPlatformsConductor::Log
-
     class << self
-
       attr_accessor(*%i[calls mocked_logs])
-
     end
 
     # Get actions to save logs
@@ -96,7 +92,5 @@ module HybridPlatformsConductorTest
         stderr: 'Deployment test stderr'
       }
     end
-
   end
-
 end

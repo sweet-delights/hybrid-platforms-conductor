@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking CMDB plugin HostKeys' do
-
     it 'makes sure to have hostname or host_ip set to compute host_keys' do
       with_test_platform({}) do
         expect(cmdb(:host_keys).property_dependencies[:host_keys].sort).to eq %i[hostname host_ip ssh_port].sort
@@ -19,7 +17,8 @@ describe HybridPlatformsConductor::NodesHandler do
         with_cmd_runner_mocked [
           ['ssh-keyscan -p 22 my_host.my_domain', proc { [0, "my_host.my_domain ssh-rsa fake_host_key\n", ''] }]
         ] do
-          expect(cmdb(:host_keys).get_host_keys(['test_node'], { 'test_node' => { hostname: 'my_host.my_domain' } })).to eq('test_node' => ['ssh-rsa fake_host_key'])
+          expect(cmdb(:host_keys).get_host_keys(['test_node'],
+                                                { 'test_node' => { hostname: 'my_host.my_domain' } })).to eq('test_node' => ['ssh-rsa fake_host_key'])
         end
       end
     end
@@ -29,7 +28,9 @@ describe HybridPlatformsConductor::NodesHandler do
         with_cmd_runner_mocked [
           ['ssh-keyscan -p 666 my_host.my_domain', proc { [0, "my_host.my_domain ssh-rsa fake_host_key\n", ''] }]
         ] do
-          expect(cmdb(:host_keys).get_host_keys(['test_node'], { 'test_node' => { hostname: 'my_host.my_domain', ssh_port: 666 } })).to eq('test_node' => ['ssh-rsa fake_host_key'])
+          expect(cmdb(:host_keys).get_host_keys(['test_node'],
+                                                { 'test_node' => { hostname: 'my_host.my_domain',
+                                                                   ssh_port: 666 } })).to eq('test_node' => ['ssh-rsa fake_host_key'])
         end
       end
     end
@@ -179,7 +180,5 @@ describe HybridPlatformsConductor::NodesHandler do
         end
       end
     end
-
   end
-
 end

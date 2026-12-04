@@ -2,7 +2,6 @@ require 'net/ssh'
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/docker'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
-
   # Setup a test platform with a test Docker image
   #
   # @param environment [String] Environment to use
@@ -122,5 +121,4 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
       expect(instance.state).to eq :missing
     end
   end
-
 end

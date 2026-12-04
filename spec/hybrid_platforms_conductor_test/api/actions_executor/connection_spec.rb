@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connections handling' do
-
     # Get a test platform to test connection, using the test_connector
     #
     # @yield [repository] Code called with platform setup
@@ -206,7 +204,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         end
       end
     end
-
   end
-
 end

@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking actions handling' do
-
     # Instantiate a test platform, with the test action registered in Actions Executor.
     #
     # @yield [repository] Code called with the environment ready
@@ -19,7 +17,9 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     it 'fails to execute an unknown action' do
       with_test_platform_for_actions do
-        expect { test_actions_executor.execute_actions({ 'node1' => { unknown_action: 'Action executed' } }) }.to raise_error(/Unknown action type unknown_action/)
+        expect do
+          test_actions_executor.execute_actions({ 'node1' => { unknown_action: 'Action executed' } })
+        end.to raise_error(/Unknown action type unknown_action/)
       end
     end
 
@@ -113,7 +113,9 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     it 'fails to execute an action on an unknown node' do
       with_test_platform_for_actions do
-        expect { test_actions_executor.execute_actions({ 'unknown_node' => { test_action: 'Action executed' } }) }.to raise_error(RuntimeError, 'Unknown nodes: unknown_node')
+        expect do
+          test_actions_executor.execute_actions({ 'unknown_node' => { test_action: 'Action executed' } })
+        end.to raise_error(RuntimeError, 'Unknown nodes: unknown_node')
         expect(action_executions).to eq []
       end
     end
@@ -222,7 +224,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         )
       end
     end
-
   end
-
 end

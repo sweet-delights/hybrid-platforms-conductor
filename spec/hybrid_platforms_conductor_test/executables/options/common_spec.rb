@@ -1,5 +1,4 @@
 describe 'executables\' common options' do
-
   # Setup a platform for tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -32,9 +31,7 @@ describe 'executables\' common options' do
     # TODO: Add topograph in the tests suite
     # 'topograph' => ['--from', '--node node1', '--to', '--node node1', '--skip-run', '--output', 'graphviz:graph.gv'],
   }.each do |executable, default_options|
-
     context "when checking common options for #{executable}" do
-
       it 'displays its help' do
         with_test_platform_for_common_options do
           exit_code, stdout, stderr = run executable, '--help'
@@ -49,7 +46,9 @@ describe 'executables\' common options' do
           exit_code, _stdout, stderr = run executable, *(['--debug'] + default_options)
           expect(exit_code).to eq 0
           # Make sure to ignore the deployment markers from stderr.
-          expect(stderr.gsub("===== [ node1 / node1_service ] - HPC Service Check ===== Begin\n===== [ node1 / node1_service ] - HPC Service Check ===== End\n", '')).to eq ''
+          expect(stderr.gsub(
+                   "===== [ node1 / node1_service ] - HPC Service Check ===== Begin\n===== [ node1 / node1_service ] - HPC Service Check ===== End\n", ''
+                 )).to eq ''
         end
       end
 
@@ -58,9 +57,6 @@ describe 'executables\' common options' do
           expect { run executable, '--invalid_option' }.to raise_error(RuntimeError, 'invalid option: --invalid_option')
         end
       end
-
     end
-
   end
-
 end

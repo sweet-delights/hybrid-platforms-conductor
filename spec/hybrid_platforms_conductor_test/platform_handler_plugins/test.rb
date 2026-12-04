@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   module PlatformHandlerPlugins
-
     # Fake PlatformHandler that tests can pilot to check that the components of the Conductor behave correctly with plugins
     class Test < HybridPlatformsConductor::PlatformHandler
-
       class << self
-
         # @return [Array<Hash{Symbol => Object}>] Platform properties, per platform name. Pilot this variable in the test cases to tune the behaviour of the TestPlatformHandler instances. Properties can be:
         #   - nodes [Hash{String => Hash{Symbol => Object}}] List of nodes, and their associated info (per node name) [default: {}]:
         #     - meta [Hash{String => Object}] JSON object storing metadata about this node
@@ -26,7 +22,6 @@ module HybridPlatformsConductorTest
         def reset
           @platforms_info = {}
         end
-
       end
 
       attr_reader :files_diffs
@@ -114,7 +109,10 @@ module HybridPlatformsConductorTest
       # @param local_environment [Boolean] Are we deploying to a local environment?
       # @param why_run [Boolean] Are we deploying in why-run mode?
       def prepare_for_deploy(services:, secrets:, local_environment:, why_run:)
-        platform_info[:prepare_for_deploy].call(services: services, secrets: secrets, local_environment: local_environment, why_run: why_run) if platform_info.key?(:prepare_for_deploy)
+        return unless platform_info.key?(:prepare_for_deploy)
+
+        platform_info[:prepare_for_deploy].call(services: services, secrets: secrets, local_environment: local_environment,
+                                                why_run: why_run)
       end
 
       # Get the list of actions to perform to deploy on a given node.
@@ -193,9 +191,6 @@ module HybridPlatformsConductorTest
           deploy_data: nil
         }.merge(platform_info[:nodes][node] || {})
       end
-
     end
-
   end
-
 end

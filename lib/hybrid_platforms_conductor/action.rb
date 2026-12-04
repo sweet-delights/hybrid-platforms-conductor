@@ -2,10 +2,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Base class for any action that could be run on a node.
   class Action < Plugin
-
     #
     # @param logger [Logger] Logger to be used
     # @param logger_stderr [Logger] Logger to be used for stderr
@@ -68,7 +66,5 @@ module HybridPlatformsConductor
         log_stderr_to_io: @stderr_io
       )
     end
-
   end
-
 end

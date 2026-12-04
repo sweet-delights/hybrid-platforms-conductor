@@ -1,10 +1,7 @@
 module HybridPlatformsConductor
-
   module CommonConfigDsl
-
     # Config DSL configuring file system testing (used by different test plugins)
     module FileSystemTests
-
       # @return [Array<Hash{Symbol => Object}>] List of paths rules to be checked. Each info has the following properties:
       #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
       #   - paths [Array<String>] List of paths to check.
@@ -74,9 +71,9 @@ module HybridPlatformsConductor
       #   - state [Symbol] State the path should be in
       #   - context [Hash] Associated context, as defined by the configuration
       def aggregate_files_rules(nodes_handler, node, file_system_type: :local)
-        nodes_handler.
-          select_confs_for_node(node, fs_paths_rules).
-          inject({}) do |merged_paths, paths_info|
+        nodes_handler
+          .select_confs_for_node(node, fs_paths_rules)
+          .inject({}) do |merged_paths, paths_info|
             if paths_info[:context][:file_system_type] == file_system_type
               merged_paths.merge(paths_info[:paths].to_h do |path|
                 [
@@ -88,7 +85,9 @@ module HybridPlatformsConductor
                 ]
               end) do |path, rule_info_1, rule_info_2|
                 # Just check that configuration is not inconsistent
-                raise "Inconsistent rule for #{file_system_type} file system checks in configuration for #{node}: #{path} is marked as being both #{rule_info_1[:state]} and #{rule_info_2[:state]}" if rule_info_1[:state] != rule_info_2[:state]
+                if rule_info_1[:state] != rule_info_2[:state]
+                  raise "Inconsistent rule for #{file_system_type} file system checks in configuration for #{node}: #{path} is marked as being both #{rule_info_1[:state]} and #{rule_info_2[:state]}"
+                end
 
                 rule_info_2
               end
@@ -97,9 +96,6 @@ module HybridPlatformsConductor
             end
           end
       end
-
     end
-
   end
-
 end

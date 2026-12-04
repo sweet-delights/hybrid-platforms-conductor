@@ -3,21 +3,18 @@ require 'hybrid_platforms_conductor/common_config_dsl/idempotence_tests'
 require 'hybrid_platforms_conductor/test_by_service'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that a check-node after a deploy returns no error.
       # This tests uses the testadmin user access once deployed.
       # Don't forget to add the testadmin private key in your SSH agent if you run this test locally.
       class Idempotence < TestByService
-
         extend_config_dsl_with CommonConfigDsl::IdempotenceTests, :init_idempotence_tests
 
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test_for_node
-          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'idempotence', reuse_instance: log_debug?) do |deployer, instance|
+          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'idempotence',
+                                                                                        reuse_instance: log_debug?) do |deployer, instance|
             # First deploy as root
             deployer.nbr_retries_on_error = 3
             exit_status, _stdout, _stderr = deployer.deploy_on(@node)[@node]
@@ -70,11 +67,7 @@ module HybridPlatformsConductor
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

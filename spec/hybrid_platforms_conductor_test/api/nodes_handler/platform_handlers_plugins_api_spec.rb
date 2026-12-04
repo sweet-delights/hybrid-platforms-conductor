@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking Platform Handlers plugins\' API called by NodesHandler' do
-
     it 'returns nodes' do
       with_test_platform({ nodes: { 'node1' => {}, 'node2' => {} } }) do
         expect(test_nodes_handler.known_nodes.sort).to eq %w[node1 node2].sort
@@ -62,7 +60,5 @@ describe HybridPlatformsConductor::NodesHandler do
         expect { test_nodes_handler.nodes_from_list('test_nodes_list') }.to raise_error(RuntimeError, 'Unknown nodes: node2')
       end
     end
-
   end
-
 end

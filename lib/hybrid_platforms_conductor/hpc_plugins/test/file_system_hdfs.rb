@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/common_config_dsl/file_system_tests'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Perform various tests on a HDFS's file system
       class FileSystemHdfs < HybridPlatformsConductor::Test
-
         extend_config_dsl_with CommonConfigDsl::FileSystemTests, :init_file_system_tests
 
         # Check my_test_plugin.rb.sample documentation for signature details.
@@ -33,11 +29,7 @@ module HybridPlatformsConductor
             ]
           end
         end
-
       end
-
     end
-
   end
-
 end

@@ -8,20 +8,15 @@ require 'hybrid_platforms_conductor/safe_merge'
 require 'hybrid_platforms_conductor/secrets_reader'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module SecretsReader
-
       # Get secrets from a KeePass database
       class Keepass < HybridPlatformsConductor::SecretsReader
-
         include SafeMerge
         include Credentials
 
         # Extend the Config DSL
         module ConfigDSLExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of defined KeePass secrets. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
           #   - database [String] Database file path.
@@ -55,7 +50,6 @@ module HybridPlatformsConductor
               group_path: group_path
             }
           end
-
         end
 
         Config.extend_config_dsl_with ConfigDSLExtension, :init_keepass_config
@@ -89,16 +83,18 @@ module HybridPlatformsConductor
                   keepass_credentials[:password] = password.to_unprotected if password
                   keepass_credentials[:password_enc] = password_enc if password_enc
                   keepass_credentials[:key_file] = key_file if key_file
-                  KeepassKpscript.
-                    use(@config.kpscript, debug: log_debug?).
-                    open(keepass_secrets_info[:database], **keepass_credentials).
-                    export('KeePass XML (2.x)', xml_file.path, group_path: keepass_secrets_info[:group_path].empty? ? nil : keepass_secrets_info[:group_path])
+                  KeepassKpscript
+                    .use(@config.kpscript, debug: log_debug?)
+                    .open(keepass_secrets_info[:database], **keepass_credentials)
+                    .export('KeePass XML (2.x)', xml_file.path, group_path: keepass_secrets_info[:group_path].empty? ? nil : keepass_secrets_info[:group_path])
                   @secrets[secret_id] = parse_xml_secrets(Nokogiri::XML(xml_file).at_xpath('KeePassFile/Root/Group'))
                 end
               end
             end
             conflicting_path = safe_merge(secrets, @secrets[secret_id])
-            raise "Secret set at path #{conflicting_path.join('->')} by #{keepass_secrets_info[:database]}#{" from group #{keepass_secrets_info[:group_path].join('/')}" unless keepass_secrets_info[:group_path].empty?} for service #{service} on node #{node} has conflicting values (#{log_debug? ? "#{@secrets[secret_id].dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})." unless conflicting_path.nil?
+            unless conflicting_path.nil?
+              raise "Secret set at path #{conflicting_path.join('->')} by #{keepass_secrets_info[:database]}#{" from group #{keepass_secrets_info[:group_path].join('/')}" unless keepass_secrets_info[:group_path].empty?} for service #{service} on node #{node} has conflicting values (#{log_debug? ? "#{@secrets[secret_id].dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})."
+            end
           end
           secrets
         end
@@ -159,11 +155,7 @@ module HybridPlatformsConductor
             end
           )
         end
-
       end
-
     end
-
   end
-
 end

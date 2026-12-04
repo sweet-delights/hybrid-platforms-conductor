@@ -1,9 +1,7 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking containers destroy' do
-
     it 'destroys an instance' do
       with_test_proxmox_platform do |instance|
         mock_proxmox_calls_with(
@@ -34,10 +32,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           error_on_destroy: 'Error while destroy'
         )
         instance.create
-        expect { instance.destroy }.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --destroy ./proxmox/destroy/destroy_node_test.json --config ./proxmox/config/config_node_test.json: Error while destroy'
+        expect do
+          instance.destroy
+        end.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --destroy ./proxmox/destroy/destroy_node_test.json --config ./proxmox/config/config_node_test.json: Error while destroy'
       end
     end
-
   end
-
 end

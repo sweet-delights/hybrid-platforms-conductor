@@ -1,5 +1,4 @@
 describe HybridPlatformsConductor::Credentials do
-
   # Create a container class for the credential Mixin to be tested, as a plugin as credentials can be used in any plugin.
   let(:credential_tester_class) do
     Class.new(HybridPlatformsConductor::Plugin) do
@@ -246,5 +245,4 @@ describe HybridPlatformsConductor::Credentials do
       end.to raise_error 'Requester not called by the credentials provider for test_credential (resource: ) - Please check the credentials_for code in your configuration.'
     end
   end
-
 end

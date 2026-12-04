@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ServicesHandler do
-
   context 'when checking packaging' do
-
     it 'packages 1 platform' do
       with_test_platform(
         {
@@ -404,7 +402,5 @@ describe HybridPlatformsConductor::ServicesHandler do
         expect(nbr_calls).to eq 2
       end
     end
-
   end
-
 end

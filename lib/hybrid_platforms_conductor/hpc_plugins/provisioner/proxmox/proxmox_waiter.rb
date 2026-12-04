@@ -8,7 +8,6 @@ require 'time'
 # Serve Proxmox reservation requests, like a waiter in a restaurant ;-)
 # Multi-process safe.
 class ProxmoxWaiter
-
   # Integer: Timeout in seconds to get the futex
   # Take into account that some processes can be lengthy while the futex is taken:
   #
@@ -53,7 +52,8 @@ class ProxmoxWaiter
     # We add the creation date as a VM ID can be reused (with a different creation date) and we want to make sure we don't think a newly created VM is here for longer that it should.
     # Hash{String => Hash{Integer => Hash{String => Time}}}
     @non_debug_stopped_containers = {}
-    @log_file = "#{@config['logs_dir'] || '.'}/proxmox_waiter_#{Time.now.utc.strftime('%Y%m%d%H%M%S')}_pid_#{Process.pid}_#{File.basename(config_file, '.json')}.log"
+    @log_file = "#{@config['logs_dir'] || '.'}/proxmox_waiter_#{Time.now.utc.strftime('%Y%m%d%H%M%S')}_pid_#{Process.pid}_#{File.basename(config_file,
+                                                                                                                                          '.json')}.log"
     FileUtils.mkdir_p File.dirname(@log_file)
   end
 
@@ -89,7 +89,9 @@ class ProxmoxWaiter
       nbr_vms = nbr_vms_handled_by_us
       if nbr_vms >= @config['limits']['nbr_vms_max'] || free_ips.empty? || free_vm_ids.empty?
         log 'Hitting at least 1 hard-limit. Check if we can destroy expired containers.'
-        log "[ Hard limit reached ] - Already #{nbr_vms} are created (max is #{@config['limits']['nbr_vms_max']})." if nbr_vms >= @config['limits']['nbr_vms_max']
+        if nbr_vms >= @config['limits']['nbr_vms_max']
+          log "[ Hard limit reached ] - Already #{nbr_vms} are created (max is #{@config['limits']['nbr_vms_max']})."
+        end
         log '[ Hard limit reached ] - No more available IPs.' if free_ips.empty?
         log '[ Hard limit reached ] - No more available VM IDs.' if free_vm_ids.empty?
         clean_up_done = false
@@ -709,5 +711,4 @@ class ProxmoxWaiter
     end
     ip_found
   end
-
 end

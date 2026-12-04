@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking helpers' do
-
     it 'gives access to connectors' do
       with_test_platform({}) do
         expect(test_actions_executor.connector(:ssh)).not_to be_nil
@@ -45,7 +43,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
     end
 
     context 'with connection on a remote node' do
-
       it 'returns the correct sudo prefix' do
         with_test_platform({ nodes: { 'node' => {} } }) do
           test_actions_executor.connector(:ssh).ssh_user = 'test_user'
@@ -102,11 +99,9 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expect(test_actions_executor.sudo_prefix('node')).to eq ''
         end
       end
-
     end
 
     context 'with connection on a local node' do
-
       it 'returns the correct sudo prefix' do
         with_test_platform({ nodes: { 'node' => { meta: { local_node: true } } } }) do
           with_cmd_runner_mocked [
@@ -187,9 +182,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           end
         end
       end
-
     end
-
   end
-
 end

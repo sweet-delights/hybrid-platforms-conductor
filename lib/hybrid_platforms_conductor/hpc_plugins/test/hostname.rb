@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the hostname is correct
       class Hostname < TestOnlyRemoteNode
-
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test_on_node
           {
@@ -17,11 +13,7 @@ module HybridPlatformsConductor
             end
           }
         end
-
       end
-
     end
-
   end
-
 end

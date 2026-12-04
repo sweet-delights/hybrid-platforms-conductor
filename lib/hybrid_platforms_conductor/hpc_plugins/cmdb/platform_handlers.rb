@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Cmdb
-
       # CMDB getting metadata from the Platform Handlers directly
       class PlatformHandlers < HybridPlatformsConductor::Cmdb
-
         # get_* methods are automatically detected as possible metadata properties this plugin can fill.
         # The property name filled by such method is given by the method's name: get_my_property will fill the :my_property metadata.
         # The method get_others is used specifically to return properties whose name is unknown before fetching them.
@@ -50,11 +46,7 @@ module HybridPlatformsConductor
         def platform_for(node)
           @platforms_handler.known_platforms.find { |platform| platform.known_nodes.include?(node) }
         end
-
       end
-
     end
-
   end
-
 end

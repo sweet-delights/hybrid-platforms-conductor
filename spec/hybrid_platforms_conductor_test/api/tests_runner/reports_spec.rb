@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking reporting results of tests execution' do
-
     # Setup a tests platform for the reports testing
     #
     # @yield Code called with the platform setup
@@ -361,7 +359,5 @@ describe HybridPlatformsConductor::TestsRunner do
         ].sort
       end
     end
-
   end
-
 end

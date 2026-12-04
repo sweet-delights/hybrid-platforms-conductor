@@ -2,9 +2,7 @@ require 'net/ssh'
 require 'securerandom'
 
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking provisioning' do
-
     it 'gives a new test instance ready to be used in place of the node' do
       with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
         register_plugins(:provisioner, { test_provisioner: HybridPlatformsConductorTest::TestProvisioner })
@@ -131,7 +129,8 @@ describe HybridPlatformsConductor::Deployer do
         HybridPlatformsConductorTest::TestProvisioner.mocked_ip = '172.17.0.1'
         expect(Socket).to receive(:tcp).with('172.17.0.1', 22, { connect_timeout: 1 }).and_yield
         provisioner = nil
-        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner', reuse_instance: true) do |sub_test_deployer, test_instance|
+        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner',
+                                                                                reuse_instance: true) do |sub_test_deployer, test_instance|
           expect(sub_test_deployer.local_environment).to be true
           provisioner = test_instance
           expect(test_instance.node).to eq 'node'
@@ -149,7 +148,8 @@ describe HybridPlatformsConductor::Deployer do
         HybridPlatformsConductorTest::TestProvisioner.mocked_ip = '172.17.0.1'
         expect(Socket).to receive(:tcp).with('172.17.0.1', 22, { connect_timeout: 1 }).and_yield
         provisioner = nil
-        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner', reuse_instance: true) do |sub_test_deployer, test_instance|
+        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner',
+                                                                                reuse_instance: true) do |sub_test_deployer, test_instance|
           expect(sub_test_deployer.local_environment).to be true
           provisioner = test_instance
           expect(test_instance.node).to eq 'node'
@@ -186,7 +186,5 @@ describe HybridPlatformsConductor::Deployer do
         end.to raise_error(%r{\[ node/#{Regexp.escape(`whoami`.strip)}_hpc_testing_provisioner_\d+_\d+_\w+ \] - Instance fails to have port 22 opened with timeout 1\.})
       end
     end
-
   end
-
 end

@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/cmd_runner'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Check that all executables run correctly, from an environment/installation point of view.
       class Executables < HybridPlatformsConductor::Test
-
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test
           tests = [
@@ -50,11 +46,7 @@ module HybridPlatformsConductor
           # Remove the file created by Topograph if it exists
           FileUtils.rm_f('graph.gv')
         end
-
       end
-
     end
-
   end
-
 end

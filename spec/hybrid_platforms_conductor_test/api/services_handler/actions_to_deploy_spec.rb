@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ServicesHandler do
-
   context 'when checking actions to deploy services on a node' do
-
     # Expect actions for a deployment to match a given list
     #
     # @param node [String] Node on which we deploy
@@ -146,7 +144,5 @@ describe HybridPlatformsConductor::ServicesHandler do
         expect { test_services_handler.actions_to_deploy_on('node', %w[service2], false) }.to raise_error 'No platform is able to deploy the service service2'
       end
     end
-
   end
-
 end

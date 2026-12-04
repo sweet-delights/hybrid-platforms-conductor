@@ -2,15 +2,11 @@ require 'hybrid_platforms_conductor/report'
 require 'terminal-table'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for report plugins
     module Report
-
       # Export on stdout
       class Stdout < HybridPlatformsConductor::Report
-
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
@@ -54,11 +50,7 @@ module HybridPlatformsConductor
             end
           )
         end
-
       end
-
     end
-
   end
-
 end

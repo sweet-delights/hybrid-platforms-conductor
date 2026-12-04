@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::PlatformsHandler do
-
   context 'when checking config specific DSL' do
-
     it 'returns platforms info' do
       with_test_platforms(
         {
@@ -20,7 +18,6 @@ describe HybridPlatformsConductor::PlatformsHandler do
         )
       end
     end
-
   end
 
   it 'returns no platform types by default' do
@@ -141,5 +138,4 @@ describe HybridPlatformsConductor::PlatformsHandler do
       expect(test_platforms_handler.platform('platform4')).to be_nil
     end
   end
-
 end

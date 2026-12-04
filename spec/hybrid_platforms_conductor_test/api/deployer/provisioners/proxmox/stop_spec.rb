@@ -1,9 +1,7 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking containers stop' do
-
     it 'stops an instance' do
       with_test_proxmox_platform do |instance|
         mock_proxmox_calls_with [
@@ -32,10 +30,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
         ]
         instance.create
         instance.start
-        expect { instance.stop }.to raise_error '[ node/test ] - Proxmox task UPID:pve_node_name:0000A504:6DEABF24:5F44669B:stop::root@pam: completed with status ERROR'
+        expect do
+          instance.stop
+        end.to raise_error '[ node/test ] - Proxmox task UPID:pve_node_name:0000A504:6DEABF24:5F44669B:stop::root@pam: completed with status ERROR'
       end
     end
-
   end
-
 end

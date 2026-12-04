@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking log plugins' do
-
     context 'with remote_fs' do
-
       # Return a test platform ready to test the remote_fs log plugin
       #
       # @yield Code called with platform prepared
@@ -129,7 +126,8 @@ describe HybridPlatformsConductor::Deployer do
       end
 
       it 'returns actions to save logs on a local node' do
-        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } }, additional_config: 'send_logs_to :remote_fs') do
+        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } },
+                           additional_config: 'send_logs_to :remote_fs') do
           test_actions_executor.connector(:ssh).ssh_user = 'test_user'
           expect_services_handler_to_deploy('node' => %w[service1 service2])
           expect_actions_executor_runs [
@@ -189,7 +187,8 @@ describe HybridPlatformsConductor::Deployer do
       end
 
       it 'returns actions to save logs on a local node as root' do
-        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } }, additional_config: 'send_logs_to :remote_fs') do
+        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } },
+                           additional_config: 'send_logs_to :remote_fs') do
           test_actions_executor.connector(:ssh).ssh_user = 'test_user'
           expect_services_handler_to_deploy('node' => %w[service1 service2])
           expect_actions_executor_runs [
@@ -337,7 +336,8 @@ describe HybridPlatformsConductor::Deployer do
       end
 
       it 'reads logs on a local node' do
-        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } }, additional_config: 'send_logs_to :remote_fs') do
+        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } },
+                           additional_config: 'send_logs_to :remote_fs') do
           expect_actions_executor_runs [
             # Expect the actions to get log files
             proc do |actions_per_nodes|
@@ -384,7 +384,8 @@ describe HybridPlatformsConductor::Deployer do
       end
 
       it 'reads logs on a local node as root' do
-        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } }, additional_config: 'send_logs_to :remote_fs') do
+        with_test_platform({ nodes: { 'node' => { meta: { local_node: true }, services: %w[service1 service2] } } },
+                           additional_config: 'send_logs_to :remote_fs') do
           expect_actions_executor_runs [
             # Expect the actions to get log files
             proc do |actions_per_nodes|
@@ -429,9 +430,6 @@ describe HybridPlatformsConductor::Deployer do
           end
         end
       end
-
     end
-
   end
-
 end

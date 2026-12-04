@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Action
-
       # Execute a bash command on the remote node
       class RemoteBash < HybridPlatformsConductor::Action
-
         # Setup the action.
         # This is called by the constructor itself, when an action is instantiated to be executed for a node.
         # [API] - This method is optional
@@ -78,11 +74,7 @@ module HybridPlatformsConductor
             bash_cmds.each(&:erase)
           end
         end
-
       end
-
     end
-
   end
-
 end

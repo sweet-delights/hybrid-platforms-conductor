@@ -1,11 +1,8 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking the reserve_proxmox_container sync tool' do
-
     context 'when checking retries mechanism' do
-
       it 'retries a few times before ending in error' do
         with_sync_node do
           mock_proxmox(mocked_pve_nodes: [{ 'pve_node_name' => {} }] * 5)
@@ -93,9 +90,6 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           ]
         end
       end
-
     end
-
   end
-
 end

@@ -6,10 +6,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/credentials'
 
 module HybridPlatformsConductor
-
   # Mixin used to access Confluence API
   module Confluence
-
     include Credentials
 
     # Provide a Confluence connector, and make sure the password is being cleaned when exiting.
@@ -25,7 +23,6 @@ module HybridPlatformsConductor
 
     # Provide an API access on Confluence
     class ConfluenceApi
-
       include LoggerHelpers
 
       #
@@ -101,13 +98,12 @@ module HybridPlatformsConductor
           request.basic_auth @confluence_user_name, @confluence_password&.to_unprotected
           yield request if block_given?
           response = http.request(request)
-          raise "Confluence page API request on #{page_url} returned an error: #{response.code}\n#{response.body}\n===== Request body =====\n#{request.body}" unless response.is_a?(Net::HTTPSuccess)
+          unless response.is_a?(Net::HTTPSuccess)
+            raise "Confluence page API request on #{page_url} returned an error: #{response.code}\n#{response.body}\n===== Request body =====\n#{request.body}"
+          end
         end
         response
       end
-
     end
-
   end
-
 end

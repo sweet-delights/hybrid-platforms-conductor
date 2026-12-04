@@ -1,5 +1,4 @@
 describe 'executables\' Deployer options' do
-
   # Setup a platform for tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -46,7 +45,10 @@ describe 'executables\' Deployer options' do
 
   it 'fails to use timeout without why-run' do
     with_test_platform_for_deployer_options do
-      expect { run 'deploy', '--node', 'node', '--timeout', '5' }.to raise_error(RuntimeError, 'Can\'t have a timeout unless why-run mode. Please don\'t use --timeout without --why-run.')
+      expect do
+        run 'deploy', '--node', 'node', '--timeout',
+            '5'
+      end.to raise_error(RuntimeError, 'Can\'t have a timeout unless why-run mode. Please don\'t use --timeout without --why-run.')
     end
   end
 
@@ -61,5 +63,4 @@ describe 'executables\' Deployer options' do
       expect(stderr).to eq ''
     end
   end
-
 end

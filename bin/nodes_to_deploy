@@ -35,7 +35,9 @@ unless ignore_schedule
       executable.log_warn "[ #{node} ] - No deployment schedule defined."
       true
     else
-      executable.log_debug "[ #{node} ] - Deployment schedules: #{JSON.pretty_generate(deployment_schedules.map { |deployment_schedule_info| deployment_schedule_info[:schedule].to_h })}"
+      executable.log_debug "[ #{node} ] - Deployment schedules: #{JSON.pretty_generate(deployment_schedules.map do |deployment_schedule_info|
+        deployment_schedule_info[:schedule].to_h
+      end)}"
       if deployment_schedules.any? { |deployment_schedule_info| deployment_schedule_info[:schedule].occurring_at?(deploy_time) }
         executable.log_debug "[ #{node} ] - Node selected from the deployment schedule."
         true

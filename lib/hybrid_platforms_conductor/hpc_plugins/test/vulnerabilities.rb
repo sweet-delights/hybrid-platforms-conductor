@@ -2,11 +2,8 @@ require 'nokogiri'
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the node has not known vulnerabilities.
       # Check this by using OVAL files published by vendors.
       # For example, RedHat publishes them here: https://www.redhat.com/security/data/oval/v2/RHEL7/
@@ -20,7 +17,6 @@ module HybridPlatformsConductor
       #   This is useful to follow repository links, such as jFrog or web servers serving common file systems structure storing several versions of the OVAL file.
       # - reported_severities [Array<String>, nil] List of severities to report, if any (use Unknown when the severity is not known), or nil for all [default: nil]
       class Vulnerabilities < TestOnlyRemoteNode
-
         # Known compression methods, per file extension, and their corresponding uncompress bash script
         KNOWN_COMPRESSIONS = {
           bz2: {
@@ -154,11 +150,7 @@ module HybridPlatformsConductor
             {}
           end
         end
-
       end
-
     end
-
   end
-
 end

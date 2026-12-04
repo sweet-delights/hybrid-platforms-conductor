@@ -1,8 +1,6 @@
 module HybridPlatformsConductor
-
   # Simple router of IO and queue streams from som inputs to outputs, asynchronous
   class IoRouter
-
     # Create an IO router and make sure it is freed when client code has finished
     #
     # @param routes [Hash{IO => Queue}] List of destination IOs that should receive content per source IO.
@@ -62,7 +60,5 @@ module HybridPlatformsConductor
       @end_read = true
       @reading_thread.join
     end
-
   end
-
 end

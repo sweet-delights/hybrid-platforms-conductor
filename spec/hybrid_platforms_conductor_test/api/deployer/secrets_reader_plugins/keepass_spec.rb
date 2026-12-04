@@ -1,11 +1,8 @@
 require 'open3'
 
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking secrets_reader plugins' do
-
     context 'with keepass' do
-
       # Expect some calls to be done on KPScript
       #
       # @param expected_calls [Array<Array(String, String, Hash)>] The list of calls and their corresponding mocked response:
@@ -80,7 +77,8 @@ describe HybridPlatformsConductor::Deployer do
           additional_config: "read_secrets_from :keepass\n#{additional_config}"
         ) do
           mock_databases.each_key do |database|
-            expect(test_deployer.instance_variable_get(:@secrets_readers)[:keepass]).to receive(:with_credentials_for).with(:keepass, resource: database) do |_id, resource: nil, &client_code|
+            expect(test_deployer.instance_variable_get(:@secrets_readers)[:keepass]).to receive(:with_credentials_for).with(:keepass,
+                                                                                                                            resource: database) do |_id, resource: nil, &client_code|
               client_code.call nil, mock_keepass_password
             end
           end
@@ -88,7 +86,13 @@ describe HybridPlatformsConductor::Deployer do
             expect_calls_to_kpscript(
               mock_databases.map do |database, xml|
                 [
-                  %r{/path/to/kpscript "#{Regexp.escape(database)}"#{" -pw:\"#{Regexp.escape(mock_keepass_password)}\"" unless mock_keepass_password.nil?}#{" -pw-enc:\"#{Regexp.escape(expect_password_enc)}\"" unless expect_password_enc.nil?}#{" -keyfile:\"#{Regexp.escape(expect_key_file)}\"" unless expect_key_file.nil?} -c:Export -Format:"KeePass XML \(2.x\)" -OutFile:"/tmp/.+"},
+                  %r{/path/to/kpscript "#{Regexp.escape(database)}"#{unless mock_keepass_password.nil?
+                                                                       " -pw:\"#{Regexp.escape(mock_keepass_password)}\""
+                                                                     end}#{unless expect_password_enc.nil?
+                                                                             " -pw-enc:\"#{Regexp.escape(expect_password_enc)}\""
+                                                                           end}#{unless expect_key_file.nil?
+                                                                                   " -keyfile:\"#{Regexp.escape(expect_key_file)}\""
+                                                                                 end} -c:Export -Format:"KeePass XML \(2.x\)" -OutFile:"/tmp/.+"},
                   {
                     stdout: 'OK: Operation completed successfully.',
                     xml: xml
@@ -671,12 +675,12 @@ describe HybridPlatformsConductor::Deployer do
             EO_XML
           }
         ) do
-          expect { test_deployer.deploy_on(%w[node1 node2]) }.to raise_error 'Secret set at path Test Secret 1->password by /path/to/database2.kdbx for service service2 on node node2 has conflicting values (set debug for value details).'
+          expect do
+            test_deployer.deploy_on(%w[node1
+                                       node2])
+          end.to raise_error 'Secret set at path Test Secret 1->password by /path/to/database2.kdbx for service service2 on node node2 has conflicting values (set debug for value details).'
         end
       end
-
     end
-
   end
-
 end

@@ -1,5 +1,4 @@
 describe 'nodes_to_deploy executable' do
-
   # Setup a platform for nodes_to_deploy tests
   #
   # @param additional_config [String] Additional platforms content to be added
@@ -39,8 +38,10 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
       exit_code, stdout, stderr = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -68,7 +69,8 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
       exit_code, stdout, stderr = run 'nodes_to_deploy', '--node', 'node2'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -106,8 +108,10 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[node1], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1',
+                                                                                            to_commit: 'master').and_return [%w[node1], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -139,7 +143,8 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -178,7 +183,8 @@ describe 'nodes_to_deploy executable' do
       expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1', to_commit: 'master') do
         raise HybridPlatformsConductor::NodesHandler::GitError, 'Mocked git error due to an invalid commit id'
       end
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -253,7 +259,8 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -295,7 +302,8 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
       exit_code, stdout, stderr = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -326,7 +334,8 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
       # 90 seconds before now, the schedule should match only node1
       exit_code, stdout, stderr = run 'nodes_to_deploy', '--deployment-time', (Time.now.utc - 90).strftime('%F %T')
       expect(exit_code).to eq 0
@@ -369,8 +378,10 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef1',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform', from_commit: 'abcdef2',
+                                                                                            to_commit: 'master').and_return [%w[node1 node2], [], [], false]
       exit_code, stdout, stderr = run 'nodes_to_deploy', '--ignore-schedule'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -413,8 +424,10 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform1', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[node1], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform1', from_commit: 'abcdef1',
+                                                                                             to_commit: 'master').and_return [%w[node1], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: 'abcdef2',
+                                                                                             to_commit: 'master').and_return [%w[node2], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -461,10 +474,14 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform1', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: '1234567', to_commit: 'master').and_return [%w[node1], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform3', from_commit: '2345678', to_commit: 'master').and_return [%w[node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform1', from_commit: 'abcdef1',
+                                                                                             to_commit: 'master').and_return [%w[], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: '1234567',
+                                                                                             to_commit: 'master').and_return [%w[node1], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: 'abcdef2',
+                                                                                             to_commit: 'master').and_return [%w[], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform3', from_commit: '2345678',
+                                                                                             to_commit: 'master').and_return [%w[node2], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -511,8 +528,10 @@ describe 'nodes_to_deploy executable' do
           stderr: ''
         }
       )
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform1', from_commit: 'abcdef1', to_commit: 'master').and_return [%w[node1], [], [], false]
-      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: 'abcdef2', to_commit: 'master').and_return [%w[node2], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform1', from_commit: 'abcdef1',
+                                                                                             to_commit: 'master').and_return [%w[node1], [], [], false]
+      expect(test_nodes_handler).to receive(:impacted_nodes_from_git_diff).with('platform2', from_commit: 'abcdef2',
+                                                                                             to_commit: 'master').and_return [%w[node2], [], [], false]
       exit_code, stdout = run 'nodes_to_deploy'
       expect(exit_code).to eq 0
       expect(stdout).to eq <<~EO_STDOUT
@@ -522,5 +541,4 @@ describe 'nodes_to_deploy executable' do
       EO_STDOUT
     end
   end
-
 end

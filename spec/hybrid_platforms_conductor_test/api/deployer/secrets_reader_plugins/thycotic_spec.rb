@@ -1,11 +1,8 @@
 require 'savon'
 
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking secrets_reader plugins' do
-
     context 'with thycotic' do
-
       # Setup a platform for tests
       #
       # @param additional_config [String] Additional config
@@ -241,7 +238,9 @@ describe HybridPlatformsConductor::Deployer do
         ) do
           mock_thycotic_file_download_on('https://my_thycotic1.domain.com/SecretServer', 110_701, '{ "secret1": "value1", "secret2": "value2" }')
           mock_thycotic_file_download_on('https://my_thycotic2.domain.com/SecretServer', 110_702, '{ "secret2": "other_value", "secret3": "value3" }')
-          expect { test_deployer.deploy_on(%w[node]) }.to raise_error 'Thycotic secret secret2 served by https://my_thycotic2.domain.com/SecretServer from secret ID 110702 has conflicting values between different secrets.'
+          expect do
+            test_deployer.deploy_on(%w[node])
+          end.to raise_error 'Thycotic secret secret2 served by https://my_thycotic2.domain.com/SecretServer from secret ID 110702 has conflicting values between different secrets.'
         end
       end
 
@@ -258,9 +257,6 @@ describe HybridPlatformsConductor::Deployer do
           expect { test_deployer.deploy_on(%w[node]) }.to raise_error 'Unable to fetch secret file ID 1107 from https://my_thycotic.domain.com/SecretServer'
         end
       end
-
     end
-
   end
-
 end

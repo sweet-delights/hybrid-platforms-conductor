@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module PlatformsHandlerHelpers
-
       # Setup several test repositories.
       # Clean-up at the end.
       #
@@ -119,12 +116,10 @@ module HybridPlatformsConductorTest
       #
       # @return [PlatformsHandler] PlatformsHandler on which we can do testing
       def test_platforms_handler
-        @platforms_handler ||= HybridPlatformsConductor::PlatformsHandler.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner
+        @platforms_handler ||= HybridPlatformsConductor::PlatformsHandler.new logger: logger, logger_stderr: logger, config: test_config,
+                                                                              cmd_runner: test_cmd_runner
         @platforms_handler
       end
-
     end
-
   end
-
 end

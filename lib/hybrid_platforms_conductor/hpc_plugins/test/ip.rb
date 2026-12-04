@@ -1,16 +1,12 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   # Namespace for plugins shipped with Hybrid Platforms Conductor
   module HpcPlugins
-
     # Namespace for test plugins
     module Test
-
       # Test that the private IP address is correct
       class Ip < TestOnlyRemoteNode
-
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test_on_node
           {
@@ -32,11 +28,7 @@ module HybridPlatformsConductor
             end
           }
         end
-
       end
-
     end
-
   end
-
 end

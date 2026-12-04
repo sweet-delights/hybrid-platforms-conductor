@@ -2,10 +2,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Ancestor of all secrets reader plugins
   class SecretsReader < Plugin
-
     #
     # @param logger [Logger] Logger to be used
     # @param logger_stderr [Logger] Logger to be used for stderr
@@ -23,7 +21,5 @@ module HybridPlatformsConductor
       @cmd_runner = cmd_runner
       @nodes_handler = nodes_handler
     end
-
   end
-
 end

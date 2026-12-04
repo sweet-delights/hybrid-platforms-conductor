@@ -4,14 +4,10 @@ require 'hybrid_platforms_conductor/confluence'
 require 'hybrid_platforms_conductor/common_config_dsl/confluence'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Report
-
       # Export in the Mediawiki format
       class Confluence < HybridPlatformsConductor::Report
-
         extend_config_dsl_with CommonConfigDsl::Confluence, :init_confluence
 
         include HybridPlatformsConductor::Confluence
@@ -58,11 +54,7 @@ module HybridPlatformsConductor
         def render(template)
           Erubis::Eruby.new(File.read("#{TEMPLATES_PATH}/#{template}.html.erb")).result(binding)
         end
-
       end
-
     end
-
   end
-
 end

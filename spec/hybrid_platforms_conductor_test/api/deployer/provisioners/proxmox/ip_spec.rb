@@ -1,9 +1,7 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking containers IP retrieval' do
-
     it 'returns the IP of a newly created instance' do
       with_test_proxmox_platform do |instance|
         mock_proxmox_calls_with [
@@ -50,7 +48,5 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
         expect(instance.ip).to eq '192.168.42.101'
       end
     end
-
   end
-
 end

@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module PlatformHandlerHelpers
-
       # Return the test platforms info, used by the test PlatformHandler
       #
       # @return [Hash{String => Hash{Symbol => Object}}] Platforms info, per platform name (see TestPlatformHandler#platforms_info for details)
@@ -24,9 +21,6 @@ module HybridPlatformsConductorTest
       def register_platform_handlers(platform_handlers)
         register_plugins(:platform_handler, platform_handlers)
       end
-
     end
-
   end
-
 end

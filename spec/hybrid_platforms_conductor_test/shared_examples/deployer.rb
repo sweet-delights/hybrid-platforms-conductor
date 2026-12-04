@@ -1,7 +1,6 @@
 require 'timeout'
 
 shared_examples 'a deployer' do
-
   let(:expected_deploy_result) { [0, "#{check_mode ? 'Check' : 'Deploy'} successful", ''] }
 
   before do
@@ -428,7 +427,6 @@ shared_examples 'a deployer' do
   end
 
   context 'when checking deployment retries' do
-
     it 'restarts deployment for a non-deterministic error' do
       with_platform_to_retry_deploy do
         test_deployer.nbr_retries_on_error = 1
@@ -838,11 +836,9 @@ shared_examples 'a deployer' do
         )
       end
     end
-
   end
 
   context 'when checking secrets handling' do
-
     it 'calls secrets readers only for nodes and services to be deployed and merges their secrets' do
       register_plugins(
         :secrets_reader,
@@ -1036,7 +1032,10 @@ shared_examples 'a deployer' do
             }
           }
         }
-        expect { test_deployer.deploy_on(%w[node1 node2]) }.to raise_error 'Secret set at path global3->sub_key by secrets_reader_2 for service service2 on node node2 has conflicting values (set debug for value details).'
+        expect do
+          test_deployer.deploy_on(%w[node1
+                                     node2])
+        end.to raise_error 'Secret set at path global3->sub_key by secrets_reader_2 for service service2 on node node2 has conflicting values (set debug for value details).'
         expect(HybridPlatformsConductorTest::TestSecretsReaderPlugin.calls).to eq [
           { instance: :secrets_reader_1, node: 'node1', service: 'service1' },
           { instance: :secrets_reader_1, node: 'node2', service: 'service2' },
@@ -1080,7 +1079,5 @@ shared_examples 'a deployer' do
         expect(HybridPlatformsConductorTest::TestSecretsReaderPlugin.calls).to eq []
       end
     end
-
   end
-
 end

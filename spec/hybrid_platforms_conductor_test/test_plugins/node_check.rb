@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   module TestPlugins
-
     # Test plugin at node level using check-node results
     class NodeCheck < HybridPlatformsConductor::Test
-
       class << self
-
         # Sequences of nodes on which this test has been run
         # Array<(Symbol, String, String, String, Integer)>
         # Array<(test_name, node, stdout, stderr, exit_status)>
@@ -23,7 +19,6 @@ module HybridPlatformsConductorTest
         # List of nodes that should only be concerned by this test
         # Array<Symbol>
         attr_accessor :only_on_nodes
-
       end
 
       # Check my_test_plugin.rb.sample documentation for signature details.
@@ -39,9 +34,6 @@ module HybridPlatformsConductorTest
       def self.only_on_platforms
         NodeCheck.only_on_platform_types
       end
-
     end
-
   end
-
 end

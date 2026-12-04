@@ -1,11 +1,8 @@
 require 'octokit'
 
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking test plugins' do
-
     context 'with github_ci' do
-
       it 'iterates over defined Github repos' do
         with_test_platform(
           { nodes: { 'node' => {} } },
@@ -54,9 +51,6 @@ describe HybridPlatformsConductor::TestsRunner do
           expect(test_tests_runner.run_tests(%w[node])).to eq 0
         end
       end
-
     end
-
   end
-
 end

@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking actions\' plugin scp' do
-
     it 'executes remote SCP' do
       with_test_platform_for_action_plugins do
         test_actions_executor.execute_actions({ 'node' => { scp: { 'from' => 'to' } } })
@@ -85,7 +83,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         ]
       end
     end
-
   end
-
 end

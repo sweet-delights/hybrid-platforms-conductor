@@ -1,9 +1,7 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking containers creation' do
-
     it 'creates an instance' do
       with_test_proxmox_platform do |instance|
         mock_proxmox_calls_with [
@@ -117,7 +115,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           ],
           error_on_create: 'Error while getting resources'
         )
-        expect { instance.create }.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --create ./proxmox/create/create_node_test.json --config ./proxmox/config/config_node_test.json: Error while getting resources'
+        expect do
+          instance.create
+        end.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --create ./proxmox/create/create_node_test.json --config ./proxmox/config/config_node_test.json: Error while getting resources'
       end
     end
 
@@ -277,7 +277,5 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
         instance.create
       end
     end
-
   end
-
 end

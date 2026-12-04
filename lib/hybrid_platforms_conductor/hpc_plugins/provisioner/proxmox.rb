@@ -7,15 +7,11 @@ require 'hybrid_platforms_conductor/credentials'
 require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for provisioner plugins
     module Provisioner
-
       # Decorate the DSL of platforms definitions
       module PlatformsDSLProxmox
-
         # Mixin initializer
         def init_proxmox
           # List of Proxmox servers info
@@ -36,18 +32,14 @@ module HybridPlatformsConductor
         def proxmox_servers
           @proxmox_servers
         end
-
       end
 
       # Provision Proxmox containers
       class Proxmox < HybridPlatformsConductor::Provisioner
-
         extend_config_dsl_with PlatformsDSLProxmox, :init_proxmox
 
         class << self
-
           attr_accessor :proxmox_waiter_files_mutex
-
         end
         @proxmox_waiter_files_mutex = Mutex.new
 
@@ -286,7 +278,9 @@ module HybridPlatformsConductor
             break if !response.is_a?(String) || response !~ /^NOK: error code = 5\d\d$/
 
             log_warn "[ #{@node}/#{@environment} ] - Proxmox API call get #{path} returned error #{response} (attempt ##{idx_try}/#{proxmox_test_info[:api_max_retries]})"
-            raise "[ #{@node}/#{@environment} ] - Proxmox API call get #{path} returns #{response} continuously (tried #{idx_try + 1} times)" if idx_try >= proxmox_test_info[:api_max_retries]
+            if idx_try >= proxmox_test_info[:api_max_retries]
+              raise "[ #{@node}/#{@environment} ] - Proxmox API call get #{path} returns #{response} continuously (tried #{idx_try + 1} times)"
+            end
 
             idx_try += 1
             # We have to reauthenticate: error 500 raised by Proxmox are often due to token being invalidated wrongly
@@ -320,7 +314,9 @@ module HybridPlatformsConductor
             proxmox.reauthenticate
             sleep proxmox_test_info[:api_wait_between_retries_secs] + rand(5)
           end
-          raise "[ #{@node}/#{@environment} ] - Proxmox API call #{http_method} nodes/#{pve_node}/#{sub_path} #{args} is constantly failing. Giving up." if task.nil?
+          if task.nil?
+            raise "[ #{@node}/#{@environment} ] - Proxmox API call #{http_method} nodes/#{pve_node}/#{sub_path} #{args} is constantly failing. Giving up."
+          end
 
           wait_for_proxmox_task(proxmox, pve_node, task)
         end
@@ -508,11 +504,7 @@ module HybridPlatformsConductor
         def proxmox_test_info
           @config.proxmox_servers.first
         end
-
       end
-
     end
-
   end
-
 end

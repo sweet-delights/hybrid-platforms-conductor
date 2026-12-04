@@ -3,14 +3,10 @@ require 'hybrid_platforms_conductor/bitbucket'
 require 'hybrid_platforms_conductor/common_config_dsl/bitbucket'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Check that all repositories in Bitbucket have a consistent dev workflow.
       class BitbucketConf < HybridPlatformsConductor::Test
-
         extend_config_dsl_with CommonConfigDsl::Bitbucket, :init_bitbucket
 
         include HybridPlatformsConductor::Bitbucket
@@ -127,14 +123,12 @@ module HybridPlatformsConductor
             log_debug "Check that master branch of #{repo_info[:url]} has a semantic tag"
             refs_info = Git.ls_remote(repo_info[:url])
             master_sha = refs_info['branches']['master'][:sha]
-            error "[#{repo_id}] - No semantic tag found on master branch (#{repo_info[:url]} ref #{master_sha})" unless refs_info['tags'].any? { |tag_name, tag_info| tag_info[:sha] == master_sha && tag_name =~ /^v\d+\.\d+\.\d+$/ }
+            error "[#{repo_id}] - No semantic tag found on master branch (#{repo_info[:url]} ref #{master_sha})" unless refs_info['tags'].any? do |tag_name, tag_info|
+              tag_info[:sha] == master_sha && tag_name =~ /^v\d+\.\d+\.\d+$/
+            end
           end
         end
-
       end
-
     end
-
   end
-
 end

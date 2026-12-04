@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking parsing output of deployments' do
-
     it 'returns tasks of deployment logs' do
       with_test_platform({}) do
         expect(test_services_handler).to receive(:parse_deploy_output).with('stdout', 'stderr').and_return [
@@ -94,7 +92,5 @@ describe HybridPlatformsConductor::Deployer do
         ]
       end
     end
-
   end
-
 end

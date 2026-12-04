@@ -1,5 +1,4 @@
 describe 'deploy executable' do
-
   # Setup a platform for deploy tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -27,5 +26,4 @@ describe 'deploy executable' do
       expect { run 'deploy' }.to raise_error(RuntimeError, 'No node selected. Please use --node option to set at least one.')
     end
   end
-
 end

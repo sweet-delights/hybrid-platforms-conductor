@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the connection works by simply outputing something
       class Connection < TestOnlyRemoteNode
-
         # String used to check that the connection works
         TEST_CONNECTION_STRING = 'Test connection - ok'
 
@@ -21,11 +17,7 @@ module HybridPlatformsConductor
             end
           }
         end
-
       end
-
     end
-
   end
-
 end

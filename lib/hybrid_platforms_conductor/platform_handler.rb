@@ -2,10 +2,8 @@ require 'json'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Common ancestor to any platform handler
   class PlatformHandler < Plugin
-
     # Make it so that we can sort lists of platforms
     include Comparable
 
@@ -37,7 +35,9 @@ module HybridPlatformsConductor
             raise 'The platform has to be defined with either a path or a git URL'
           end
         @platforms_info[platform_type] = {} unless @platforms_info.key?(platform_type)
-        raise "Platform repository path #{repository_path} is declared several times." if @platforms_info.values.any? { |known_platforms_info| known_platforms_info.key?(repository_path) }
+        raise "Platform repository path #{repository_path} is declared several times." if @platforms_info.values.any? do |known_platforms_info|
+          known_platforms_info.key?(repository_path)
+        end
 
         @platforms_info[platform_type][repository_path] = name.nil? ? {} : { name: name }
         platform_config_code&.call(repository_path)
@@ -186,7 +186,5 @@ module HybridPlatformsConductor
         super
       end
     end
-
   end
-
 end

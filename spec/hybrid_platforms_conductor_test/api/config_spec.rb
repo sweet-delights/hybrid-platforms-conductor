@@ -1,5 +1,4 @@
 describe HybridPlatformsConductor::Config do
-
   it 'returns the hybrid-platforms dir correctly' do
     with_platforms '' do |hybrid_platforms_dir|
       expect(test_config.hybrid_platforms_dir).to eq hybrid_platforms_dir
@@ -223,5 +222,4 @@ describe HybridPlatformsConductor::Config do
       )
     end
   end
-
 end

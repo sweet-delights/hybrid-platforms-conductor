@@ -2,17 +2,12 @@ require 'hybrid_platforms_conductor/secrets_reader'
 require 'hybrid_platforms_conductor/thycotic'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module SecretsReader
-
       # Get secrets from a Thycotic secrets server
       class Thycotic < HybridPlatformsConductor::SecretsReader
-
         # Extend the Config DSL
         module ConfigDSLExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of defined Thycotic secrets. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
           #   - thycotic_url [String] Thycotic URL.
@@ -35,7 +30,6 @@ module HybridPlatformsConductor
               secret_id: secret_id
             }
           end
-
         end
 
         Config.extend_config_dsl_with ConfigDSLExtension, :init_thycotic_config
@@ -63,27 +57,29 @@ module HybridPlatformsConductor
             unless @secrets.key?(server_id)
               with_thycotic(thycotic_secrets_info[:thycotic_url]) do |thycotic|
                 secret_file_item_id = thycotic.get_secret(thycotic_secrets_info[:secret_id]).dig(:secret, :items, :secret_item, :id)
-                raise "Unable to fetch secret file ID #{thycotic_secrets_info[:secret_id]} from #{thycotic_secrets_info[:thycotic_url]}" if secret_file_item_id.nil?
+                if secret_file_item_id.nil?
+                  raise "Unable to fetch secret file ID #{thycotic_secrets_info[:secret_id]} from #{thycotic_secrets_info[:thycotic_url]}"
+                end
 
                 secret = thycotic.download_file_attachment_by_item_id(thycotic_secrets_info[:secret_id], secret_file_item_id)
-                raise "Unable to fetch secret file attachment from secret ID #{thycotic_secrets_info[:secret_id]} from #{thycotic_secrets_info[:thycotic_url]}" if secret.nil?
+                if secret.nil?
+                  raise "Unable to fetch secret file attachment from secret ID #{thycotic_secrets_info[:secret_id]} from #{thycotic_secrets_info[:thycotic_url]}"
+                end
 
                 @secrets[server_id] = JSON.parse(secret)
               end
             end
             secrets.merge!(@secrets[server_id]) do |key, value_1, value_2|
-              raise "Thycotic secret #{key} served by #{thycotic_secrets_info[:thycotic_url]} from secret ID #{thycotic_secrets_info[:secret_id]} has conflicting values between different secrets." if value_1 != value_2
+              if value_1 != value_2
+                raise "Thycotic secret #{key} served by #{thycotic_secrets_info[:thycotic_url]} from secret ID #{thycotic_secrets_info[:secret_id]} has conflicting values between different secrets."
+              end
 
               value_1
             end
           end
           secrets
         end
-
       end
-
     end
-
   end
-
 end

@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module CmdRunnerHelpers
-
       # Run some code with some expected commands to be run by CmdRunner.
       # Run expectations on the expected commands to be called.
       #
@@ -104,9 +101,6 @@ module HybridPlatformsConductorTest
         @cmd_runner ||= HybridPlatformsConductor::CmdRunner.new logger: logger, logger_stderr: logger
         @cmd_runner
       end
-
     end
-
   end
-
 end

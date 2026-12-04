@@ -1,5 +1,4 @@
 describe 'test executable' do
-
   # Setup a platform for test tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -33,5 +32,4 @@ describe 'test executable' do
       expect(stderr).to eq ''
     end
   end
-
 end

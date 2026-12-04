@@ -1,21 +1,16 @@
 # Specific test registered by the test platform handler
 class SpecificPlatformHandlerTest < HybridPlatformsConductor::Test
-
   class << self
-
     attr_accessor :run
-
   end
   @run = false
 
   def test
     SpecificPlatformHandlerTest.run = true
   end
-
 end
 
 describe HybridPlatformsConductor::TestsRunner do
-
   it 'executes all tests when no test is selected' do
     with_test_platform({}) do
       register_test_plugins(
@@ -210,5 +205,4 @@ describe HybridPlatformsConductor::TestsRunner do
       expect(SpecificPlatformHandlerTest.run).to be true
     end
   end
-
 end

@@ -4,14 +4,11 @@ require 'ruby-progressbar'
 require 'hybrid_platforms_conductor/core_extensions/secret_string/colorize'
 
 module HybridPlatformsConductor
-
   # Gives easy logging methods to any class including this module, such as log_error, log_debug...
   # Also define methods for UI (meaning text that should be displayed as interface, and not as logging).
   module LoggerHelpers
-
     # Small custom log device that can use a progress bar currently in use.
     class ProgressBarLogDevice
-
       #
       # @param progress_bar [ProgressBar] The progress bar to be used for logging
       # @param stream [IO] Stream to be used for logging (like $stdout...)
@@ -58,13 +55,10 @@ module HybridPlatformsConductor
         @stream << @current_line
         @current_line = nil
       end
-
     end
 
     class << self
-
       attr_reader :progress_bar_semaphore
-
     end
     # Make sure the progress bar setting is protected by a Mutex
     @progress_bar_semaphore = Mutex.new
@@ -304,7 +298,5 @@ module HybridPlatformsConductor
       end
       messages.empty? ? nil : messages.join("\n")
     end
-
   end
-
 end

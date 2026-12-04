@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking command-line interface options' do
-
       # Setup a platform for tests
       #
       # @yield [repository] Code called when the platform is setup
@@ -100,7 +97,10 @@ describe HybridPlatformsConductor::ActionsExecutor do
           with_cmd_runner_mocked [
             ['whoami', proc { [0, '', ''] }]
           ] do
-            expect { run 'run', '--node', 'node', '--command', 'echo Hello' }.to raise_error(RuntimeError, 'No SSH user name specified. Please use --ssh-user option or hpc_ssh_user environment variable to set it.')
+            expect do
+              run 'run', '--node', 'node', '--command',
+                  'echo Hello'
+            end.to raise_error(RuntimeError, 'No SSH user name specified. Please use --ssh-user option or hpc_ssh_user environment variable to set it.')
           end
         end
       end
@@ -117,9 +117,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expect(stderr).to eq ''
         end
       end
-
     end
-
   end
-
 end

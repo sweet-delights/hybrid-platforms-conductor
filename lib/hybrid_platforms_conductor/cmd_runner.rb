@@ -6,10 +6,8 @@ require 'hybrid_platforms_conductor/io_router'
 require 'hybrid_platforms_conductor/core_extensions/symbol/zero'
 
 module HybridPlatformsConductor
-
   # API to execute local commands, with IO control over files, stdout, timeouts, exceptions.
   class CmdRunner
-
     # Error raised when a command's exit status is not one of the expected ones
     class UnexpectedExitCodeError < StandardError
     end
@@ -188,7 +186,5 @@ module HybridPlatformsConductor
       end
       @whoami
     end
-
   end
-
 end

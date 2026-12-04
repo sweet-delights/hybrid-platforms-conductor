@@ -4,10 +4,8 @@ require 'hybrid_platforms_conductor/credentials'
 require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
-
   # Mixin giving ways to query the Thycotic SOAP API at a given URL
   module Thycotic
-
     include Credentials
 
     # Provide a Thycotic connector, and make sure the password is being cleaned when exiting.
@@ -24,7 +22,6 @@ module HybridPlatformsConductor
 
     # Access to the Thycotic API
     class ThycoticApi
-
       include LoggerHelpers
 
       #
@@ -91,9 +88,6 @@ module HybridPlatformsConductor
         ).to_hash.dig(:download_file_attachment_by_item_id_response, :download_file_attachment_by_item_id_result, :file_attachment)
         encoded_file.nil? ? nil : Base64.decode64(encoded_file)
       end
-
     end
-
   end
-
 end

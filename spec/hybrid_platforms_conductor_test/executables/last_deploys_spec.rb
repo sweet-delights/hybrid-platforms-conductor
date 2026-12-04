@@ -1,5 +1,4 @@
 describe 'last_deploys executable' do
-
   # Setup a platform for last_deploys tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -213,5 +212,4 @@ describe 'last_deploys executable' do
       expect(stderr).to eq ''
     end
   end
-
 end

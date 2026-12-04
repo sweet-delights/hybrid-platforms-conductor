@@ -1,5 +1,4 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   it 'initializes with no platform' do
     with_platforms '' do
       expect(test_nodes_handler.known_nodes).to eq []
@@ -161,5 +160,4 @@ describe HybridPlatformsConductor::NodesHandler do
       expect(test_nodes_handler.sudo_on('node3', 'test_user')).to eq 'sudo -u test_user'
     end
   end
-
 end

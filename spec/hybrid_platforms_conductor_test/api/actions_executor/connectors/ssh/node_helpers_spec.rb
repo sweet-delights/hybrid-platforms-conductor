@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking additional helpers on prepared nodes' do
-
       it 'provides an SSH executable wrapping the node\'s SSH config' do
         with_test_platform_for_remote_testing do
           expect(`#{test_connector.ssh_exec} -V 2>&1`).to eq `ssh -V 2>&1`
@@ -24,9 +21,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expect(File.read(test_connector.ssh_exec)).to match(/^sshpass -pPaSsWoRd ssh .+$/)
         end
       end
-
     end
-
   end
-
 end

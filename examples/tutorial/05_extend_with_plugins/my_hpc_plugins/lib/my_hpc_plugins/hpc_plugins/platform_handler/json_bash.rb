@@ -2,14 +2,10 @@ require 'json'
 require 'hybrid_platforms_conductor/platform_handler'
 
 module MyHpcPlugins
-
   module HpcPlugins
-
     module PlatformHandler
-
       # A nice platform handler to handle platforms of our team, using json inventory and bash scripts.
       class JsonBash < HybridPlatformsConductor::PlatformHandler
-
         # Get the list of known nodes.
         # [API] - This method is mandatory.
         #
@@ -95,11 +91,7 @@ module MyHpcPlugins
             diffs: stdout
           }]
         end
-
       end
-
     end
-
   end
-
 end

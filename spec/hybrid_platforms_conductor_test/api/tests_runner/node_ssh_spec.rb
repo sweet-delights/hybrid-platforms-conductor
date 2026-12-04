@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking connection node tests execution' do
-
     # Prepare the test platform with test plugins
     #
     # @yield Code called with the platform setup
@@ -264,7 +262,5 @@ describe HybridPlatformsConductor::TestsRunner do
         ].sort
       end
     end
-
   end
-
 end

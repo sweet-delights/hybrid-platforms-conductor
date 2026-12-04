@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
-
   context 'when checking services packaging' do
-
     # Expect a repository to be packaged and mock it
     #
     # @param repository [String] Repository to be packaged
@@ -48,7 +46,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           [
             ['whoami', proc { [0, 'test_user', ''] }, { optional: true }],
             [
-              %r{^cd #{Regexp.escape(repository)} &&\s+sudo rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+/opt/chef-workstation/bin/chef export #{Regexp.escape(policy_file)} dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} --chef-license accept#{" && cp -ar data_bags/ dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)}/" if data_bags}$},
+              %r{^cd #{Regexp.escape(repository)} &&\s+sudo rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+/opt/chef-workstation/bin/chef export #{Regexp.escape(policy_file)} dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} --chef-license accept#{if data_bags
+                                                                                                                                                                                                                                                                             " && cp -ar data_bags/ dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)}/"
+                                                                                                                                                                                                                                                                           end}$},
               proc do
                 # Mock the packaging in the dist directory
                 package_dir = "#{repository}/dist/#{env}/#{policy}"
@@ -71,7 +71,6 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
     end
 
     context 'with an empty platform' do
-
       it 'packages the repository doing nothing' do
         with_serverless_chef_platforms('empty') do |platform|
           with_cmd_runner_mocked([]) do
@@ -79,11 +78,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
 
     context 'with a platform having 1 node' do
-
       it 'packages the repository for a given node and service' do
         with_serverless_chef_platforms('1_node') do |platform, repository|
           with_packaging_mocked(repository) do
@@ -191,11 +188,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
 
     context 'with a platform having several nodes' do
-
       it 'packages 1 service independently from another' do
         with_serverless_chef_platforms('several_nodes') do |platform, repository|
           with_packaging_mocked(repository, policy: 'test_policy_1') do
@@ -220,11 +215,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
 
     context 'with a platform having several cookbooks' do
-
       it 'generates the gems info to be installed' do
         with_serverless_chef_platforms('several_cookbooks') do |platform, repository|
           with_packaging_mocked(
@@ -255,11 +248,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
 
     context 'with a platform having data bags' do
-
       it 'packages data bags' do
         with_serverless_chef_platforms('data_bags') do |platform, repository|
           with_packaging_mocked(repository, data_bags: true) do
@@ -273,11 +264,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
 
     context 'with a platform having hpc_test cookbook' do
-
       it 'packages the repository with before_run and after_run recipes wrapping the run list' do
         with_serverless_chef_platforms('hpc_test') do |platform, repository|
           with_packaging_mocked(repository, policy_file: 'policyfiles/test_policy.local.rb', env: 'local') do
@@ -362,9 +351,6 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
-
   end
-
 end

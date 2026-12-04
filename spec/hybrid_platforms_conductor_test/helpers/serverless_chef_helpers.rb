@@ -1,11 +1,8 @@
 require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef'
 
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ServerlessChefHelpers
-
       # Setup a platforms config using test repository names
       #
       # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder), or a Hash of names and their corresponding test repository source name
@@ -43,9 +40,6 @@ module HybridPlatformsConductorTest
           end
         end
       end
-
     end
-
   end
-
 end

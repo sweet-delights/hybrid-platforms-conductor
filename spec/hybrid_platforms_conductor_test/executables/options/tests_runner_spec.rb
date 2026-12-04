@@ -1,5 +1,4 @@
 describe 'executables\' Tests Runner options' do
-
   it 'specifies a given test to execute' do
     with_test_platform({}) do
       expect(test_tests_runner).to receive(:run_tests).with([]) do
@@ -135,5 +134,4 @@ describe 'executables\' Tests Runner options' do
       expect(stderr).to eq ''
     end
   end
-
 end

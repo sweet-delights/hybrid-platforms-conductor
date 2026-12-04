@@ -1,8 +1,6 @@
 module HybridPlatformsConductor
-
   # Provide utilities to handle parallel threads
   module ParallelThreads
-
     # Iterate over a list of objects.
     # Provide a mechanism to multithread this iteration (in such case the iterating code has to be thread-safe).
     # In case of multithreaded run, a progress bar is being displayed.
@@ -70,7 +68,9 @@ module HybridPlatformsConductor
                 nbr_processing = pools[:processing].size
                 nbr_processed = pools[:processed].size
               end
-              progress_bar.title = "Queue: #{nbr_to_process} - Processing: #{nbr_processing} - Done: #{nbr_processed} - Total: #{nbr_total}" if stdout_displayed?
+              if stdout_displayed?
+                progress_bar.title = "Queue: #{nbr_to_process} - Processing: #{nbr_processing} - Done: #{nbr_processed} - Total: #{nbr_total}"
+              end
               progress_bar.progress = nbr_processed
               break if nbr_processed == nbr_total
 
@@ -85,7 +85,5 @@ module HybridPlatformsConductor
         list.each(&)
       end
     end
-
   end
-
 end

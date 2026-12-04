@@ -1,5 +1,4 @@
 describe 'executables\' Cmd Runner options' do
-
   # Setup a platform for tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -20,5 +19,4 @@ describe 'executables\' Cmd Runner options' do
       expect(stderr).to eq ''
     end
   end
-
 end

@@ -1,12 +1,9 @@
 module HybridPlatformsConductor
-
   # Base class for all plugins
   class Plugin
-
     include LoggerHelpers
 
     class << self
-
       include LoggerHelpers
 
       # Class loggers
@@ -28,7 +25,6 @@ module HybridPlatformsConductor
       def extend_config_dsl_with(mixin, init_method = nil)
         Config.extend_config_dsl_with(mixin, init_method)
       end
-
     end
 
     #
@@ -43,7 +39,5 @@ module HybridPlatformsConductor
       init_loggers(logger, logger_stderr)
       @config = config
     end
-
   end
-
 end

@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking logging facilities' do
-
     # Instantiate a test platform, with the test action registered in Actions Executor.
     #
     # @yield [repository] Code called with the environment ready
@@ -273,7 +271,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         end
       end
     end
-
   end
-
 end

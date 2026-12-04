@@ -1,10 +1,7 @@
 module HybridPlatformsConductorTest
-
   module CmdbPlugins
-
     # CMDB plugin that can be piloted by test cases to test how NodesHandler is using such plugins
     class TestCmdbOthers < HybridPlatformsConductor::Cmdb
-
       # Return the calls made to this plugin
       # Array<(String, Object, Object...)>
       # Array<(method_name, arg1, arg2...)>
@@ -49,9 +46,6 @@ module HybridPlatformsConductorTest
         # Create a shallow copy of the args, just to make sure they won't get changed by later code
         @calls << ([method] + Marshal.load(Marshal.dump(args)))
       end
-
     end
-
   end
-
 end

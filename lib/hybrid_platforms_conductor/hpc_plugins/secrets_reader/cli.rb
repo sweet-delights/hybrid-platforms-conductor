@@ -1,15 +1,11 @@
 require 'hybrid_platforms_conductor/secrets_reader'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for secrets reader plugins
     module SecretsReader
-
       # Get secrets from the command-line
       class Cli < HybridPlatformsConductor::SecretsReader
-
         #
         # @param logger [Logger] Logger to be used
         # @param logger_stderr [Logger] Logger to be used for stderr
@@ -64,11 +60,7 @@ module HybridPlatformsConductor
           end
           @secrets
         end
-
       end
-
     end
-
   end
-
 end

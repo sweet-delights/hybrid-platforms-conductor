@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ActionsExecutorHelpers
-
       # Return a test platform setup with test actions and test connectors
       #
       # @param platform_info [Hash{Symbol => Object}] Platform info for the test platform
@@ -68,7 +65,8 @@ module HybridPlatformsConductorTest
             if idx_actions_executor_run >= expected_runs.size
               raise "ActionsExecutor#execute_actions has been used #{idx_actions_executor_run + 1} times, but was expected only #{expected_runs.size} times"
             else
-              expected_runs[idx_actions_executor_run].call actions_per_nodes, timeout: timeout, concurrent: concurrent, log_to_dir: log_to_dir, log_to_stdout: log_to_stdout
+              expected_runs[idx_actions_executor_run].call actions_per_nodes, timeout: timeout, concurrent: concurrent, log_to_dir: log_to_dir,
+                                                                              log_to_stdout: log_to_stdout
             end
           idx_actions_executor_run += 1
           result
@@ -79,12 +77,10 @@ module HybridPlatformsConductorTest
       #
       # @return [ActionsExecutor] ActionsExecutor on which we can do testing
       def test_actions_executor
-        @actions_executor ||= HybridPlatformsConductor::ActionsExecutor.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner, nodes_handler: test_nodes_handler
+        @actions_executor ||= HybridPlatformsConductor::ActionsExecutor.new logger: logger, logger_stderr: logger, config: test_config,
+                                                                            cmd_runner: test_cmd_runner, nodes_handler: test_nodes_handler
         @actions_executor
       end
-
     end
-
   end
-
 end

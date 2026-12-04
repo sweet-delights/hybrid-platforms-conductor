@@ -2,15 +2,11 @@ require 'yaml'
 require 'hybrid_platforms_conductor/platform_handler'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for platform handler plugins
     module PlatformHandler
-
       # Basic platform handler, reading inventory and metadata from simple Yaml files.
       class YamlInventory < HybridPlatformsConductor::PlatformHandler
-
         # Initialize a new instance of this platform handler.
         # [API] - This method is optional.
         # [API] - @cmd_runner is accessible.
@@ -68,7 +64,6 @@ module HybridPlatformsConductor
           # Load the check and deploy methods in a temporary class for encapsulation
           service_file = "#{@repository_path}/service_#{service}.rb"
           Class.new do
-
             include LoggerHelpers
 
             #
@@ -95,7 +90,6 @@ module HybridPlatformsConductor
             end
 
             class_eval(File.read(service_file))
-
           end.new(
             self,
             logger: @logger,
@@ -120,11 +114,7 @@ module HybridPlatformsConductor
         def parse_deploy_output(_stdout, _stderr)
           []
         end
-
       end
-
     end
-
   end
-
 end

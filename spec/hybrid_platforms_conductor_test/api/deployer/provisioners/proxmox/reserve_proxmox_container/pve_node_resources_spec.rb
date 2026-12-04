@@ -1,11 +1,8 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking the reserve_proxmox_container sync tool' do
-
     context 'when checking resources limits at the PVE node level' do
-
       it 'reserves a resource on an empty PVE node having enough resources' do
         with_sync_node do
           mock_proxmox
@@ -131,11 +128,12 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
               'pve_node_7gb' => { memory_total: 7 * 1024 * 1024 * 1024 }
             }
           )
-          expect(call_reserve_proxmox_container(2, 4096, 4, config: { pve_nodes: %w[pve_node_1gb pve_node_4.5gb pve_node_5gb pve_node_10gb pve_node_7gb] })).to eq(
-            pve_node: 'pve_node_10gb',
-            vm_id: 1000,
-            vm_ip: '192.168.0.100'
-          )
+          expect(call_reserve_proxmox_container(2, 4096, 4,
+                                                config: { pve_nodes: %w[pve_node_1gb pve_node_4.5gb pve_node_5gb pve_node_10gb pve_node_7gb] })).to eq(
+                                                  pve_node: 'pve_node_10gb',
+                                                  vm_id: 1000,
+                                                  vm_ip: '192.168.0.100'
+                                                )
         end
       end
 
@@ -209,9 +207,6 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           )
         end
       end
-
     end
-
   end
-
 end

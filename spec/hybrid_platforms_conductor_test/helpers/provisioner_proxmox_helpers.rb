@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ProvisionerProxmoxHelpers
-
       # Setup a test platform for Proxmox tests
       #
       # @param node_metadata [Hash{Symbol => Object}] Extra node metadata
@@ -814,9 +811,6 @@ module HybridPlatformsConductorTest
           end
         end
       end
-
     end
-
   end
-
 end

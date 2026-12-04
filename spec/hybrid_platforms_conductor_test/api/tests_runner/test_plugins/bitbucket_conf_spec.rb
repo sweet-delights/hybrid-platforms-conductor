@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking test plugins' do
-
     context 'with bitbucket_conf' do
-
       it 'iterates over defined Bitbucket repos' do
         with_test_platform(
           { nodes: { 'node' => {} } },
@@ -83,9 +80,6 @@ describe HybridPlatformsConductor::TestsRunner do
           expect(test_tests_runner.run_tests(%w[node])).to eq 0
         end
       end
-
     end
-
   end
-
 end

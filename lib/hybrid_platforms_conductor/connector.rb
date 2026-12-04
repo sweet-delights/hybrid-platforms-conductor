@@ -2,10 +2,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Base class for any connector
   class Connector < Plugin
-
     #
     # @param logger [Logger] Logger to be used
     # @param logger_stderr [Logger] Logger to be used for stderr
@@ -78,7 +76,5 @@ module HybridPlatformsConductor
         force_bash: force_bash
       )
     end
-
   end
-
 end

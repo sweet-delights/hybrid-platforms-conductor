@@ -3,10 +3,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 
 # Extensions for the Proxmox gem's namespace
 module Proxmox
-
   # Extensions for the Proxmox gem's main class, that log the API responses and allow re-authentications
   module Logging
-
     include HybridPlatformsConductor::LoggerHelpers
 
     # @return [Logger] The logger used for debug and info logs
@@ -32,14 +30,10 @@ module Proxmox
       log_debug 'Force re-authentication to Proxmox'
       @auth_params = create_ticket
     end
-
   end
 
   # The Proxmox gem's main class, patched to log the API responses and to allow re-authentications
   class Proxmox
-
     prepend Logging
-
   end
-
 end

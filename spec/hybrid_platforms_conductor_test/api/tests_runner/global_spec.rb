@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking global tests execution' do
-
     # Prepare the test platform with test plugins
     #
     # @param platforms_info [Hash] The platforms info
@@ -31,7 +29,5 @@ describe HybridPlatformsConductor::TestsRunner do
         expect(HybridPlatformsConductorTest::TestPlugins::Global.nbr_runs).to eq 2
       end
     end
-
   end
-
 end

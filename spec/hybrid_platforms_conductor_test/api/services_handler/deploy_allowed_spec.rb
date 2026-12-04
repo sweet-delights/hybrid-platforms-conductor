@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ServicesHandler do
-
   context 'when checking deployment authorization' do
-
     # Setup a test platform for our services testing
     #
     # @yield [repository] Code called when platform is setup
@@ -75,7 +73,8 @@ describe HybridPlatformsConductor::ServicesHandler do
     it 'refuses deployment if branch is not master' do
       with_test_platform_for_services_test do |repository|
         checkout_non_master_on(repository)
-        expect(test_services_handler.barrier_to_deploy(services: { 'node1' => %w[service1] }, local_environment: false)).to eq "The following platforms have not checked out master: #{repository}. Only master should be deployed in production."
+        expect(test_services_handler.barrier_to_deploy(services: { 'node1' => %w[service1] },
+                                                       local_environment: false)).to eq "The following platforms have not checked out master: #{repository}. Only master should be deployed in production."
       end
     end
 
@@ -138,7 +137,5 @@ describe HybridPlatformsConductor::ServicesHandler do
         ).to be_nil
       end
     end
-
   end
-
 end

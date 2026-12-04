@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking actions\' plugin bash' do
-
     it 'executes local Bash code' do
       with_test_platform_for_action_plugins do |repository|
         expect(
@@ -59,7 +57,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         end
       end
     end
-
   end
-
 end

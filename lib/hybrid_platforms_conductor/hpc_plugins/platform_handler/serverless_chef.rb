@@ -6,11 +6,8 @@ require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef
 require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef/recipes_tree_builder'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module PlatformHandler
-
       # Handle a Chef repository without using a Chef Infra Server.
       # Inventory is read from nodes/*.json.
       # Services are defined from policy files in policyfiles/*.rb.
@@ -20,13 +17,11 @@ module HybridPlatformsConductor
       # - workstation [String] The Chef Workstation version to be installed during setup (can be specified as major.minor only)
       # - client [String] The Chef Infra Client version to be installed during nodes deployment (can be specified as major.minor only)
       class ServerlessChef < HybridPlatformsConductor::PlatformHandler
-
         # Add a Mixin to the DSL parsing the platforms configuration file.
         # This can be used by any plugin to add plugin-specific configuration getters and setters, accessible later from NodesHandler instances.
         # An optional initializer can also be given.
         # [API] - Those calls are optional
         module MyDSLExtension
-
           # The list of library helpers we know include some recipes.
           # This is used when parsing some recipe code: if such a helper is encountered then we assume a dependency on a given recipe.
           #
@@ -44,7 +39,6 @@ module HybridPlatformsConductor
           def helpers_including_recipes(included_recipes)
             @known_helpers_including_recipes.merge!(included_recipes)
           end
-
         end
         extend_config_dsl_with MyDSLExtension, :init_serverless_chef
 
@@ -70,7 +64,9 @@ module HybridPlatformsConductor
               expected_match.nil? ? 'unreadable' : expected_match[1]
             end
           log_debug "Current Chef version: #{existing_version}. Required version: #{required_version}"
-          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}" unless existing_version == required_version
+          return if existing_version == required_version
+
+          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}"
         end
 
         # Get the list of known nodes.
@@ -124,9 +120,9 @@ module HybridPlatformsConductor
               if info[:status].nil?
                 {}
               else
-                (info[:status][:added_files] + info[:status][:changed_files] + info[:status][:untracked_files]).
-                  sort.
-                  to_h { |f| [f, File.mtime("#{@repository_path}/#{f}").strftime('%F %T')] }
+                (info[:status][:added_files] + info[:status][:changed_files] + info[:status][:untracked_files])
+                  .sort
+                  .to_h { |f| [f, File.mtime("#{@repository_path}/#{f}").strftime('%F %T')] }
               end,
             deleted_files: info[:status].nil? ? [] : info[:status][:deleted_files].sort
           }
@@ -141,17 +137,29 @@ module HybridPlatformsConductor
             if local_environment
               local_policy_file = "policyfiles/#{service}.local.rb"
               # In local mode, we always regenerate the lock file as we may modify the run list
-              run_list = known_cookbook_paths.any? { |cookbook_path| File.exist?("#{@repository_path}/#{cookbook_path}/hpc_test/recipes/before_run.rb") } ? ['hpc_test::before_run'] : []
+              run_list = if known_cookbook_paths.any? do |cookbook_path|
+                File.exist?("#{@repository_path}/#{cookbook_path}/hpc_test/recipes/before_run.rb")
+              end
+                           ['hpc_test::before_run']
+                         else
+                           []
+                         end
               dsl_parser = DslParser.new
               dsl_parser.parse("#{@repository_path}/#{policy_file}")
               run_list.concat dsl_parser.calls.find { |call_info| call_info[:method] == :run_list }[:args].flatten
-              run_list << 'hpc_test::after_run' if known_cookbook_paths.any? { |cookbook_path| File.exist?("#{@repository_path}/#{cookbook_path}/hpc_test/recipes/after_run.rb") }
-              File.write("#{@repository_path}/#{local_policy_file}", File.read("#{@repository_path}/#{policy_file}") + "\nrun_list #{run_list.map { |recipe| "'#{recipe}'" }.join(', ')}\n")
+              run_list << 'hpc_test::after_run' if known_cookbook_paths.any? do |cookbook_path|
+                File.exist?("#{@repository_path}/#{cookbook_path}/hpc_test/recipes/after_run.rb")
+              end
+              File.write("#{@repository_path}/#{local_policy_file}", File.read("#{@repository_path}/#{policy_file}") + "\nrun_list #{run_list.map do |recipe|
+                "'#{recipe}'"
+              end.join(', ')}\n")
               policy_file = local_policy_file
             end
             lock_file = "#{File.dirname(policy_file)}/#{File.basename(policy_file, '.rb')}.lock.json"
             # If the policy lock file does not exist, generate it
-            @cmd_runner.run_cmd "cd #{@repository_path} && /opt/chef-workstation/bin/chef install #{policy_file} --chef-license accept" unless File.exist?("#{@repository_path}/#{lock_file}")
+            unless File.exist?("#{@repository_path}/#{lock_file}")
+              @cmd_runner.run_cmd "cd #{@repository_path} && /opt/chef-workstation/bin/chef install #{policy_file} --chef-license accept"
+            end
             extra_cp_data_bags = File.exist?("#{@repository_path}/data_bags") ? " && cp -ar data_bags/ #{package_dir}/" : ''
             @cmd_runner.run_cmd "cd #{@repository_path} && \
               #{'sudo ' unless @cmd_runner.root?}rm -rf #{package_dir} && \
@@ -216,7 +224,8 @@ module HybridPlatformsConductor
           # Generate the nodes attributes file
           unless @cmd_runner.dry_run
             FileUtils.mkdir_p "#{package_dir}/nodes"
-            File.write("#{package_dir}/nodes/#{node}.json", (known_nodes.include?(node) ? metadata_for(node) : {}).merge(@nodes_handler.metadata_of(node)).to_json)
+            File.write("#{package_dir}/nodes/#{node}.json",
+                       (known_nodes.include?(node) ? metadata_for(node) : {}).merge(@nodes_handler.metadata_of(node)).to_json)
             # Get the gems to be installed
             gems_to_install = JSON.parse(File.read("#{package_dir}/gems.json"))
           end
@@ -242,7 +251,9 @@ module HybridPlatformsConductor
                   "cd #{package_dir}"
                 ] +
                   client_env.map { |var_name, value| "export #{var_name}=#{value}" } +
-                  gems_to_install.map { |(gem_name, gem_version)| "#{sudo_prefix}/opt/chef-workstation/bin/chef gem install #{gem_name} --version \"#{gem_version}\"" } +
+                  gems_to_install.map do |(gem_name, gem_version)|
+                    "#{sudo_prefix}/opt/chef-workstation/bin/chef gem install #{gem_name} --version \"#{gem_version}\""
+                  end +
                   [
                     "#{sudo_prefix}/opt/chef-workstation/bin/chef-client #{client_options.join(' ')}"
                   ]
@@ -400,7 +411,9 @@ module HybridPlatformsConductor
                 when %r{libraries/(.+)}
                   # Find any recipe using methods from this library
                   if File.exist?("#{@repository_path}/#{impacted_file}")
-                    lib_methods_regexps = File.read("#{@repository_path}/#{impacted_file}").scan(/(\W|^)def\s+(\w+)(\W|$)/).map { |_grp_1, method_name, _grp_2| /(\W|^)#{Regexp.escape(method_name)}(\W|$)/ }
+                    lib_methods_regexps = File.read("#{@repository_path}/#{impacted_file}").scan(/(\W|^)def\s+(\w+)(\W|$)/).map do |_grp_1, method_name, _grp_2|
+                      /(\W|^)#{Regexp.escape(method_name)}(\W|$)/
+                    end
                     known_cookbook_paths.each do |cookbooks_path|
                       Dir.glob("#{@repository_path}/#{cookbooks_path}/**/recipes/*.rb") do |recipe_path|
                         file_content = File.read(recipe_path)
@@ -463,15 +476,15 @@ module HybridPlatformsConductor
                 else
                   []
                 end
-            ).
-              map do |dir|
+            )
+              .map do |dir|
                 # Only keep dirs that actually exist and are part of our repository
                 full_path = dir.start_with?('/') ? dir : File.expand_path("#{@repository_path}/#{dir}")
                 full_path.start_with?(@repository_path) && File.exist?(full_path) ? full_path.gsub("#{@repository_path}/", '') : nil
-              end.
-              compact.
-              sort.
-              uniq
+              end
+              .compact
+              .sort
+              .uniq
           end
           @cookbook_paths
         end
@@ -507,7 +520,9 @@ module HybridPlatformsConductor
           recipe = :default if recipe.nil?
           # Find the cookbook it belongs to
           cookbook_dir = known_cookbook_paths.find { |cookbook_path| File.exist?("#{@repository_path}/#{cookbook_path}/#{cookbook}") }
-          raise "Unknown recipe #{cookbook}::#{recipe} from cookbook #{@repository_path}/#{cookbook_dir}/#{cookbook}." if !cookbook_dir.nil? && !File.exist?("#{@repository_path}/#{cookbook_dir}/#{cookbook}/recipes/#{recipe}.rb")
+          if !cookbook_dir.nil? && !File.exist?("#{@repository_path}/#{cookbook_dir}/#{cookbook}/recipes/#{recipe}.rb")
+            raise "Unknown recipe #{cookbook}::#{recipe} from cookbook #{@repository_path}/#{cookbook_dir}/#{cookbook}."
+          end
 
           [cookbook_dir, cookbook, recipe]
         end
@@ -532,11 +547,7 @@ module HybridPlatformsConductor
           end
           @recipes_tree
         end
-
       end
-
     end
-
   end
-
 end

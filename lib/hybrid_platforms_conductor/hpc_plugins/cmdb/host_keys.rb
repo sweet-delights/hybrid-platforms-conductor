@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/parallel_threads'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Cmdb
-
       # Get the needed host keys to nodes
       class HostKeys < HybridPlatformsConductor::Cmdb
-
         include ParallelThreads
 
         # get_* methods are automatically detected as possible metadata properties this plugin can fill.
@@ -102,11 +98,7 @@ module HybridPlatformsConductor
           end
           results
         end
-
       end
-
     end
-
   end
-
 end

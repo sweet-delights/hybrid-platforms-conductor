@@ -4,7 +4,6 @@ require 'uri'
 require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
-
   # Give a secured and harmonized way to access credentials for a given service.
   # It makes sure to remove passwords from memory for hardened security (this way if a vulnerability allows an attacker to dump the memory it won't get passwords).
   # It gets credentials from the following sources:
@@ -13,10 +12,8 @@ module HybridPlatformsConductor
   # - Environment variables
   # - Netrc file
   module Credentials
-
     # Extend the Config DSL
     module ConfigDSLExtension
-
       # @return [Array<Hash{Symbol => Object}>] List of credentials. Each info has the following properties:
       #   - credential_id [Symbol] Credential ID this rule applies to
       #   - resource [Regexp] Resource filtering for this rule
@@ -48,7 +45,6 @@ module HybridPlatformsConductor
           provider: provider
         }
       end
-
     end
 
     Config.extend_config_dsl_with ConfigDSLExtension, :init_credentials_config
@@ -141,9 +137,9 @@ module HybridPlatformsConductor
         end
       )
 
-      raise "Requester not called by the credentials provider for #{id} (resource: #{resource}) - Please check the credentials_for code in your configuration." unless requester_called
+      return if requester_called
+
+      raise "Requester not called by the credentials provider for #{id} (resource: #{resource}) - Please check the credentials_for code in your configuration."
     end
-
   end
-
 end

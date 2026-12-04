@@ -2,19 +2,16 @@ require 'net/ssh'
 require 'hybrid_platforms_conductor/test_by_service'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that deploy removes root access
       class DeployRemovesRootAccess < TestByService
-
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test_for_node
           return if @nodes_handler.get_root_access_allowed_of(@node)
 
-          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'deploy_removes_root_access', reuse_instance: log_debug?) do |deployer, instance|
+          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'deploy_removes_root_access',
+                                                                                        reuse_instance: log_debug?) do |deployer, instance|
             # Check that we can connect with root
             # non_interactive makes net-ssh fail instead of prompting for a password when authentication fails.
             # Prompting would raise Errno::ENOTTY when there is no TTY to prompt on (for example in CI).
@@ -67,11 +64,7 @@ module HybridPlatformsConductor
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

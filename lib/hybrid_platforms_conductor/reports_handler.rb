@@ -3,10 +3,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugins'
 
 module HybridPlatformsConductor
-
   # Gives ways to produce reports
   class ReportsHandler
-
     include LoggerHelpers
 
     # Format in which the reports handler will provide reports
@@ -48,10 +46,13 @@ module HybridPlatformsConductor
     def options_parse(options_parser)
       options_parser.separator ''
       options_parser.separator 'Reports handler options:'
-      options_parser.on('-c', '--locale LOCALE_CODE', "Generate the report in the given format. Possible codes are formats specific. #{@reports_plugins.map { |format, klass| "[#{format}: #{klass.supported_locales.join(', ')}]" }.join(', ')}") do |str_locale|
+      options_parser.on('-c', '--locale LOCALE_CODE', "Generate the report in the given format. Possible codes are formats specific. #{@reports_plugins.map do |format, klass|
+        "[#{format}: #{klass.supported_locales.join(', ')}]"
+      end.join(', ')}") do |str_locale|
         @locale = str_locale.to_sym
       end
-      options_parser.on('-f', '--format FORMAT', "Generate the report in the given format. Possible formats are #{@reports_plugins.keys.sort.join(', ')}. Default: #{@format}.") do |str_format|
+      options_parser.on('-f', '--format FORMAT',
+                        "Generate the report in the given format. Possible formats are #{@reports_plugins.keys.sort.join(', ')}. Default: #{@format}.") do |str_format|
         @format = str_format.to_sym
       end
     end
@@ -75,7 +76,5 @@ module HybridPlatformsConductor
         nodes_handler: @nodes_handler
       ).report_for(@nodes_handler.select_nodes(nodes_selectors), @locale)
     end
-
   end
-
 end

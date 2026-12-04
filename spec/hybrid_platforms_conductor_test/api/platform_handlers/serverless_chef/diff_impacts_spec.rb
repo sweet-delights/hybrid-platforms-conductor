@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
-
   context 'when checking files diff impacts' do
-
     it 'returns no impact for no diffs' do
       with_serverless_chef_platforms('recipes') do |platform|
         expect(platform.impacts_from({})).to eq [
@@ -332,7 +330,5 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         end
       end
     end
-
   end
-
 end

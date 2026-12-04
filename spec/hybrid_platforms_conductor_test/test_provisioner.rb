@@ -1,11 +1,8 @@
 require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductorTest
-
   class TestProvisioner < HybridPlatformsConductor::Provisioner
-
     class << self
-
       # @return [Array<Symbol>] Mocked states to be returned
       attr_accessor :mocked_states
 
@@ -14,7 +11,6 @@ module HybridPlatformsConductorTest
 
       # @return [Integer] Mocked default_timeout to be returned
       attr_accessor :mocked_default_timeout
-
     end
 
     # @return [Array<Symbol>] Actions that have been performed on a provisioner
@@ -86,7 +82,5 @@ module HybridPlatformsConductorTest
     def default_timeout
       self.class.mocked_default_timeout
     end
-
   end
-
 end

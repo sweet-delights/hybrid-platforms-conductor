@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin local' do
-
     context 'when checking remote actions' do
-
       # Return the connector to be tested
       #
       # @return [Connector] Connector to be tested
@@ -253,9 +250,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           test_connector.remote_copy('/path/to/src.file', 'to/dst.dir', sudo: true)
         end
       end
-
     end
-
   end
-
 end

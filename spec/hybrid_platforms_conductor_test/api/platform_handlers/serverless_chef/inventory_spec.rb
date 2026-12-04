@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
-
   context 'when checking inventory' do
-
     context 'with an empty platform' do
-
       it 'returns no node' do
         with_serverless_chef_platforms('empty') do |platform|
           expect(platform.known_nodes).to eq []
@@ -21,11 +18,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           expect(platform.deployable_services).to eq []
         end
       end
-
     end
 
     context 'with a platform having 1 node' do
-
       it 'returns the node' do
         with_serverless_chef_platforms('1_node') do |platform|
           expect(platform.known_nodes).to eq ['node']
@@ -57,9 +52,6 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           expect(platform.deployable_services).to eq %w[test_policy]
         end
       end
-
     end
-
   end
-
 end

@@ -2,14 +2,10 @@ require 'json'
 require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Provisioner
-
       # Provision Podman containers
       class Podman < HybridPlatformsConductor::Provisioner
-
         # Create an instance.
         # Reuse an existing one if it already exists.
         # [API] - This method is mandatory
@@ -110,11 +106,7 @@ module HybridPlatformsConductor
           @podman_cmd = "#{'sudo ' unless @cmd_runner.root?}podman" unless defined?(@podman_cmd)
           @podman_cmd
         end
-
       end
-
     end
-
   end
-
 end

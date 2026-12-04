@@ -1,8 +1,6 @@
 module HybridPlatformsConductorTest
-
   # Test connector
   class TestConnector < HybridPlatformsConductor::Connector
-
     # @return [Array<Object>] Access calls made to the test connector
     attr_reader :calls
 
@@ -137,7 +135,5 @@ module HybridPlatformsConductorTest
 
     # @return [Integer] The current desired timeout
     attr_reader :timeout
-
   end
-
 end

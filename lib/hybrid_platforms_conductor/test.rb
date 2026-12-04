@@ -2,15 +2,11 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Common ancestor to any test class
   class Test < Plugin
-
     class << self
-
       # A NodesHandler instance that can be useful for test classes that need to access nodes information
       attr_accessor :nodes_handler
-
     end
 
     # Get errors encountered
@@ -140,7 +136,5 @@ module HybridPlatformsConductor
     def self.only_on_nodes
       nil
     end
-
   end
-
 end

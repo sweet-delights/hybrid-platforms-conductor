@@ -1,17 +1,12 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the node's local users
       class LocalUsers < TestOnlyRemoteNode
-
         # Config DSL extension for this test plugin
         module ConfigDslExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of users that should be absent from local users. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
           #   - users [Array<String>] List of users.
@@ -47,7 +42,6 @@ module HybridPlatformsConductor
               users: users.is_a?(Array) ? users : [users]
             }
           end
-
         end
 
         extend_config_dsl_with ConfigDslExtension, :init_local_users_test
@@ -57,24 +51,20 @@ module HybridPlatformsConductor
           {
             "#{@actions_executor.sudo_prefix(@node)}cat /etc/passwd" => proc do |stdout|
               passwd_users = stdout.map { |passwd_line| passwd_line.split(':').first }
-              missing_users = @nodes_handler.
-                select_confs_for_node(@node, @config.users_that_should_be_present).
-                inject([]) { |merged_users, users_info| merged_users + users_info[:users] }.
-                uniq - passwd_users
+              missing_users = @nodes_handler
+                .select_confs_for_node(@node, @config.users_that_should_be_present)
+                .inject([]) { |merged_users, users_info| merged_users + users_info[:users] }
+                .uniq - passwd_users
               error "Missing local users that should be present: #{missing_users.join(', ')}" unless missing_users.empty?
-              extra_users = passwd_users & @nodes_handler.
-                select_confs_for_node(@node, @config.users_that_should_be_absent).
-                inject([]) { |merged_users, users_info| merged_users + users_info[:users] }.
-                uniq
+              extra_users = passwd_users & @nodes_handler
+                .select_confs_for_node(@node, @config.users_that_should_be_absent)
+                .inject([]) { |merged_users, users_info| merged_users + users_info[:users] }
+                .uniq
               error "Extra local users that should be absent: #{extra_users.join(', ')}" unless extra_users.empty?
             end
           }
         end
-
       end
-
     end
-
   end
-
 end

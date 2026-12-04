@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ReportsHandlerHelpers
-
       # Register reports plugins in a Reports Handler instance
       #
       # @param reports_handler [ReportsHandler] The Reports Handler instance that need the plugins
@@ -16,12 +13,10 @@ module HybridPlatformsConductorTest
       #
       # @return [ReportsHandler] ReportsHandler on which we can do testing
       def test_reports_handler
-        @reports_handler ||= HybridPlatformsConductor::ReportsHandler.new logger: logger, logger_stderr: logger, config: test_config, platforms_handler: test_platforms_handler, nodes_handler: test_nodes_handler
+        @reports_handler ||= HybridPlatformsConductor::ReportsHandler.new logger: logger, logger_stderr: logger, config: test_config,
+                                                                          platforms_handler: test_platforms_handler, nodes_handler: test_nodes_handler
         @reports_handler
       end
-
     end
-
   end
-
 end

@@ -1,14 +1,10 @@
 require 'time'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the last deployment was done recently
       class DeployFreshness < HybridPlatformsConductor::Test
-
         MAX_ACCEPTABLE_REFRESH_PERIOD_SECS = 3 * 31 * 24 * 60 * 60 # 3 months
 
         # Check my_test_plugin.rb.sample documentation for signature details.
@@ -20,11 +16,7 @@ module HybridPlatformsConductor
             error "Last deployment has been done on #{deploy_info[:deployment_info][:date].strftime('%F')}. Should refresh it."
           end
         end
-
       end
-
     end
-
   end
-
 end

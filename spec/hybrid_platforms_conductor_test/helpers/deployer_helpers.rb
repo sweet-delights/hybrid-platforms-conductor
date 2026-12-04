@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module DeployerHelpers
-
       # Expect a given action to be setting up the mutex on a given node
       #
       # @param action [Hash{Symbol => Object}] The action to check
@@ -82,7 +79,8 @@ module HybridPlatformsConductorTest
       #
       # @return [Deployer] Deployer on which we can do testing
       def test_deployer
-        @deployer ||= HybridPlatformsConductor::Deployer.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner, nodes_handler: test_nodes_handler, actions_executor: test_actions_executor, services_handler: test_services_handler
+        @deployer ||= HybridPlatformsConductor::Deployer.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner,
+                                                             nodes_handler: test_nodes_handler, actions_executor: test_actions_executor, services_handler: test_services_handler
         @deployer
       end
 
@@ -315,9 +313,6 @@ module HybridPlatformsConductorTest
           )
         end.flatten)
       end
-
     end
-
   end
-
 end

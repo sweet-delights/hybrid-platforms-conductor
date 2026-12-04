@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking test reports plugins' do
-
     context 'with confluence' do
-
       it 'returns Confluence info' do
         with_repository do
           platforms = <<~EO_CONFIG
@@ -21,9 +18,6 @@ describe HybridPlatformsConductor::TestsRunner do
           end
         end
       end
-
     end
-
   end
-
 end

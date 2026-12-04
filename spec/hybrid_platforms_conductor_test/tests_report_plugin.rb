@@ -1,14 +1,10 @@
 module HybridPlatformsConductorTest
-
   # Report plugins for tests
   class TestsReportPlugin < HybridPlatformsConductor::TestReport
-
     class << self
-
       # Reports (that can be compared), per report name
       # Array<Hash{Symbol => Object}>
       attr_accessor :reports
-
     end
 
     # Handle tests reports
@@ -40,7 +36,5 @@ module HybridPlatformsConductorTest
         report
       end
     end
-
   end
-
 end
