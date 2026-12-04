@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin local' do
-
     context 'when checking remote actions' do
-
       # Return the connector to be tested
       #
       # @return [Connector] Connector to be tested
@@ -66,7 +63,16 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expected_cmds: [
             [
               'cd /tmp/hpc_local_workspaces/node ; bash_cmd.bash',
-              proc do |_cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil, expected_code: 0, timeout: nil, no_exception: false|
+              proc do |
+                _cmd,
+                log_to_file: nil,
+                log_to_stdout: true,
+                log_stdout_to_io: nil,
+                log_stderr_to_io: nil,
+                expected_code: 0,
+                timeout: nil,
+                no_exception: false
+              |
                 expect(timeout).to eq 5
                 [0, '', '']
               end
@@ -253,9 +259,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           test_connector.remote_copy('/path/to/src.file', 'to/dst.dir', sudo: true)
         end
       end
-
     end
-
   end
-
 end

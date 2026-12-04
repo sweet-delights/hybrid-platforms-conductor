@@ -2,10 +2,8 @@ require 'json'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Common ancestor to any platform handler
   class PlatformHandler < Plugin
-
     # Make it so that we can sort lists of platforms
     include Comparable
 
@@ -37,7 +35,9 @@ module HybridPlatformsConductor
             raise 'The platform has to be defined with either a path or a git URL'
           end
         @platforms_info[platform_type] = {} unless @platforms_info.key?(platform_type)
-        raise "Platform repository path #{repository_path} is declared several times." if @platforms_info.values.any? { |known_platforms_info| known_platforms_info.key?(repository_path) }
+        raise "Platform repository path #{repository_path} is declared several times." if @platforms_info.values.any? do |known_platforms_info|
+          known_platforms_info.key?(repository_path)
+        end
 
         @platforms_info[platform_type][repository_path] = name.nil? ? {} : { name: name }
         platform_config_code&.call(repository_path)
@@ -97,7 +97,9 @@ module HybridPlatformsConductor
     #   - moved_to [String] The new file path, in case it has been moved [optional]
     #   - diff [String] The diff content
     #
-    # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+    # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of
+    #   services impacted by this diff, then are there some files that have a global impact (meaning all nodes are
+    #   potentially impacted by this diff)?
     def impacts_from(_files_diffs)
       # By default, consider all nodes of the platform are impacted by whatever diff.
       [
@@ -186,7 +188,5 @@ module HybridPlatformsConductor
         super
       end
     end
-
   end
-
 end

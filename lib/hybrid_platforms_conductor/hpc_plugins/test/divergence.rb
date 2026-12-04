@@ -2,14 +2,10 @@ require 'json'
 require 'hybrid_platforms_conductor/common_config_dsl/idempotence_tests'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the node has not diverged since last deployment
       class Divergence < HybridPlatformsConductor::Test
-
         extend_config_dsl_with CommonConfigDsl::IdempotenceTests, :init_idempotence_tests
 
         # Check my_test_plugin.rb.sample documentation for signature details.
@@ -33,11 +29,7 @@ module HybridPlatformsConductor
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking timeouts' do
-
     # Get a test platform to test timeouts
     #
     # @yield Code called with platform setup
@@ -94,7 +92,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         )['node']).to eq [0, '', '']
       end
     end
-
   end
-
 end

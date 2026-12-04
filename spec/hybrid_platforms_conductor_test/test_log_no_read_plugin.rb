@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   # Test log without reading actions
   class TestLogNoReadPlugin < HybridPlatformsConductor::Log
-
     class << self
-
       attr_accessor :calls
-
     end
 
     # Get actions to save logs
@@ -76,7 +72,5 @@ module HybridPlatformsConductorTest
         stderr: 'Deployment test stderr'
       }
     end
-
   end
-
 end

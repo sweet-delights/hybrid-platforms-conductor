@@ -2,10 +2,8 @@ require 'forwardable'
 require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
-
   # Give a simple and harmonized way to access to plugins, whether they are in the common repository or in other gems
   class Plugins
-
     include LoggerHelpers
 
     # Make sure we can iterate over plugins like a standard collection
@@ -53,7 +51,8 @@ module HybridPlatformsConductor
     # @param plugin_class [Class] The corresponding plugin class
     def []=(plugin_id, plugin_class)
       if @plugins.key?(plugin_id)
-        log_warn "[ #{@plugins_type} ] - A plugin of type #{@plugins_type} named #{plugin_id} is already registered. Can't overwrite #{@plugins[plugin_id]} with #{plugin_class.name}. Will ignore #{plugin_class.name}."
+        log_warn "[ #{@plugins_type} ] - A plugin of type #{@plugins_type} named #{plugin_id} is already registered. " \
+                 "Can't overwrite #{@plugins[plugin_id]} with #{plugin_class.name}. Will ignore #{plugin_class.name}."
       else
         # Set the logger in the class so that we can use it in class methods
         plugin_class.logger = @logger
@@ -100,7 +99,5 @@ module HybridPlatformsConductor
         end
       end
     end
-
   end
-
 end

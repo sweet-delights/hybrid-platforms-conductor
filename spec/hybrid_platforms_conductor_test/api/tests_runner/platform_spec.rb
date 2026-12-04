@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::TestsRunner do
-
   context 'when checking platform tests execution' do
-
     # Prepare the test platform with test plugins
     #
     # @yield Code called with the platform setup
@@ -106,7 +104,5 @@ describe HybridPlatformsConductor::TestsRunner do
         ]
       end
     end
-
   end
-
 end

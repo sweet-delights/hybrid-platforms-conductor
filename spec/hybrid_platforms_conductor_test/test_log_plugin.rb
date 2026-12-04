@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   # Test log
   class TestLogPlugin < HybridPlatformsConductor::Log
-
     class << self
-
       attr_accessor(*%i[calls mocked_logs])
-
     end
 
     # Get actions to save logs
@@ -40,7 +36,8 @@ module HybridPlatformsConductorTest
 
     # Get actions to read logs.
     # If provided, this method can return some actions to be executed that will fetch logs from servers or remote nodes.
-    # By using this method to run actions instead of the synchronous method logs_from, such actions will be run in parallel which can greatly improve time-consuming operations when querying a lot of nodes.
+    # By using this method to run actions instead of the synchronous method logs_from, such actions will be run in
+    # parallel which can greatly improve time-consuming operations when querying a lot of nodes.
     # [API] - This method is optional.
     # [API] - The following API components are accessible:
     #
@@ -96,7 +93,5 @@ module HybridPlatformsConductorTest
         stderr: 'Deployment test stderr'
       }
     end
-
   end
-
 end

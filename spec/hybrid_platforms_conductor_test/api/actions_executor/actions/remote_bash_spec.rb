@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking actions\' plugin remote_bash' do
-
     it 'executes remote Bash code' do
       with_test_platform_for_action_plugins do
         test_actions_executor.execute_actions({ 'node' => { remote_bash: 'remote_bash_cmd.bash' } })
@@ -155,7 +153,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         ]
       end
     end
-
   end
-
 end

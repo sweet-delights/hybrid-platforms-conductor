@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module CmdbHelpers
-
       # Get a given CMDB instance to be tested
       #
       # @param name [Symbol] The CMDB name
@@ -26,9 +23,6 @@ module HybridPlatformsConductorTest
           end
         )
       end
-
     end
-
   end
-
 end

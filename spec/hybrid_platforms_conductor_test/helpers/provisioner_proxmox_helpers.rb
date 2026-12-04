@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ProvisionerProxmoxHelpers
-
       # Setup a test platform for Proxmox tests
       #
       # @param node_metadata [Hash{Symbol => Object}] Extra node metadata
@@ -178,7 +175,9 @@ module HybridPlatformsConductorTest
           expect(proxmox).to receive(:logger=).and_return(nil)
           expect(proxmox).to receive(:logger_stderr=).and_return(nil)
           # Mock start a container
-          expect(proxmox).to receive(:post).with('nodes/pve_node_name/lxc/1024/status/stop').and_return('UPID:pve_node_name:0000A504:6DEABF24:5F44669B:stop::root@pam:')
+          expect(proxmox).to receive(:post).with('nodes/pve_node_name/lxc/1024/status/stop').and_return(
+            'UPID:pve_node_name:0000A504:6DEABF24:5F44669B:stop::root@pam:'
+          )
           # Mock checking task status
           expect(proxmox).to receive(:get).with('nodes/pve_node_name/tasks/UPID:pve_node_name:0000A504:6DEABF24:5F44669B:stop::root@pam:/status') do
             { 'status' => task_status }
@@ -211,7 +210,9 @@ module HybridPlatformsConductorTest
           expect(proxmox).to receive(:logger=).and_return(nil)
           expect(proxmox).to receive(:logger_stderr=).and_return(nil)
           # Mock start a container
-          expect(proxmox).to receive(:delete).with('nodes/pve_node_name/lxc/1024').and_return('UPID:pve_node_name:0000A504:6DEABF24:5F44669B:destroy::root@pam:')
+          expect(proxmox).to receive(:delete).with('nodes/pve_node_name/lxc/1024').and_return(
+            'UPID:pve_node_name:0000A504:6DEABF24:5F44669B:destroy::root@pam:'
+          )
           # Mock checking task status
           expect(proxmox).to receive(:get).with('nodes/pve_node_name/tasks/UPID:pve_node_name:0000A504:6DEABF24:5F44669B:destroy::root@pam:/status') do
             { 'status' => task_status }
@@ -320,7 +321,8 @@ module HybridPlatformsConductorTest
             expect(actions).to eq(
               'node' => {
                 remote_bash: {
-                  commands: "#{'sudo -u root -E ' if expected_sudo}./proxmox/reserve_proxmox_container --create ./proxmox/create/create_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
+                  commands: "#{'sudo -u root -E ' if expected_sudo}./proxmox/reserve_proxmox_container --create " \
+                            "./proxmox/create/create_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
                   env: {
                     'hpc_user_for_proxmox' => proxmox_user,
                     'hpc_password_for_proxmox' => proxmox_password,
@@ -372,7 +374,8 @@ module HybridPlatformsConductorTest
               expect(actions).to eq(
                 'node' => {
                   remote_bash: {
-                    commands: "#{'sudo -u root -E ' if expected_sudo}./proxmox/reserve_proxmox_container --destroy ./proxmox/destroy/destroy_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
+                    commands: "#{'sudo -u root -E ' if expected_sudo}./proxmox/reserve_proxmox_container --destroy " \
+                              "./proxmox/destroy/destroy_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
                     env: {
                       'hpc_user_for_proxmox' => proxmox_user,
                       'hpc_password_for_proxmox' => proxmox_password,
@@ -452,7 +455,8 @@ module HybridPlatformsConductorTest
       # @param proxmox_realm [String] Proxmox realm to be used for the API, or nil if none
       # @param mocked_pve_nodes [Array<Hash{String => Hash{Symbol => Object}}>, Hash{String => Hash{Symbol => Object}}]
       #   List of (or single) PVE node information, per PVE node name. [default: { 'pve_node_name' => {} }]
-      #   If used as a list, it is expected that the Proxmox API be used as many times as the number of items in the list, and the mocked info will follow the list order.
+      #   If used as a list, it is expected that the Proxmox API be used as many times as the number of items in the
+      #   list, and the mocked info will follow the list order.
       #   Here are the properties of a PVE node:
       #   - loadavg [(Float, Float, Float)] Load average of the node [default: [0.1, 0.2, 0.3]]
       #   - memory_total [Integer] Bytes of RAM of this PVE node [default: 16 * 1024 * 1024 * 1024]
@@ -814,9 +818,6 @@ module HybridPlatformsConductorTest
           end
         end
       end
-
     end
-
   end
-
 end

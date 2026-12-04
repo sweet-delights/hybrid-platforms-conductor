@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin local' do
-
     context 'when checking connectable nodes selection' do
-
       # Return the connector to be tested
       #
       # @return [Connector] Connector to be tested
@@ -25,9 +22,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expect(test_connector.connectable_nodes_from(%w[node1 node2 node3 node4]).sort).to eq %w[node3 node4].sort
         end
       end
-
     end
-
   end
-
 end

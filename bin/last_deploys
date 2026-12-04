@@ -18,7 +18,11 @@ end
 sort_by = :node
 sort_desc = false
 executable = HybridPlatformsConductor::Executable.new(deploy_options: false) do |opts|
-  opts.on('-r', '--sort-by SORT', "Specify a sort. Possible values are: #{possible_sorts.keys.sort.join(', ')}. Each value can append _desc to specify a reverse sorting. Defaults to #{sort_by}.") do |sort_name|
+  opts.on(
+    '-r', '--sort-by SORT',
+    "Specify a sort. Possible values are: #{possible_sorts.keys.sort.join(', ')}. Each value can append _desc to specify " \
+    "a reverse sorting. Defaults to #{sort_by}."
+  ) do |sort_name|
     if sort_name =~ /^(.+)_desc$/
       sort_desc = true
       sort_name = Regexp.last_match(1)
@@ -32,9 +36,9 @@ deployer = executable.deployer
 executable.parse_options!
 raise "Unknown sort name: #{sort_by}. Should be one of #{possible_sorts.keys.join(', ')}." unless possible_sorts.key?(sort_by)
 
-sorted_deploy_info = deployer.
-  deployment_info_from(nodes_handler.select_nodes(executable.selected_nodes.empty? ? [{ all: true }] : executable.selected_nodes)).
-  to_h do |node, deploy_info|
+sorted_deploy_info = deployer
+  .deployment_info_from(nodes_handler.select_nodes(executable.selected_nodes.empty? ? [{ all: true }] : executable.selected_nodes))
+  .to_h do |node, deploy_info|
     decorated_deploy_info = deploy_info.merge(node: node)
     if deploy_info.key?(:deployment_info)
       decorated_deploy_info.merge!(deploy_info[:deployment_info])
@@ -42,8 +46,8 @@ sorted_deploy_info = deployer.
     end
     decorated_deploy_info[:services] = deploy_info[:services].join(', ') if deploy_info.key?(:services)
     [node, decorated_deploy_info]
-  end.
-  sort_by(&possible_sorts[sort_by])
+  end
+  .sort_by(&possible_sorts[sort_by])
 sorted_deploy_info.reverse! if sort_desc
 info_displayed = {
   node: 'Node',

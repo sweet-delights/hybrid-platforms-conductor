@@ -1,5 +1,4 @@
 describe HybridPlatformsConductor::PlatformHandler do
-
   it 'returns the correct platform type' do
     with_test_platform({}) do
       expect(test_platforms_handler.platform('platform').platform_type).to eq :test
@@ -93,5 +92,4 @@ describe HybridPlatformsConductor::PlatformHandler do
       end
     end
   end
-
 end

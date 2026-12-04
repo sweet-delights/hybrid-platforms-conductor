@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Action
-
       # Execute Bash commands locally
       class Bash < HybridPlatformsConductor::Action
-
         # Setup the action.
         # This is called by the constructor itself, when an action is instantiated to be executed for a node.
         # [API] - This method is optional
@@ -33,11 +29,7 @@ module HybridPlatformsConductor
           log_debug "[#{@node}] - Execute local Bash commands \"#{@cmd}\"..."
           run_cmd @cmd
         end
-
       end
-
     end
-
   end
-
 end

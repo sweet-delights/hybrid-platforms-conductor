@@ -1,8 +1,6 @@
 module HybridPlatformsConductorTest
-
   # Test connector
   class TestConnector < HybridPlatformsConductor::Connector
-
     # @return [Array<Object>] Access calls made to the test connector
     attr_reader :calls
 
@@ -76,7 +74,8 @@ module HybridPlatformsConductorTest
     # @param nodes [Array<String>] Nodes to prepare the connection to
     # @param no_exception [Boolean] Should we still continue if some nodes have connection errors?
     # @yield [connected_nodes] Code called with the connections prepared.
-    # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+    # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless
+    #   no_exception == true and some nodes failed to connect)
     def with_connection_to(nodes, no_exception: false)
       @calls << [:with_connection_to, nodes, { no_exception: no_exception }]
       yield @connected_nodes.nil? ? nodes : @connected_nodes
@@ -137,7 +136,5 @@ module HybridPlatformsConductorTest
 
     # @return [Integer] The current desired timeout
     attr_reader :timeout
-
   end
-
 end

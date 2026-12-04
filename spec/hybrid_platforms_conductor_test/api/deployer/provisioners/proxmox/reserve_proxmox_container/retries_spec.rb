@@ -1,11 +1,8 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking the reserve_proxmox_container sync tool' do
-
     context 'when checking retries mechanism' do
-
       it 'retries a few times before ending in error' do
         with_sync_node do
           mock_proxmox(mocked_pve_nodes: [{ 'pve_node_name' => {} }] * 5)
@@ -53,7 +50,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           mock_proxmox(mocked_pve_nodes: [{ 'pve_node_name' => { error_strings: ['NOK: error code = 500'] * 5 } }])
           result = call_reserve_proxmox_container(2, 1024, 4, config: { api_max_retries: 4 })
           expect(result[:error]).not_to be_nil
-          expect(result[:error]).to include('Unhandled exception from reserve_proxmox_container: Proxmox API get nodes/pve_node_name/lxc returns NOK: error code = 500 continuously (tried 5 times)')
+          expect(result[:error]).to include(
+            'Unhandled exception from reserve_proxmox_container: Proxmox API get nodes/pve_node_name/lxc returns NOK: ' \
+            'error code = 500 continuously (tried 5 times)'
+          )
           expect_proxmox_actions_to_be [
             [:create_ticket],
             [:create_ticket],
@@ -93,9 +93,6 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           ]
         end
       end
-
     end
-
   end
-
 end

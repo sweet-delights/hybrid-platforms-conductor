@@ -1,9 +1,7 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking containers start' do
-
     it 'starts an instance' do
       with_test_proxmox_platform do |instance|
         mock_proxmox_calls_with [
@@ -26,7 +24,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           mock_proxmox_to_start_node(task_status: 'ERROR')
         ]
         instance.create
-        expect { instance.start }.to raise_error '[ node/test ] - Proxmox task UPID:pve_node_name:0000A504:6DEABF24:5F44669B:start::root@pam: completed with status ERROR'
+        expect do
+          instance.start
+        end.to raise_error '[ node/test ] - Proxmox task UPID:pve_node_name:0000A504:6DEABF24:5F44669B:start::root@pam: completed with status ERROR'
       end
     end
 
@@ -52,10 +52,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           mock_proxmox_to_start_node(nbr_api_errors: 4, task_status: nil)
         ]
         instance.create
-        expect { instance.start }.to raise_error '[ node/test ] - Proxmox API call post nodes/pve_node_name/lxc/1024/status/start [] is constantly failing. Giving up.'
+        expect do
+          instance.start
+        end.to raise_error '[ node/test ] - Proxmox API call post nodes/pve_node_name/lxc/1024/status/start [] is constantly failing. Giving up.'
       end
     end
-
   end
-
 end

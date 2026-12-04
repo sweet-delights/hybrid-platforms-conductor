@@ -1,17 +1,12 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Various tests on ports
       class Ports < TestOnlyRemoteNode
-
         # Config DSL extension for this test plugin
         module ConfigDslExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of rules on ports. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
           #   - ports [Array<Integer>] List of ports concerned by this rule.
@@ -46,7 +41,6 @@ module HybridPlatformsConductor
               nodes_selectors_stack: current_nodes_selectors_stack
             }
           end
-
         end
 
         extend_config_dsl_with ConfigDslExtension, :init_ports_test
@@ -74,11 +68,7 @@ module HybridPlatformsConductor
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

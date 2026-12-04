@@ -1,20 +1,17 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for action plugins
     module Action
-
       # Copy files and directories from the local host to the remote one
       class Scp < HybridPlatformsConductor::Action
-
         # Setup the action.
         # This is called by the constructor itself, when an action is instantiated to be executed for a node.
         # [API] - This method is optional
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # @param mappings [Hash{String => Symbol}] Set of couples source => destination_dir to copy files or directories from the local file system to the remote file system.
+        # @param mappings [Hash{String => Symbol}] Set of couples source => destination_dir to copy files or directories
+        #   from the local file system to the remote file system.
         #   The following properties can also be used:
         #   - sudo [Boolean] Do we use sudo on the remote to make the copy? [default: false]
         #   - owner [String, nil] Owner to use for files, or nil to use current one [default: nil]
@@ -50,11 +47,7 @@ module HybridPlatformsConductor
             @connector.remote_copy from, to, sudo: @sudo, owner: @owner, group: @group
           end
         end
-
       end
-
     end
-
   end
-
 end

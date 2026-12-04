@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking CMDB plugin Config' do
-
     it 'sets global metadata' do
       with_test_platform(
         { nodes: { 'node1' => {} } },
@@ -25,7 +23,5 @@ describe HybridPlatformsConductor::NodesHandler do
         )
       end
     end
-
   end
-
 end

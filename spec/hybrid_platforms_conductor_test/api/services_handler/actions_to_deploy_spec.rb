@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ServicesHandler do
-
   context 'when checking actions to deploy services on a node' do
-
     # Expect actions for a deployment to match a given list
     #
     # @param node [String] Node on which we deploy
@@ -21,16 +19,31 @@ describe HybridPlatformsConductor::ServicesHandler do
         stdout_begin = StringIO.new
         stderr_begin = StringIO.new
         marker_begin[:ruby].call(stdout_begin, stderr_begin)
-        expect(stdout_begin.string.strip).to eq "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service #{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== Begin"
-        expect(stderr_begin.string.strip).to eq "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service #{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== Begin"
+        expect(stdout_begin.string.strip).to eq(
+          "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service " \
+          "#{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== Begin"
+        )
+        expect(stderr_begin.string.strip).to eq(
+          "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service " \
+          "#{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== Begin"
+        )
         # Check that the service is deployed according to our mocked PlatformHandler
-        expect(action).to eq(bash: "echo \"#{expected_deploy[:check] ? 'Checking' : 'Deploying'} #{expected_deploy[:service]} (#{expected_deploy[:platform] || 'platform'}) on #{expected_deploy[:node]}\"")
+        expect(action).to eq(
+          bash: "echo \"#{expected_deploy[:check] ? 'Checking' : 'Deploying'} #{expected_deploy[:service]} " \
+                "(#{expected_deploy[:platform] || 'platform'}) on #{expected_deploy[:node]}\""
+        )
         # Check that we log the end marker after deploying the service
         stdout_end = StringIO.new
         stderr_end = StringIO.new
         marker_end[:ruby].call(stdout_end, stderr_end)
-        expect(stdout_end.string.strip).to eq "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service #{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== End"
-        expect(stderr_end.string.strip).to eq "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service #{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== End"
+        expect(stdout_end.string.strip).to eq(
+          "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service " \
+          "#{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== End"
+        )
+        expect(stderr_end.string.strip).to eq(
+          "===== [ #{expected_deploy[:node]} / #{expected_deploy[:service]} ] - HPC Service " \
+          "#{expected_deploy[:check] ? 'Check' : 'Deploy'} ===== End"
+        )
       end
     end
 
@@ -146,7 +159,5 @@ describe HybridPlatformsConductor::ServicesHandler do
         expect { test_services_handler.actions_to_deploy_on('node', %w[service2], false) }.to raise_error 'No platform is able to deploy the service service2'
       end
     end
-
   end
-
 end

@@ -13,10 +13,8 @@ require 'hybrid_platforms_conductor/nodes_handler'
 require 'hybrid_platforms_conductor/plugins'
 
 module HybridPlatformsConductor
-
   # Gives ways to execute actions on the nodes
   class ActionsExecutor
-
     # Error class returned when the issue is due to a connection issue to the node
     class ConnectionError < RuntimeError
     end
@@ -33,7 +31,8 @@ module HybridPlatformsConductor
     # @param config [Config] Config to be used.
     # @param cmd_runner [CmdRunner] Command runner to be used.
     # @param nodes_handler [NodesHandler] Nodes handler to be used.
-    def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr), config: Config.new, cmd_runner: CmdRunner.new, nodes_handler: NodesHandler.new)
+    def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr), config: Config.new, cmd_runner: CmdRunner.new,
+                   nodes_handler: NodesHandler.new)
       init_loggers(logger, logger_stderr)
       @config = config
       @cmd_runner = cmd_runner
@@ -89,7 +88,8 @@ module HybridPlatformsConductor
 
     # Execute actions on nodes.
     #
-    # @param actions_per_nodes [Hash{Object => Hash{Symbol => Object}, Array<Hash{Symbol => Object}>}] Actions (as a Hash of actions or a list of Hash), per nodes selector.
+    # @param actions_per_nodes [Hash{Object => Hash{Symbol => Object}, Array<Hash{Symbol => Object}>}]
+    #   Actions (as a Hash of actions or a list of Hash), per nodes selector.
     #   See NodesHandler#select_nodes for details about possible nodes selectors.
     #   See each action's setup in actions directory to know about the possible action types and data.
     # @param timeout [Integer] Timeout in seconds, or nil if none.
@@ -97,7 +97,8 @@ module HybridPlatformsConductor
     # @param log_to_dir [String, nil] Directory name to store log files. Can be nil to not store log files.
     # @param log_to_stdout [Boolean] Do we log the command result on stdout?
     # @param progress_name [String] Name to display on the progress bar
-    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run),
+    #   standard output and error for each node.
     def execute_actions(
       actions_per_nodes,
       timeout: nil,
@@ -270,7 +271,8 @@ module HybridPlatformsConductor
     # @param timeout [Integer] Timeout in seconds, or nil if none.
     # @param log_to_file [String, nil] Log file capturing stdout and stderr (or nil for none).
     # @param log_to_stdout [Boolean] Do we send the output to stdout and stderr?
-    # @return [Array<Array(Integer, Symbol, String, String)>] Exit status of the last command, or Symbol in case of error, standard output of the commands, then standard error output of the commands
+    # @return [Array<Array(Integer, Symbol, String, String)>] Exit status of the last command, or Symbol in case of error,
+    #   standard output of the commands, then standard error output of the commands
     def execute_actions_on(node, actions, connector, timeout: nil, log_to_file: nil, log_to_stdout: true)
       remaining_timeout = timeout
       exit_status = 0
@@ -314,7 +316,5 @@ module HybridPlatformsConductor
       end
       [exit_status, stdout, stderr]
     end
-
   end
-
 end

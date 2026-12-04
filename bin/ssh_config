@@ -3,7 +3,8 @@ require 'hybrid_platforms_conductor/executable'
 
 ssh_exec = 'ssh'
 executable = HybridPlatformsConductor::Executable.new(nodes_selection_options: false, parallel_options: false) do |opts|
-  opts.on('-x', '--ssh-exec FILE_PATH', "Path to the SSH executable to be used. Useful to give default options (especially with GIT_SSH). Defaults to #{ssh_exec}.") do |file_path|
+  opts.on('-x', '--ssh-exec FILE_PATH',
+          "Path to the SSH executable to be used. Useful to give default options (especially with GIT_SSH). Defaults to #{ssh_exec}.") do |file_path|
     ssh_exec = file_path
   end
 end

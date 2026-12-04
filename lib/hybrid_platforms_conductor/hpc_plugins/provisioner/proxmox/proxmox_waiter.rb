@@ -8,7 +8,6 @@ require 'time'
 # Serve Proxmox reservation requests, like a waiter in a restaurant ;-)
 # Multi-process safe.
 class ProxmoxWaiter
-
   # Integer: Timeout in seconds to get the futex
   # Take into account that some processes can be lengthy while the futex is taken:
   #
@@ -36,7 +35,8 @@ class ProxmoxWaiter
   #   - expire_stopped_vm_timeout_secs [Integer] Number of seconds before defining stopped VMs as expired
   #   - limits [Hash] Limits to be taken into account while reserving resources. Each property is optional and no property means no limit.
   #     - nbr_vms_max [Integer] Max number of VMs we can reserve.
-  #     - cpu_loads_thresholds [(Float, Float, Float)] CPU load thresholds from which a PVE node should not be used (as soon as 1 of the value is greater than 1 of those thresholds, discard the node).
+  #     - cpu_loads_thresholds [(Float, Float, Float)] CPU load thresholds from which a PVE node should not be used
+  #       (as soon as 1 of the value is greater than 1 of those thresholds, discard the node).
   #     - ram_percent_used_max [Float] Max percentage (between 0 and 1) of RAM that can be reserved on a PVE node.
   #     - disk_percent_used_max [Float] Max percentage (between 0 and 1) of disk that can be reserved on a PVE node.
   #
@@ -50,10 +50,12 @@ class ProxmoxWaiter
     @proxmox_realm = proxmox_realm
     # Keep a memory of non-debug stopped containers, so that we can guess if they are expired or not after some time.
     # Time when we noticed a given container is stopped, per creation date, per VM ID, per PVE node
-    # We add the creation date as a VM ID can be reused (with a different creation date) and we want to make sure we don't think a newly created VM is here for longer that it should.
+    # We add the creation date as a VM ID can be reused (with a different creation date) and we want to make sure we don't
+    # think a newly created VM is here for longer that it should.
     # Hash{String => Hash{Integer => Hash{String => Time}}}
     @non_debug_stopped_containers = {}
-    @log_file = "#{@config['logs_dir'] || '.'}/proxmox_waiter_#{Time.now.utc.strftime('%Y%m%d%H%M%S')}_pid_#{Process.pid}_#{File.basename(config_file, '.json')}.log"
+    @log_file = "#{@config['logs_dir'] || '.'}/proxmox_waiter_#{Time.now.utc.strftime('%Y%m%d%H%M%S')}_pid_#{Process.pid}_#{File.basename(config_file,
+                                                                                                                                          '.json')}.log"
     FileUtils.mkdir_p File.dirname(@log_file)
   end
 
@@ -89,7 +91,9 @@ class ProxmoxWaiter
       nbr_vms = nbr_vms_handled_by_us
       if nbr_vms >= @config['limits']['nbr_vms_max'] || free_ips.empty? || free_vm_ids.empty?
         log 'Hitting at least 1 hard-limit. Check if we can destroy expired containers.'
-        log "[ Hard limit reached ] - Already #{nbr_vms} are created (max is #{@config['limits']['nbr_vms_max']})." if nbr_vms >= @config['limits']['nbr_vms_max']
+        if nbr_vms >= @config['limits']['nbr_vms_max']
+          log "[ Hard limit reached ] - Already #{nbr_vms} are created (max is #{@config['limits']['nbr_vms_max']})."
+        end
         log '[ Hard limit reached ] - No more available IPs.' if free_ips.empty?
         log '[ Hard limit reached ] - No more available VM IDs.' if free_vm_ids.empty?
         clean_up_done = false
@@ -208,7 +212,8 @@ class ProxmoxWaiter
               found_pve_node = pve_node
               true
             else
-              log "[ #{pve_node}/#{vm_info['vm_id']} ] - This container is not hosting the node/environment to be destroyed: #{metadata[:node]}/#{metadata[:environment]} != #{vm_info['node']}/#{vm_info['environment']}"
+              log "[ #{pve_node}/#{vm_info['vm_id']} ] - This container is not hosting the node/environment to be destroyed: " \
+                  "#{metadata[:node]}/#{metadata[:environment]} != #{vm_info['node']}/#{vm_info['environment']}"
               false
             end
           else
@@ -410,12 +415,14 @@ class ProxmoxWaiter
             end,
             if expected_ram_percent_used_without_expired <= @config['limits']['ram_percent_used_max'] &&
                 expected_disk_percent_used_without_expired <= @config['limits']['disk_percent_used_max']
-              (expected_ram_percent_used_without_expired * @config['coeff_ram_consumption']) + (expected_disk_percent_used_without_expired * @config['coeff_disk_consumption'])
+              (expected_ram_percent_used_without_expired * @config['coeff_ram_consumption']) +
+                (expected_disk_percent_used_without_expired * @config['coeff_disk_consumption'])
             end
           ]
         else
           # CPU load is too high. Don't select this node.
-          log "[ #{pve_node} ] - Load average is too high for this PVE node to be selected (thresholds: : #{@config['limits']['cpu_loads_thresholds'].join(', ')})"
+          log "[ #{pve_node} ] - Load average is too high for this PVE node to be selected " \
+              "(thresholds: : #{@config['limits']['cpu_loads_thresholds'].join(', ')})"
           [nil, nil]
         end
       ]
@@ -456,10 +463,12 @@ class ProxmoxWaiter
             false
           elsif Time.now - first_time_seen_as_stopped >= @config['expire_stopped_vm_timeout_secs']
             # If it is stopped from more than the timeout, then consider it expired
-            log "[ #{pve_node}/#{vm_id} ] - [ Expired ] - Non-debug container (created on #{metadata[:creation_date]}) is stopped since #{first_time_seen_as_stopped.strftime('%F %T')} (more than #{@config['expire_stopped_vm_timeout_secs']} seconds ago)"
+            log "[ #{pve_node}/#{vm_id} ] - [ Expired ] - Non-debug container (created on #{metadata[:creation_date]}) is stopped since " \
+                "#{first_time_seen_as_stopped.strftime('%F %T')} (more than #{@config['expire_stopped_vm_timeout_secs']} seconds ago)"
             true
           else
-            log "[ #{pve_node}/#{vm_id} ] - Non-debug container (created on #{metadata[:creation_date]}) is stopped since #{first_time_seen_as_stopped.strftime('%F %T')} (less than #{@config['expire_stopped_vm_timeout_secs']} seconds ago)"
+            log "[ #{pve_node}/#{vm_id} ] - Non-debug container (created on #{metadata[:creation_date]}) is stopped since " \
+                "#{first_time_seen_as_stopped.strftime('%F %T')} (less than #{@config['expire_stopped_vm_timeout_secs']} seconds ago)"
             false
           end
         end
@@ -671,7 +680,8 @@ class ProxmoxWaiter
   #
   # @param pve_node [String] The PVE node having the container
   # @param vm_id [Integer] The VM ID
-  # @return [String, nil] The corresponding IP address, or nil if not found (could be that the container has disappeared, as this method is used also for containers not part of our sync node)
+  # @return [String, nil] The corresponding IP address, or nil if not found (could be that the container has disappeared,
+  #   as this method is used also for containers not part of our sync node)
   def ip_of(pve_node, vm_id)
     ip_found = nil
     config_path = "nodes/#{pve_node}/lxc/#{vm_id}/config"
@@ -709,5 +719,4 @@ class ProxmoxWaiter
     end
     ip_found
   end
-
 end

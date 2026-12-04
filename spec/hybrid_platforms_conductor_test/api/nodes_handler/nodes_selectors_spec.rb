@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking nodes selection capabilities' do
-
     # Set the test environment with a given list of nodes for our tests
     #
     # @yield Code called when environment is ready
@@ -38,13 +36,11 @@ describe HybridPlatformsConductor::NodesHandler do
       ['/node[12]/', { service: 'service1' }] => %w[node1 node2 node5],
       [{ git_diff: { platform: 'platform2' } }] => %w[node4 node5 node6]
     }.each do |nodes_selectors, expected_nodes|
-
       it "selects nodes correctly: #{nodes_selectors} resolves to #{expected_nodes}" do
         with_test_platform_for_nodes do
           expect(test_nodes_handler.select_nodes([])).to eq []
         end
       end
-
     end
 
     it 'fails when selecting unknown nodes' do
@@ -139,7 +135,5 @@ describe HybridPlatformsConductor::NodesHandler do
         ).to eq %w[node5].sort
       end
     end
-
   end
-
 end

@@ -6,15 +6,12 @@ require 'hybrid_platforms_conductor/plugins'
 require 'active_support/core_ext/module'
 
 module HybridPlatformsConductor
-
   # Object used to access the whole configuration
   class Config
-
     include Cleanroom
     include LoggerHelpers
 
     class << self
-
       # @return [Array<Symbol>] List of mixin initializers to call
       attr_accessor :mixin_initializers
 
@@ -31,7 +28,6 @@ module HybridPlatformsConductor
           expose method_name unless method_name == init_method
         end
       end
-
     end
     @mixin_initializers = []
 
@@ -213,7 +209,5 @@ module HybridPlatformsConductor
     def tests_provisioner_id
       @tests_provisioner
     end
-
   end
-
 end

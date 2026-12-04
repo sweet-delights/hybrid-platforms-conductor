@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking actions\' plugin ruby' do
-
     it 'executes local Ruby code' do
       with_test_platform_for_action_plugins do
         executed = false
@@ -128,7 +126,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         expect(executed).to be true
       end
     end
-
   end
-
 end

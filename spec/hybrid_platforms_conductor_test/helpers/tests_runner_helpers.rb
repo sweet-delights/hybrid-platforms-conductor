@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module TestsRunnerHelpers
-
       # Register test plugins in a tests runner instance
       #
       # @param tests_runner [TestsRunner] The Tests Runner instance that need the plugins
@@ -24,12 +21,18 @@ module HybridPlatformsConductorTest
       #
       # @return [Deployer] Tests Runner on which we can do testing
       def test_tests_runner
-        @tests_runner ||= HybridPlatformsConductor::TestsRunner.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner, platforms_handler: test_platforms_handler, nodes_handler: test_nodes_handler, actions_executor: test_actions_executor, deployer: test_deployer
+        @tests_runner ||= HybridPlatformsConductor::TestsRunner.new(
+          logger: logger,
+          logger_stderr: logger,
+          config: test_config,
+          cmd_runner: test_cmd_runner,
+          platforms_handler: test_platforms_handler,
+          nodes_handler: test_nodes_handler,
+          actions_executor: test_actions_executor,
+          deployer: test_deployer
+        )
         @tests_runner
       end
-
     end
-
   end
-
 end

@@ -3,11 +3,8 @@ require 'hybrid_platforms_conductor/common_config_dsl/idempotence_tests'
 require 'hybrid_platforms_conductor/test_by_service'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that combines the following tests in just 1 test to avoid spawning several Docker containers:
       #
       # - check_from_scratch
@@ -18,12 +15,12 @@ module HybridPlatformsConductor
       #   This tests uses the testadmin user access once deployed.
       #   Don't forget to add the testadmin private key in your SSH agent if you run this test locally.
       class CheckDeployAndIdempotence < TestByService
-
         extend_config_dsl_with CommonConfigDsl::IdempotenceTests, :init_idempotence_tests
 
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test_for_node
-          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'check_deploy_and_idempotence', reuse_instance: log_debug?) do |deployer, instance|
+          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'check_deploy_and_idempotence',
+                                                                                        reuse_instance: log_debug?) do |deployer, instance|
             # Check that we can connect with root
             # non_interactive makes net-ssh fail instead of prompting for a password when authentication fails.
             # Prompting would raise Errno::ENOTTY when there is no TTY to prompt on (for example in CI).
@@ -65,7 +62,6 @@ module HybridPlatformsConductor
                 instance.stop
                 ssh_port = @nodes_handler.get_ssh_port_of(@node) || 22
                 instance.with_running_instance(port: ssh_port) do
-
                   unless @nodes_handler.get_root_access_allowed_of(@node)
                     # ===== Deploy removes root access
                     # Check that we can't connect with root
@@ -122,17 +118,12 @@ module HybridPlatformsConductor
                       end
                     end
                   end
-
                 end
               end
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

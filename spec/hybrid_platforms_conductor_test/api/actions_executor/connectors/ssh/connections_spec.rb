@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking connections preparations' do
-
       # Return the connector to be tested
       #
       # @return [Connector] Connector to be tested
@@ -60,12 +57,14 @@ describe HybridPlatformsConductor::ActionsExecutor do
             expect do
               test_connector.with_connection_to(['node']) do
               end
-            end.to raise_error 'Can\'t spawn interactive ControlMaster to node in non-interactive mode. You may want to change the hpc_interactive env variable.'
+            end.to raise_error 'Can\'t spawn interactive ControlMaster to node in non-interactive mode. ' \
+                               'You may want to change the hpc_interactive env variable.'
           end
         end
       end
 
-      it 'fails without creating exception when creating an SSH master to 1 node not having Session Exec capabilities when hpc_interactive is false and we use no_exception' do
+      it 'fails without creating exception when creating an SSH master to 1 node not having Session Exec capabilities ' \
+         'when hpc_interactive is false and we use no_exception' do
         with_test_platform(
           {
             nodes: {
@@ -232,7 +231,15 @@ describe HybridPlatformsConductor::ActionsExecutor do
             )
           ) do
             test_connector.ssh_user = 'test_user'
-            expect { test_connector.with_connection_to(%w[node1 node2 node3]) }.to raise_error(%r{^Error while starting SSH Control Master with .+/ssh -o BatchMode=yes -o ControlMaster=yes -o ControlPersist=yes hpc.node2 true: Can't connect to 192.168.42.2$})
+            expect do
+              test_connector.with_connection_to(%w[node1 node2
+                                                   node3])
+            end.to raise_error(
+              Regexp.new(
+                '^Error while starting SSH Control Master with .+/ssh -o BatchMode=yes -o ControlMaster=yes ' \
+                '-o ControlPersist=yes hpc.node2 true: Can\'t connect to 192.168.42.2$'
+              )
+            )
           end
         end
       end
@@ -369,9 +376,12 @@ describe HybridPlatformsConductor::ActionsExecutor do
               cmd_runner: second_cmd_runner
             ) do
               second_config = HybridPlatformsConductor::Config.new logger: logger, logger_stderr: logger
-              second_platforms_handler = HybridPlatformsConductor::PlatformsHandler.new logger: logger, logger_stderr: logger, config: second_config, cmd_runner: second_cmd_runner
-              second_nodes_handler = HybridPlatformsConductor::NodesHandler.new logger: logger, logger_stderr: logger, config: second_config, cmd_runner: second_cmd_runner, platforms_handler: second_platforms_handler
-              second_actions_executor = described_class.new logger: logger, logger_stderr: logger, config: second_config, cmd_runner: second_cmd_runner, nodes_handler: second_nodes_handler
+              second_platforms_handler = HybridPlatformsConductor::PlatformsHandler.new logger: logger, logger_stderr: logger, config: second_config,
+                                                                                        cmd_runner: second_cmd_runner
+              second_nodes_handler = HybridPlatformsConductor::NodesHandler.new logger: logger, logger_stderr: logger, config: second_config,
+                                                                                cmd_runner: second_cmd_runner, platforms_handler: second_platforms_handler
+              second_actions_executor = described_class.new logger: logger, logger_stderr: logger, config: second_config, cmd_runner: second_cmd_runner,
+                                                            nodes_handler: second_nodes_handler
               second_actions_executor.connector(:ssh).ssh_user = 'test_user'
               # Wait for the first thread to create ControlMaster
               sleep 0.1 while step == 0
@@ -607,9 +617,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           end
         end
       end
-
     end
-
   end
-
 end

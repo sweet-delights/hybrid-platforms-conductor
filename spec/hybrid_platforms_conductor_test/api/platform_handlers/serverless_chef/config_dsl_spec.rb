@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
-
   context 'when checking config DSL' do
-
     it 'defines helpers that include recipes' do
       with_repository do
         with_platforms('helpers_including_recipes(my_helper: [\'cookbook1::recipe1\', \'cookbook2\'])') do
@@ -11,7 +9,5 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         end
       end
     end
-
   end
-
 end

@@ -6,17 +6,13 @@ require 'hybrid_platforms_conductor/parallel_threads'
 require 'hybrid_platforms_conductor/platform_handler'
 
 module HybridPlatformsConductor
-
   # API around the services that can be deployed
   class ServicesHandler
-
     class << self
-
       # List of package IDs that have been packaged.
       # Make this at class level as several Deployer instances can be used in a multi-thread environmnent.
       #   Array<Object>
       attr_reader :packaged_deployments
-
     end
 
     @packaged_deployments = []
@@ -86,7 +82,8 @@ module HybridPlatformsConductor
         if wrong_platforms.empty?
           nil
         else
-          "The following platforms have not checked out master: #{wrong_platforms.map(&:repository_path).join(', ')}. Only master should be deployed in production."
+          "The following platforms have not checked out master: #{wrong_platforms.map(&:repository_path).join(', ')}. " \
+            'Only master should be deployed in production.'
         end
       end
     end
@@ -194,7 +191,10 @@ module HybridPlatformsConductor
           log_info.merge!(
             "commit_id_#{platform_idx}": platform.info[:commit][:id],
             "commit_message_#{platform_idx}": platform.info[:commit][:message].split("\n").first,
-            "diff_files_#{platform_idx}": (platform.info[:status][:changed_files] + platform.info[:status][:added_files] + platform.info[:status][:deleted_files] + platform.info[:status][:untracked_files]).join(', ')
+            "diff_files_#{platform_idx}": (
+              platform.info[:status][:changed_files] + platform.info[:status][:added_files] +
+                platform.info[:status][:deleted_files] + platform.info[:status][:untracked_files]
+            ).join(', ')
           )
         end
       end
@@ -219,11 +219,19 @@ module HybridPlatformsConductor
     #       - :identical The task has not been changed
     #     - diffs [String] Differences, if any
     def parse_deploy_output(stdout, stderr)
-      stdout.scan(MARKER_REGEXP).zip(stderr.scan(MARKER_REGEXP)).map do |((stdout_node, stdout_service, stdout_mode, stdout_logs), (stderr_node, stderr_service, stderr_mode, stderr_logs))|
+      stdout.scan(MARKER_REGEXP).zip(stderr.scan(MARKER_REGEXP)).map do |stdout_match, stderr_match|
+        stdout_node, stdout_service, stdout_mode, stdout_logs = stdout_match
+        stderr_node, stderr_service, stderr_mode, stderr_logs = stderr_match
         # Some consistency checking
-        log_warn "Mismatch in deployment logs between stdout and stderr: stdout deployed node #{stdout_node}, stderr deployed node #{stderr_node}" unless stdout_node == stderr_node
-        log_warn "Mismatch in deployment logs between stdout and stderr: stdout deployed service #{stdout_service}, stderr deployed service #{stderr_service}" unless stdout_service == stderr_service
-        log_warn "Mismatch in deployment logs between stdout and stderr: stdout deployed mode is #{stdout_mode}, stderr deployed mode is #{stderr_mode}" unless stdout_mode == stderr_mode
+        unless stdout_node == stderr_node
+          log_warn "Mismatch in deployment logs between stdout and stderr: stdout deployed node #{stdout_node}, stderr deployed node #{stderr_node}"
+        end
+        unless stdout_service == stderr_service
+          log_warn "Mismatch in deployment logs between stdout and stderr: stdout deployed service #{stdout_service}, stderr deployed service #{stderr_service}"
+        end
+        unless stdout_mode == stderr_mode
+          log_warn "Mismatch in deployment logs between stdout and stderr: stdout deployed mode is #{stdout_mode}, stderr deployed mode is #{stderr_mode}"
+        end
         platform = @platforms_handler.known_platforms.find { |search_platform| search_platform.deployable_services.include?(stdout_service) }
         raise "No platform is able to deploy the service #{stdout_service}" if platform.nil?
 
@@ -255,7 +263,5 @@ module HybridPlatformsConductor
       end
       concerned_platforms
     end
-
   end
-
 end

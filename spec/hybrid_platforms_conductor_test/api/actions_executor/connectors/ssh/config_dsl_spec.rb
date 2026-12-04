@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking Config DSL extensions' do
-
       it 'returns 1 defined gateway' do
         with_repository do
           with_platforms 'gateway :gateway_1, \'\'' do
@@ -78,9 +75,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           ]
         end
       end
-
     end
-
   end
-
 end

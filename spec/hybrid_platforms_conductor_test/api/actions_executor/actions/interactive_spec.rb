@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking actions\' plugin interactive' do
-
     it 'executes remote interactive session' do
       with_test_platform_for_action_plugins do
         test_actions_executor.execute_actions({ 'node' => { interactive: true } })
@@ -12,7 +10,5 @@ describe HybridPlatformsConductor::ActionsExecutor do
         ]
       end
     end
-
   end
-
 end

@@ -61,10 +61,8 @@ require 'hybrid_platforms_conductor_test/tests_report_plugin'
 require 'active_support/core_ext/module'
 
 module HybridPlatformsConductorTest
-
   # Helpers for the tests
   module Helpers
-
     include ActionsExecutorHelpers
     include CmdbHelpers
     include CmdRunnerHelpers
@@ -190,7 +188,6 @@ module HybridPlatformsConductorTest
           end
         end
       end
-
     end
 
     private
@@ -208,7 +205,5 @@ module HybridPlatformsConductorTest
         Logger.new('./test_stdout', level: :info)
       end
     end
-
   end
-
 end

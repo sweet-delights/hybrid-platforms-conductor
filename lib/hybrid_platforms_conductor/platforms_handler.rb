@@ -2,13 +2,10 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/platform_handler'
 
 module HybridPlatformsConductor
-
   # Provide an API to access information given by Platform Handlers
   class PlatformsHandler
-
     # Add some config DSL
     module ConfigDSLExtension
-
       # List of platforms repository directories and their associated info, per platform type
       #   Hash\\{Symbol => Hash{String => Hash{Symbol => Object}}}
       attr_reader :platforms_info
@@ -19,7 +16,6 @@ module HybridPlatformsConductor
         # Directory in which platforms are cloned
         @git_platforms_dir = "#{@hybrid_platforms_dir}/cloned_platforms"
       end
-
     end
     Config.extend_config_dsl_with ConfigDSLExtension, :init_platforms_handler
 
@@ -56,7 +52,9 @@ module HybridPlatformsConductor
             name: repository_info[:name]
           )
           # Check that this platform has unique name
-          raise "Platform name #{platform_handler.name} is declared several times." if @platform_handlers.values.flatten.any? { |known_platform| known_platform.name == platform_handler.name }
+          raise "Platform name #{platform_handler.name} is declared several times." if @platform_handlers.values.flatten.any? do |known_platform|
+            known_platform.name == platform_handler.name
+          end
 
           @platform_handlers[platform_type] = [] unless @platform_handlers.key?(platform_type)
           @platform_handlers[platform_type] << platform_handler
@@ -107,7 +105,5 @@ module HybridPlatformsConductor
         platform.actions_executor = @actions_executor
       end
     end
-
   end
-
 end

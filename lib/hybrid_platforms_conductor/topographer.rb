@@ -6,10 +6,8 @@ require 'hybrid_platforms_conductor/topographer/plugin'
 require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
-
   # Class giving an API to parse the graph of the TI network
   class Topographer
-
     include LoggerHelpers
 
     # Give a default configuration
@@ -96,7 +94,8 @@ module HybridPlatformsConductor
       # - includes_proc [Proc] Proc called to know if a node belongs to this cluster [only if type == :cluster] (see its `#call` signature):
       #   - Param node_name [String] Name of the node for the inclusion test
       #   - Return [Boolean] Does the node belongs to this cluster?
-      # - Return [IPAddress::IPv4] Corresponding IPv4 object [only if type == :node and a private IP exists, or type == :unknown, or type == :cluster and the cluster name is an IP range]
+      # - Return [IPAddress::IPv4] Corresponding IPv4 object [only if type == :node and a private IP exists,
+      #   or type == :unknown, or type == :cluster and the cluster name is an IP range]
       @nodes_graph = {}
 
       # Default values
@@ -106,9 +105,9 @@ module HybridPlatformsConductor
       @skip_run = false
 
       # Parse plugins
-      @plugins = Dir.
-        glob("#{__dir__}/topographer/plugins/*.rb").
-        to_h do |file_name|
+      @plugins = Dir
+        .glob("#{__dir__}/topographer/plugins/*.rb")
+        .to_h do |file_name|
           plugin_name = File.basename(file_name)[0..-4].to_sym
           require file_name
           [
@@ -151,22 +150,29 @@ module HybridPlatformsConductor
       end
       options_parser.separator ''
       options_parser.separator 'Topographer options:'
-      options_parser.on('-F', '--from HOSTS_OPTIONS', 'Specify options for the set of nodes to start from (enclose them with ""). Default: all nodes. HOSTS_OPTIONS follows the following:', *from_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
+      options_parser.on('-F', '--from HOSTS_OPTIONS',
+                        'Specify options for the set of nodes to start from (enclose them with ""). Default: all nodes. ' \
+                        'HOSTS_OPTIONS follows the following:', *from_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
         args = hosts_options.split
         from_hosts_opts_parser.parse!(args)
         raise "Unknown --from options: #{args.join(' ')}" unless args.empty?
       end
-      options_parser.on('-k', '--skip-run', "Skip the actual gathering of JSON node files. If set, the current files in #{@config[:json_files_dir]} will be used.") do
+      options_parser.on('-k', '--skip-run',
+                        "Skip the actual gathering of JSON node files. If set, the current files in #{@config[:json_files_dir]} will be used.") do
         @skip_run = true
       end
-      options_parser.on('-p', '--output FORMAT:FILE_NAME', "Specify a format and file name. Can be used several times. FORMAT can be one of #{available_plugins.sort.join(', ')}. Ex.: graphviz:graph.gv") do |output|
+      options_parser.on('-p', '--output FORMAT:FILE_NAME',
+                        "Specify a format and file name. Can be used several times. FORMAT can be one of #{available_plugins.sort.join(', ')}. " \
+                        'Ex.: graphviz:graph.gv') do |output|
         format_str, file_name = output.split(':')
         format = format_str.to_sym
         raise "Unknown format: #{format}." unless available_plugins.include?(format)
 
         @outputs << [format, file_name]
       end
-      options_parser.on('-T', '--to HOSTS_OPTIONS', 'Specify options for the set of nodes to get to (enclose them with ""). Default: all nodes. HOSTS_OPTIONS follows the following:', *to_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
+      options_parser.on('-T', '--to HOSTS_OPTIONS',
+                        'Specify options for the set of nodes to get to (enclose them with ""). Default: all nodes. ' \
+                        'HOSTS_OPTIONS follows the following:', *to_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
         args = hosts_options.split
         to_hosts_opts_parser.parse!(args)
         raise "Unknown --to options: #{args.join(' ')}" unless args.empty?
@@ -314,7 +320,9 @@ module HybridPlatformsConductor
     def ancestor_nodes(nodes_list)
       ancestor_nodes_list = []
       @nodes_graph.each do |node_name, node_info|
-        ancestor_nodes_list << node_name if !nodes_list.include?(node_name) && (!node_info[:connections].keys.intersect?(nodes_list).nil? || !node_info[:includes].intersect?(nodes_list).nil?)
+        if !nodes_list.include?(node_name) && (!node_info[:connections].keys.intersect?(nodes_list).nil? || !node_info[:includes].intersect?(nodes_list).nil?)
+          ancestor_nodes_list << node_name
+        end
       end
       if ancestor_nodes_list.empty?
         nodes_list
@@ -398,7 +406,9 @@ module HybridPlatformsConductor
       @nodes_graph.delete_if { |node_name, _node_info| nodes_to_be_replaced.include?(node_name) }
       # Change any connection or inclusions using nodes to be replaced
       @nodes_graph.each_value do |node_info|
-        node_info[:includes] = node_info[:includes].map { |included_node_name| nodes_to_be_replaced.include?(included_node_name) ? replacement_node : included_node_name }.uniq
+        node_info[:includes] = node_info[:includes].map do |included_node_name|
+          nodes_to_be_replaced.include?(included_node_name) ? replacement_node : included_node_name
+        end.uniq
         new_connections = {}
         node_info[:connections].each do |connected_node_name, labels|
           if nodes_to_be_replaced.include?(connected_node_name)
@@ -438,8 +448,12 @@ module HybridPlatformsConductor
 
         # We have conflicting clusters to resolve
         cluster_1, cluster_2 = conflicting_clusters
-        cluster_1_belongs_to_cluster_2 = @nodes_graph[cluster_1][:includes].all? { |cluster_1_node_name| @nodes_graph[cluster_2][:includes_proc].call(cluster_1_node_name) }
-        cluster_2_belongs_to_cluster_1 = @nodes_graph[cluster_2][:includes].all? { |cluster_2_node_name| @nodes_graph[cluster_1][:includes_proc].call(cluster_2_node_name) }
+        cluster_1_belongs_to_cluster_2 = @nodes_graph[cluster_1][:includes].all? do |cluster_1_node_name|
+          @nodes_graph[cluster_2][:includes_proc].call(cluster_1_node_name)
+        end
+        cluster_2_belongs_to_cluster_1 = @nodes_graph[cluster_2][:includes].all? do |cluster_2_node_name|
+          @nodes_graph[cluster_1][:includes_proc].call(cluster_2_node_name)
+        end
         if cluster_1_belongs_to_cluster_2
           if cluster_2_belongs_to_cluster_1
             # Both clusters have the same nodes
@@ -466,7 +480,9 @@ module HybridPlatformsConductor
           @nodes_graph[new_cluster_name] = {
             type: :cluster,
             includes: (@nodes_graph[cluster_1][:includes] + @nodes_graph[cluster_2][:includes]).uniq,
-            connections: @nodes_graph[cluster_1][:connections].merge!(@nodes_graph[cluster_2][:connections]) { |_connected_node, labels_1, labels_2| (labels_1 + labels_2).uniq },
+            connections: @nodes_graph[cluster_1][:connections].merge!(@nodes_graph[cluster_2][:connections]) do |_connected_node, labels_1, labels_2|
+              (labels_1 + labels_2).uniq
+            end,
             includes_proc: proc do |hostname|
               includes_proc_1.call(hostname) || includes_proc_2.call(hostname)
             end
@@ -509,7 +525,8 @@ module HybridPlatformsConductor
     def title_for(node_name)
       case @nodes_graph[node_name][:type]
       when :node
-        "#{node_name} - #{@node_metadata[node_name][:private_ips].nil? || @node_metadata[node_name][:private_ips].empty? ? 'No IP' : @node_metadata[node_name][:private_ips].first}"
+        private_ips = @node_metadata[node_name][:private_ips]
+        "#{node_name} - #{private_ips.nil? || private_ips.empty? ? 'No IP' : private_ips.first}"
       when :cluster
         "#{node_name} (#{@nodes_graph[node_name][:includes].size} nodes)"
       when :unknown
@@ -812,7 +829,10 @@ module HybridPlatformsConductor
         connections: connections_from_json(node_json_for(hostname)),
         includes: []
       }
-      @nodes_graph[hostname][:ipv4] = IPAddress::IPv4.new(@node_metadata[hostname][:private_ips].first) if !@node_metadata[hostname][:private_ips].nil? && !@node_metadata[hostname][:private_ips].empty?
+      if !@node_metadata[hostname][:private_ips].nil? && !@node_metadata[hostname][:private_ips].empty?
+        @nodes_graph[hostname][:ipv4] =
+          IPAddress::IPv4.new(@node_metadata[hostname][:private_ips].first)
+      end
       sub_max_level = max_level.nil? ? nil : max_level - 1
       return if sub_max_level == -1
 
@@ -820,7 +840,5 @@ module HybridPlatformsConductor
         parse_connections_for(connected_hostname, sub_max_level)
       end
     end
-
   end
-
 end

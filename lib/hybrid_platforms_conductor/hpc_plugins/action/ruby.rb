@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Action
-
       # Execute Ruby commands locally
       class Ruby < HybridPlatformsConductor::Action
-
         # Setup the action.
         # This is called by the constructor itself, when an action is instantiated to be executed for a node.
         # [API] - This method is optional
@@ -56,11 +52,7 @@ module HybridPlatformsConductor
 
         # Give access to the node so that action can use it
         attr_reader :node
-
       end
-
     end
-
   end
-
 end

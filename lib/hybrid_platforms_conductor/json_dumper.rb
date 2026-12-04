@@ -5,10 +5,8 @@ require 'hybrid_platforms_conductor/nodes_handler'
 require 'hybrid_platforms_conductor/deployer'
 
 module HybridPlatformsConductor
-
   # Gives ways to dump nodes info into JSON files
   class JsonDumper
-
     include LoggerHelpers
 
     # The output JSON directory
@@ -78,7 +76,5 @@ module HybridPlatformsConductor
         end
       end
     end
-
   end
-
 end

@@ -1,9 +1,7 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking containers state' do
-
     it 'gets the status of a missing instance' do
       with_test_proxmox_platform do |instance|
         expect(instance.state).to eq :missing
@@ -45,10 +43,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           mock_proxmox_to_status_node(nbr_api_errors: 4, status: nil)
         ]
         instance.create
-        expect { instance.state }.to raise_error '[ node/test ] - Proxmox API call get nodes/pve_node_name/lxc returns NOK: error code = 500 continuously (tried 4 times)'
+        expect do
+          instance.state
+        end.to raise_error '[ node/test ] - Proxmox API call get nodes/pve_node_name/lxc returns NOK: error code = 500 continuously (tried 4 times)'
       end
     end
-
   end
-
 end

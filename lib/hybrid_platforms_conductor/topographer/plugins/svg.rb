@@ -1,15 +1,11 @@
 require "#{File.dirname(__FILE__)}/graphviz"
 
 module HybridPlatformsConductor
-
   class Topographer
-
     # Namespace for Topographer's output plugins
     module Plugins
-
       # Output in Graphviz format
       class Svg < Topographer::Plugins::Graphviz
-
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
@@ -20,11 +16,7 @@ module HybridPlatformsConductor
           system "dot -Tsvg #{gv_file_name} -o #{file_name}"
           File.unlink gv_file_name
         end
-
       end
-
     end
-
   end
-
 end

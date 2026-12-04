@@ -4,14 +4,10 @@ require 'hybrid_platforms_conductor/confluence'
 require 'hybrid_platforms_conductor/common_config_dsl/confluence'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Report
-
       # Export in the Mediawiki format
       class Confluence < HybridPlatformsConductor::Report
-
         extend_config_dsl_with CommonConfigDsl::Confluence, :init_confluence
 
         include HybridPlatformsConductor::Confluence
@@ -37,7 +33,8 @@ module HybridPlatformsConductor
               with_confluence(confluence_info[:url]) do |confluence|
                 confluence.update_page(confluence_info[:inventory_report_page_id], render('confluence_inventory'))
               end
-              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=#{confluence_info[:inventory_report_page_id]}"
+              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=" \
+                  "#{confluence_info[:inventory_report_page_id]}"
             else
               log_warn 'No inventory_report_page_id in the Confluence information defined. Ignoring the Confluence report.'
             end
@@ -58,11 +55,7 @@ module HybridPlatformsConductor
         def render(template)
           Erubis::Eruby.new(File.read("#{TEMPLATES_PATH}/#{template}.html.erb")).result(binding)
         end
-
       end
-
     end
-
   end
-
 end

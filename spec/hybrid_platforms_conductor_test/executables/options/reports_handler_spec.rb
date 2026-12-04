@@ -1,5 +1,4 @@
 describe 'executables\' Reports Handler options' do
-
   # Setup a platform for tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -45,8 +44,10 @@ describe 'executables\' Reports Handler options' do
 
   it 'fails to use an unknown locale' do
     with_test_platform_for_reports_handler_options do
-      expect { run 'report', '--format', 'report_format', '--locale', 'unknown_locale' }.to raise_error(RuntimeError, 'Unknown locale for format report_format: unknown_locale')
+      expect do
+        run 'report', '--format', 'report_format', '--locale',
+            'unknown_locale'
+      end.to raise_error(RuntimeError, 'Unknown locale for format report_format: unknown_locale')
     end
   end
-
 end

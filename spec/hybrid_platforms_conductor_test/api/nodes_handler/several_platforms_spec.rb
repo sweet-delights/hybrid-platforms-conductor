@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::NodesHandler do
-
   context 'when checking aggregations across several platforms' do
-
     it 'returns nodes' do
       with_test_platforms(
         {
@@ -62,7 +60,5 @@ describe HybridPlatformsConductor::NodesHandler do
         expect(test_nodes_handler.known_services.sort).to eq %w[service1 service2 service3 service4].sort
       end
     end
-
   end
-
 end

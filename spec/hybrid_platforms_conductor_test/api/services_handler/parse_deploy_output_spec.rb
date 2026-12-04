@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::ServicesHandler do
-
   context 'when checking parsing deployment outputs' do
-
     it 'parses a deployment log for a node' do
       with_test_platform(
         {
@@ -280,7 +278,5 @@ describe HybridPlatformsConductor::ServicesHandler do
         ]
       end
     end
-
   end
-
 end

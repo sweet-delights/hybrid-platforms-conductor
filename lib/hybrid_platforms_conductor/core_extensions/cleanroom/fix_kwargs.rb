@@ -3,10 +3,8 @@
 # https://github.com/sethvargo/cleanroom/compare/master...Muriel-Salvan:handle_kwargs?expand=1
 
 module Cleanroom
-
   # Add kwargs support
   module ClassMethods
-
     #
     # Expose the given method to the DSL.
     #
@@ -70,7 +68,6 @@ module Cleanroom
 
       Class.new(Object) do
         class << self
-
           def class_eval
             raise Cleanroom::InaccessibleError.new(:class_eval, self)
           end
@@ -78,7 +75,6 @@ module Cleanroom
           def instance_eval
             raise Cleanroom::InaccessibleError.new(:instance_eval, self)
           end
-
         end
 
         define_method(:initialize) do |instance|
@@ -111,7 +107,5 @@ module Cleanroom
         alias_method :to_s, :inspect
       end
     end
-
   end
-
 end

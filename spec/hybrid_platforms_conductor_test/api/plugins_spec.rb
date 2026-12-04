@@ -1,6 +1,5 @@
 # Define the base class of the test plugins
 module HybridPlatformsConductor
-
   class TestPluginType < Plugin
   end
 
@@ -9,18 +8,14 @@ module HybridPlatformsConductor
 
   class TestPluginType3 < Plugin
   end
-
 end
 
 module HybridPlatformsConductorTest
-
   class RandomClass < HybridPlatformsConductor::Plugin
   end
 
   class RandomClassWithValidation < HybridPlatformsConductor::Plugin
-
     class << self
-
       attr_accessor :validation_result, :validation_done
 
       # Are dependencies met before using an instance of this plugin?
@@ -31,15 +26,11 @@ module HybridPlatformsConductorTest
         @validation_done = true
         @validation_result
       end
-
     end
-
   end
 
   class RandomClassWithPlatformsDslExtension < HybridPlatformsConductor::Plugin
-
     module MyPlatformsDslExtension
-
       attr_reader :my_property
 
       # Set property
@@ -48,17 +39,13 @@ module HybridPlatformsConductorTest
       def config_my_property(value)
         @my_property = value * 2
       end
-
     end
 
     extend_config_dsl_with MyPlatformsDslExtension
-
   end
 
   class RandomClassWithPlatformsDslExtensionAndInitializer < HybridPlatformsConductor::Plugin
-
     module MyPlatformsDslExtension
-
       attr_reader :my_other_property
 
       # Initializer
@@ -72,17 +59,13 @@ module HybridPlatformsConductorTest
       def config_my_other_property(value)
         @my_other_property += value
       end
-
     end
 
     extend_config_dsl_with MyPlatformsDslExtension, :init_my_dsl
-
   end
-
 end
 
 describe HybridPlatformsConductor::Plugins do
-
   it 'returns no plugins by default' do
     with_test_platform({}) do
       expect(described_class.new(:test_plugin_type, logger: logger, logger_stderr: logger).keys).to eq []
@@ -256,5 +239,4 @@ describe HybridPlatformsConductor::Plugins do
       end
     end
   end
-
 end

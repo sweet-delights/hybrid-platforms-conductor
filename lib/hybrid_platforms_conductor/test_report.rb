@@ -2,10 +2,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
-
   # Base class for test reports plugins
   class TestReport < Plugin
-
     #
     # @param logger [Logger] Logger to be used
     # @param logger_stderr [Logger] Logger to be used for stderr
@@ -105,7 +103,8 @@ module HybridPlatformsConductor
     # Sort group keys.
     #
     # @param tests [Array<Test>] List of tests to group errors from
-    # @param group_criterias [Symbol, Proc, Array<Symbol, Proc>] Ordered list (or single item) of group by criterias. Each criteria applies on a list of tests and can be one of the following:
+    # @param group_criterias [Symbol, Proc, Array<Symbol, Proc>] Ordered list (or single item) of group by criterias.
+    #   Each criteria applies on a list of tests and can be one of the following:
     #   - Symbol: Named criteria. Can be one of the following:
     #     - test_name: Group by test name
     #     - platform: Group by platform
@@ -118,7 +117,8 @@ module HybridPlatformsConductor
     #   - Return [only_as_expected] Only report errors that were expected
     #   - Return [only_as_non_expected] Only report errors that were not expected.
     #
-    # @return [Hash, Array<String>] Resulting tree structure, following the group by criterias, giving as leaves the grouped list of errors. If the criterias are empty, return the list of errors.
+    # @return [Hash, Array<String>] Resulting tree structure, following the group by criterias, giving as leaves the
+    #   grouped list of errors. If the criterias are empty, return the list of errors.
     def group_errors(tests, *group_criterias, filter: nil)
       if group_criterias.empty?
         tests.inject([]) do |errors, test|
@@ -253,7 +253,5 @@ module HybridPlatformsConductor
         end
       info
     end
-
   end
-
 end

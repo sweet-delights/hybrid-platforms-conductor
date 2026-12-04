@@ -1,14 +1,12 @@
 require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef'
 
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ServerlessChefHelpers
-
       # Setup a platforms config using test repository names
       #
-      # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder), or a Hash of names and their corresponding test repository source name
+      # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder),
+      #   or a Hash of names and their corresponding test repository source name
       # @param additional_config [String] Additional config to append after the platform declaration
       # @param as_git [Boolean] Should we initialize the repository as a git repo?
       # @yield [platform, repository, repositories] Code called when repository is setup
@@ -43,9 +41,6 @@ module HybridPlatformsConductorTest
           end
         end
       end
-
     end
-
   end
-
 end

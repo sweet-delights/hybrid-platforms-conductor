@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ExecutablesHelpers
-
       # Run an executable and get its output
       #
       # @param executable [String] Executable name
@@ -17,7 +14,17 @@ module HybridPlatformsConductorTest
         test_logger_stdout = Logger.new(stdout_file, level: :info)
         test_logger_stderr = Logger.new(stderr_file, level: :info)
         # Mock the Executable creation to redirect stdout and stderr correctly
-        expect(HybridPlatformsConductor::Executable).to receive(:new).once.and_wrap_original do |original_method, check_options: true, nodes_selection_options: true, parallel_options: true, timeout_options: true, deploy_options: true, _logger: Logger.new($stdout, level: :info), _logger_stderr: Logger.new($stderr, level: :info), &opts_block|
+        expect(HybridPlatformsConductor::Executable).to receive(:new).once.and_wrap_original do |
+          original_method,
+          check_options: true,
+          nodes_selection_options: true,
+          parallel_options: true,
+          timeout_options: true,
+          deploy_options: true,
+          _logger: Logger.new($stdout, level: :info),
+          _logger_stderr: Logger.new($stderr, level: :info),
+          &opts_block
+        |
           original_method.call(
             check_options: check_options,
             nodes_selection_options: nodes_selection_options,
@@ -76,9 +83,6 @@ module HybridPlatformsConductorTest
         end
         [exit_code, stdout, stderr]
       end
-
     end
-
   end
-
 end

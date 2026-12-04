@@ -1,5 +1,4 @@
 describe 'run executable' do
-
   # Setup a platform for run tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -116,7 +115,8 @@ describe 'run executable' do
         test_actions_executor.stdout_device << "Hello1\nHello2\nHello3\nHello4\nHello5\nHello6\n"
         { 'node1' => [0, "Hello1\nHello2\nHello3\nHello4\nHello5\nHello6\n", ''] }
       end])
-      exit_code, stdout, stderr = run 'run', '--node', 'node1', '--commands-file', commands_file_1, '--command', 'echo Hello3', '--commands-file', commands_file_2, '--command', 'echo Hello6'
+      exit_code, stdout, stderr = run 'run', '--node', 'node1', '--commands-file', commands_file_1, '--command', 'echo Hello3', '--commands-file',
+                                      commands_file_2, '--command', 'echo Hello6'
       expect(exit_code).to eq 0
       expect(stdout).to include('Hello1')
       expect(stdout).to include('Hello2')
@@ -167,5 +167,4 @@ describe 'run executable' do
       expect { run 'run', '--command', 'echo Hello' }.to raise_error(RuntimeError, 'No node selected. Please use --node option to set at least one.')
     end
   end
-
 end

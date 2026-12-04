@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
-
   context 'when checking how deployment output is parsed' do
-
     it 'parses a deployment output properly' do
       with_serverless_chef_platforms('empty') do |platform|
         stdout = <<~EO_STDOUT
@@ -20,7 +18,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
               * file[/etc/apt/apt.conf.d/15update-stamp] action create_if_missing (up to date)
               * execute[apt-get -q update] action run
                 - execute ["apt-get", "-q", "update"]
-            
+          #{'  '}
             Converging 145 resources
           Recipe: policy_xae_websql::api
             * site_artifactory_dpkg_package[xaecalcite] action install
@@ -30,7 +28,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
                 (file sizes exceed 10000000 bytes, diff output suppressed)
               * dpkg_package[xaecalcite] action install
                 - install version 0.2.4-1 of package xaecalcite
-            
+          #{'  '}
             * service[/var/lib/xaecalcite/xaecalcite.service] action enable (skipped due to not_if)
 
           Running handlers:
@@ -88,7 +86,5 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         ]
       end
     end
-
   end
-
 end

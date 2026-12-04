@@ -1,5 +1,4 @@
 describe 'report executable' do
-
   it 'reports by default on all nodes' do
     with_test_platform({ nodes: { 'node1' => { services: ['node1_service'] }, 'node2' => { services: ['node2_service'] } } }) do
       exit_code, stdout, stderr = run 'report'
@@ -63,5 +62,4 @@ describe 'report executable' do
       end
     end
   end
-
 end

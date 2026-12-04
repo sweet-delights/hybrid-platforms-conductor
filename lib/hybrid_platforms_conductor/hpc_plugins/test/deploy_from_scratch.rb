@@ -1,17 +1,14 @@
 require 'hybrid_platforms_conductor/test_by_service'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that deploy returns no error on an empty image
       class DeployFromScratch < TestByService
-
         # Check my_test_plugin.rb.sample documentation for signature details.
         def test_for_node
-          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'deploy_from_scratch', reuse_instance: log_debug?) do |deployer|
+          @deployer.with_test_provisioned_instance(@config.tests_provisioner_id, @node, environment: 'deploy_from_scratch',
+                                                                                        reuse_instance: log_debug?) do |deployer|
             deployer.nbr_retries_on_error = 3
             deployer.log_level = :debug
             result = deployer.deploy_on(@node)
@@ -26,11 +23,7 @@ module HybridPlatformsConductor
             end
           end
         end
-
       end
-
     end
-
   end
-
 end

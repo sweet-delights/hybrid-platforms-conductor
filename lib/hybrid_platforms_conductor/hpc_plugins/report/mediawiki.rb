@@ -5,14 +5,10 @@ require 'time'
 # rubocop:disable Lint/BooleanSymbol
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Report
-
       # Export in the Mediawiki format
       class Mediawiki < HybridPlatformsConductor::Report
-
         # Translations of the report's properties, per locale
         TRANSLATIONS = {
           en: {
@@ -84,8 +80,8 @@ module HybridPlatformsConductor
           # Use the translations' keys to know all properties we want to display
           all_properties = (%i[physical_node cluster private_ips description] + locale.keys).uniq
           @nodes_handler.prefetch_metadata_of nodes, locale.keys
-          nodes.
-            map do |node|
+          nodes
+            .map do |node|
               { node: node }.merge(all_properties.to_h { |property| [property, @nodes_handler.metadata_of(node, property)] })
             end.
             # Group them by physical / VMs
@@ -93,29 +89,37 @@ module HybridPlatformsConductor
               # Consume the info to not display it again later
               physical_node = node_info.delete(:physical_node)
               !physical_node.nil? && physical_node
-            end.
-            each do |physical, nodes_for_physical|
+            end
+            .each do |physical, nodes_for_physical|
               output << "= #{physical ? 'Physical' : 'Virtual'} nodes =\n\n"
               # Group them by location
-              nodes_for_physical.
-                group_by do |node_info|
+              nodes_for_physical
+                .group_by do |node_info|
                   # Consume the info to not display it again later
                   cluster = node_info.delete(:cluster)
                   cluster.nil? ? '' : cluster
-                end.
-                sort.
-                each do |cluster, nodes_for_cluster|
+                end
+                .sort
+                .each do |cluster, nodes_for_cluster|
                   output << "== #{cluster.empty? ? 'Independent nodes' : "Belonging to cluster #{cluster}"} ==\n\n"
                   # Group them by IP range (24 bits)
-                  nodes_for_cluster.
-                    group_by { |node_info| node_info[:private_ips].nil? || node_info[:private_ips].empty? ? [] : node_info[:private_ips].first.split('.')[0..2].map(&:to_i) }.
-                    sort.
-                    each do |ip_range, nodes_for_ip_range|
+                  nodes_for_cluster
+                    .group_by do |node_info|
+                      if node_info[:private_ips].nil? || node_info[:private_ips].empty?
+                        []
+                      else
+                        node_info[:private_ips].first.split('.')[0..2].map(&:to_i)
+                      end
+                    end
+                    .sort
+                    .each do |ip_range, nodes_for_ip_range|
                       output << "=== #{ip_range.empty? ? 'No IP' : "#{ip_range.join('.')}/24"} ===\n\n"
-                      nodes_for_ip_range.
-                        sort_by { |node_info| node_info[:node] }.
-                        each do |node_info|
-                          output << "* '''#{node_info.delete(:node)}'''#{" - #{node_info[:private_ips].first}" unless node_info[:private_ips].nil? || node_info[:private_ips].empty?} - #{node_info.delete(:description)}\n"
+                      nodes_for_ip_range
+                        .sort_by { |node_info| node_info[:node] }
+                        .each do |node_info|
+                          output << "* '''#{node_info.delete(:node)}'''" \
+                                    "#{" - #{node_info[:private_ips].first}" unless node_info[:private_ips].nil? || node_info[:private_ips].empty?} " \
+                                    "- #{node_info.delete(:description)}\n"
                           node_info.delete(:private_ips) if !node_info[:private_ips].nil? && node_info[:private_ips].size == 1
                           node_info.sort.each do |property, value|
                             next if value.nil?
@@ -158,13 +162,9 @@ module HybridPlatformsConductor
 
           out output
         end
-
       end
-
     end
-
   end
-
 end
 
 # rubocop:enable Lint/BooleanSymbol

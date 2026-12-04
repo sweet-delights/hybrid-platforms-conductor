@@ -1,10 +1,7 @@
 module HybridPlatformsConductor
-
   module CommonConfigDsl
-
     # Add common Bitbucket config DSL to declare known Bitbucket repositories
     module Bitbucket
-
       # @return [Array<Hash{Symbol => Object}>] List of known Bitbucket repos
       #   - url [String] URL to the Bitbucket server
       #   - project [String] Project name from the Bitbucket server, storing repositories
@@ -37,9 +34,6 @@ module HybridPlatformsConductor
           checks: checks
         }
       end
-
     end
-
   end
-
 end

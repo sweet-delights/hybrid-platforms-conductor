@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ConfigHelpers
-
       # Get a test Config
       #
       # @return [Config] Config on which we can do testing
@@ -11,9 +8,6 @@ module HybridPlatformsConductorTest
         @config ||= HybridPlatformsConductor::Config.new logger: logger, logger_stderr: logger
         @config
       end
-
     end
-
   end
-
 end

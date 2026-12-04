@@ -1,5 +1,4 @@
 describe HybridPlatformsConductor::CmdRunner do
-
   it 'runs a simple bash command' do
     with_repository do |repository|
       test_cmd_runner.run_cmd "echo TestContent >#{repository}/test_file"
@@ -30,7 +29,8 @@ describe HybridPlatformsConductor::CmdRunner do
   it 'runs a simple bash command and forces usage of bash in a SecretString' do
     with_repository do
       # Use set -o pipefail that does not work in /bin/sh
-      expect(test_cmd_runner.run_cmd(SecretString.new('set -o pipefail ; echo TestStderr 1>&2 ; echo TestStdout', silenced_str: '__INVALID_BASH__'), force_bash: true)).to eq [0, "TestStdout\n", "TestStderr\n"]
+      expect(test_cmd_runner.run_cmd(SecretString.new('set -o pipefail ; echo TestStderr 1>&2 ; echo TestStdout', silenced_str: '__INVALID_BASH__'),
+                                     force_bash: true)).to eq [0, "TestStdout\n", "TestStderr\n"]
     end
   end
 
@@ -81,19 +81,28 @@ describe HybridPlatformsConductor::CmdRunner do
 
   it 'fails when the command does not exit 0' do
     with_repository do
-      expect { test_cmd_runner.run_cmd 'exit 1' }.to raise_error(HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Command \'exit 1\' returned error code 1 (expected 0).')
+      expect do
+        test_cmd_runner.run_cmd 'exit 1'
+      end.to raise_error(HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError,
+                         'Command \'exit 1\' returned error code 1 (expected 0).')
     end
   end
 
   it 'fails when the command does not exit with the expected code' do
     with_repository do
-      expect { test_cmd_runner.run_cmd 'exit 1', expected_code: 2 }.to raise_error(HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Command \'exit 1\' returned error code 1 (expected 2).')
+      expect do
+        test_cmd_runner.run_cmd 'exit 1',
+                                expected_code: 2
+      end.to raise_error(HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Command \'exit 1\' returned error code 1 (expected 2).')
     end
   end
 
   it 'fails when the command does not exit with one of the expected codes' do
     with_repository do
-      expect { test_cmd_runner.run_cmd 'exit 1', expected_code: [0, 2, 3] }.to raise_error(HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Command \'exit 1\' returned error code 1 (expected 0, 2, 3).')
+      expect do
+        test_cmd_runner.run_cmd 'exit 1',
+                                expected_code: [0, 2, 3]
+      end.to raise_error(HybridPlatformsConductor::CmdRunner::UnexpectedExitCodeError, 'Command \'exit 1\' returned error code 1 (expected 0, 2, 3).')
     end
   end
 
@@ -135,7 +144,10 @@ describe HybridPlatformsConductor::CmdRunner do
 
   it 'fails when the command times out' do
     with_repository do
-      expect { test_cmd_runner.run_cmd 'sleep 5', timeout: 1 }.to raise_error(HybridPlatformsConductor::CmdRunner::TimeoutError, 'Command \'sleep 5\' returned error code timeout (expected 0).')
+      expect do
+        test_cmd_runner.run_cmd 'sleep 5',
+                                timeout: 1
+      end.to raise_error(HybridPlatformsConductor::CmdRunner::TimeoutError, 'Command \'sleep 5\' returned error code timeout (expected 0).')
     end
   end
 
@@ -153,13 +165,25 @@ describe HybridPlatformsConductor::CmdRunner do
 
   it 'returns the timeout error with previously output stdout and stderr when the command times out and we specify no exception' do
     with_repository do
-      expect(test_cmd_runner.run_cmd('echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed', timeout: 2, no_exception: true)).to eq [:timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
+      expect(
+        test_cmd_runner.run_cmd(
+          'echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed',
+          timeout: 2,
+          no_exception: true
+        )
+      ).to eq [:timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
     end
   end
 
   it 'returns the timeout error with previously output stdout and stderr when the command times out as expected' do
     with_repository do
-      expect(test_cmd_runner.run_cmd('echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed', timeout: 2, expected_code: :timeout)).to eq [:timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
+      expect(
+        test_cmd_runner.run_cmd(
+          'echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed',
+          timeout: 2,
+          expected_code: :timeout
+        )
+      ).to eq [:timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
     end
   end
 
@@ -202,5 +226,4 @@ describe HybridPlatformsConductor::CmdRunner do
   it 'returns the correct executable prefix' do
     expect(described_class.executables_prefix).to eq "#{File.dirname($PROGRAM_NAME)}/"
   end
-
 end

@@ -2,14 +2,10 @@ require 'json'
 require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Provisioner
-
       # Provision Podman containers
       class Podman < HybridPlatformsConductor::Provisioner
-
         # Create an instance.
         # Reuse an existing one if it already exists.
         # [API] - This method is mandatory
@@ -24,7 +20,8 @@ module HybridPlatformsConductor
           image_futex_file = "#{Dir.tmpdir}/hpc_podman_image_futexes/#{image_tag}"
           FileUtils.mkdir_p File.dirname(image_futex_file)
           Futex.new(image_futex_file).open do
-            @cmd_runner.run_cmd "cd #{@config.os_image_dir(image)} && #{podman_cmd} build --tag #{image_tag} --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs ."
+            @cmd_runner.run_cmd "cd #{@config.os_image_dir(image)} && #{podman_cmd} build --tag #{image_tag} " \
+                                '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .'
           end
           container_name = "hpc_container_#{@node}_#{@environment}"
           container_futex_file = "#{Dir.tmpdir}/hpc_podman_container_futexes/#{image_tag}"
@@ -110,11 +107,7 @@ module HybridPlatformsConductor
           @podman_cmd = "#{'sudo ' unless @cmd_runner.root?}podman" unless defined?(@podman_cmd)
           @podman_cmd
         end
-
       end
-
     end
-
   end
-
 end

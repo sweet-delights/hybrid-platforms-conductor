@@ -1,17 +1,12 @@
 require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Test that the node has no orphan files
       class OrphanFiles < TestOnlyRemoteNode
-
         # Config DSL extension for this test plugin
         module ConfigDslExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of paths to ignore info. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
           #   - ignored_paths [Array<String>] List of paths to ignore.
@@ -36,7 +31,6 @@ module HybridPlatformsConductor
               nodes_selectors_stack: current_nodes_selectors_stack
             }
           end
-
         end
 
         extend_config_dsl_with ConfigDslExtension, :init_orphan_files_test
@@ -52,12 +46,12 @@ module HybridPlatformsConductor
         def test_on_node
           {
             "#{@actions_executor.sudo_prefix(@node)}/usr/bin/find / \\( #{
-              @nodes_handler.
-                select_confs_for_node(@node, @config.ignored_orphan_files_paths).
-                inject(DIRECTORIES_TO_ALWAYS_IGNORE) { |merged_paths, paths_to_ignore_info| merged_paths + paths_to_ignore_info[:ignored_paths] }.
-                uniq.
-                map { |dir| "-path #{dir}" }.
-                join(' -o ')
+              @nodes_handler
+                .select_confs_for_node(@node, @config.ignored_orphan_files_paths)
+                .inject(DIRECTORIES_TO_ALWAYS_IGNORE) { |merged_paths, paths_to_ignore_info| merged_paths + paths_to_ignore_info[:ignored_paths] }
+                .uniq
+                .map { |dir| "-path #{dir}" }
+                .join(' -o ')
             } \\) -prune -o -nogroup -nouser -print" => {
               validator: proc do |stdout|
                 assert_equal stdout, [], "#{stdout.size} orphan files found.", stdout.join("\n")
@@ -66,11 +60,7 @@ module HybridPlatformsConductor
             }
           }
         end
-
       end
-
     end
-
   end
-
 end

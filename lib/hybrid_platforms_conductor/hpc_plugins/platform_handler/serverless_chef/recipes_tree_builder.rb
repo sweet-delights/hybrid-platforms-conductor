@@ -1,16 +1,11 @@
 require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef/dsl_parser'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module PlatformHandler
-
       class ServerlessChef < HybridPlatformsConductor::PlatformHandler
-
         # Build the recipes tree from a ServerlessChef platform
         class RecipesTreeBuilder
-
           #
           # @param config [Config] Configuration that can be used to tune tree building
           # @param platform [ServerlessChef] Platform for which we build the recipes tree
@@ -96,9 +91,9 @@ module HybridPlatformsConductor
           def recipe_usage(cookbook_dir, cookbook, recipe)
             recipe_content = File.read("#{@platform.repository_path}/#{cookbook_dir}/#{cookbook}/recipes/#{recipe}.rb")
             # Check for include_recipe
-            used_recipes = recipe_content.
-              scan(/include_recipe(\((.+)\)|\s+(.+)|\((.*))$/).
-              map do |(_match, match_1, match_2, match_3)|
+            used_recipes = recipe_content
+              .scan(/include_recipe(\((.+)\)|\s+(.+)|\((.*))$/)
+              .map do |(_match, match_1, match_2, match_3)|
                 case match_1 || match_2 || match_3
                 when /^["']([^:'"]+(::[^'"]+)?)["']$/
                   # The recipe definition is given in a String
@@ -106,10 +101,15 @@ module HybridPlatformsConductor
                   used_recipe = 'default' if used_recipe.nil?
                   if used_cookbook =~ /^\w+$/
                     # Find the cookbook it belongs to
-                    used_cookbook_dir = @platform.known_cookbook_paths.find { |cookbook_path| File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{used_cookbook}") }
+                    used_cookbook_dir = @platform.known_cookbook_paths.find do |cookbook_path|
+                      File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{used_cookbook}")
+                    end
                     if used_recipe =~ /^\w+$/
                       # Check that the recipe exists if we know the cookbook dir
-                      raise "Unknown recipe #{used_cookbook}::#{used_recipe} from cookbook #{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}." if !used_cookbook_dir.nil? && !File.exist?("#{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}/recipes/#{used_recipe}.rb")
+                      if !used_cookbook_dir.nil? && !File.exist?("#{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}/recipes/#{used_recipe}.rb")
+                        raise "Unknown recipe #{used_cookbook}::#{used_recipe} from cookbook " \
+                              "#{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}."
+                      end
 
                       [
                         [used_cookbook_dir, used_cookbook.to_sym, used_recipe.to_sym]
@@ -133,11 +133,16 @@ module HybridPlatformsConductor
                     # We are dealing with a dynamically named cookbook, but the recipe name is known.
                     # Look for this recipe in all cookbooks that are part of the metadata.
                     dependent_cookbooks(cookbook_dir, cookbook).map do |dependent_cookbook|
-                      dependent_cookbook_dir = @platform.known_cookbook_paths.find { |cookbook_path| File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}") }
-                      if !dependent_cookbook_dir.nil? && File.exist?("#{@platform.repository_path}/#{dependent_cookbook_dir}/#{dependent_cookbook}/recipes/#{used_recipe}.rb")
-                        # Found a matching recipe name
-                        [dependent_cookbook_dir, dependent_cookbook, used_recipe.to_sym]
+                      dependent_cookbook_dir = @platform.known_cookbook_paths.find do |cookbook_path|
+                        File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}")
                       end
+                      next if dependent_cookbook_dir.nil?
+                      next unless File.exist?(
+                        "#{@platform.repository_path}/#{dependent_cookbook_dir}/#{dependent_cookbook}/recipes/#{used_recipe}.rb"
+                      )
+
+                      # Found a matching recipe name
+                      [dependent_cookbook_dir, dependent_cookbook, used_recipe.to_sym]
                     end.compact
                   else
                     # We are dealing with cynamically named cookbooks and recipes.
@@ -145,11 +150,12 @@ module HybridPlatformsConductor
                     all_dependent_recipes(cookbook_dir, cookbook)
                   end
                 else
-                  # The recipe definition is much more complex, so treat it as unparsable and consider we depnd on all recipes of our dependent cookbooks from metadata.
+                  # The recipe definition is much more complex, so treat it as unparsable and consider we depnd on all
+                  # recipes of our dependent cookbooks from metadata.
                   all_dependent_recipes(cookbook_dir, cookbook)
                 end
-              end.
-              flatten(1)
+              end
+              .flatten(1)
             # Check for some helpers we know include some recipes
             @config.known_helpers_including_recipes.each do |helper_name, used_recipes_by_helper|
               if recipe_content =~ /(\W|^)#{Regexp.escape(helper_name)}(\W|$)/
@@ -158,9 +164,9 @@ module HybridPlatformsConductor
               end
             end
             sources = []
-            recipe_content.
-              scan(/source\s+(["'])(.+?)\1/).
-              each do |(_sub_grp, source)|
+            recipe_content
+              .scan(/source\s+(["'])(.+?)\1/)
+              .each do |(_sub_grp, source)|
                 sources << source unless source =~ %r{^https?://}
               end
             erb_sources = sources.select { |source| File.extname(source).downcase == '.erb' }
@@ -216,9 +222,9 @@ module HybridPlatformsConductor
               @known_library_methods = {}
               for_each_cookbook do |cookbook, cookbook_dir|
                 if File.exist?("#{cookbook_dir}/libraries")
-                  found_methods = Dir.glob("#{cookbook_dir}/libraries/*.rb").
-                    map { |lib_file| File.read(lib_file).scan(/\bdef\s+(\w+)\b/).map { |(method_name)| method_name } }.
-                    flatten - INVALID_LIBRARY_METHODS
+                  found_methods = Dir.glob("#{cookbook_dir}/libraries/*.rb")
+                    .map { |lib_file| File.read(lib_file).scan(/\bdef\s+(\w+)\b/).map { |(method_name)| method_name } }
+                    .flatten - INVALID_LIBRARY_METHODS
                   @known_library_methods[cookbook] = found_methods unless found_methods.empty?
                 end
               end
@@ -268,10 +274,10 @@ module HybridPlatformsConductor
             # Read the metadata file
             dsl_parser = DslParser.new
             dsl_parser.parse("#{@platform.repository_path}/#{cookbook_dir}/#{cookbook}/metadata.rb")
-            dsl_parser.
-              calls.
-              map { |call_info| call_info[:method] == :depends ? call_info[:args].first.to_sym : nil }.
-              compact
+            dsl_parser
+              .calls
+              .map { |call_info| call_info[:method] == :depends ? call_info[:args].first.to_sym : nil }
+              .compact
           end
 
           # Get all recipes from all cookbooks that are a metadata dependency from a given cookbook.
@@ -281,7 +287,9 @@ module HybridPlatformsConductor
           # @return [Array<Array(String, Symbol, Symbol)>] used by this recipe
           def all_dependent_recipes(cookbook_dir, cookbook)
             dependent_cookbooks(cookbook_dir, cookbook).map do |dependent_cookbook|
-              dependent_cookbook_dir = @platform.known_cookbook_paths.find { |cookbook_path| File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}") }
+              dependent_cookbook_dir = @platform.known_cookbook_paths.find do |cookbook_path|
+                File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}")
+              end
               if dependent_cookbook_dir.nil?
                 nil
               else
@@ -295,13 +303,8 @@ module HybridPlatformsConductor
               end
             end.compact.flatten(1)
           end
-
         end
-
       end
-
     end
-
   end
-
 end

@@ -1,17 +1,12 @@
 module HybridPlatformsConductorTest
-
   module TestPlugins
-
     # Test plugin at several levels
     class SeveralChecks < HybridPlatformsConductor::Test
-
       class << self
-
         # Sequences of tests
         # Array<(Symbol, String, String, String)>
         # Array<(test_name, platform, node, comment)>
         attr_accessor :runs
-
       end
 
       # Check my_test_plugin.rb.sample documentation for signature details.
@@ -42,9 +37,6 @@ module HybridPlatformsConductorTest
       def test_on_check_node(stdout, _stderr, _exit_status)
         SeveralChecks.runs << [@name, @node, "Node check-node test: #{stdout}"]
       end
-
     end
-
   end
-
 end

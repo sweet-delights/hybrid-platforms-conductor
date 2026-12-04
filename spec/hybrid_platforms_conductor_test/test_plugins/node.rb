@@ -1,12 +1,8 @@
 module HybridPlatformsConductorTest
-
   module TestPlugins
-
     # Test plugin at node level
     class Node < HybridPlatformsConductor::Test
-
       class << self
-
         # Sequences of nodes on which this test has been run
         # Array<(Symbol, String)>
         # Array<(test_name, node)>
@@ -27,7 +23,6 @@ module HybridPlatformsConductorTest
         # Eventual sleep time per node name, per test name
         # Hash{Symbol => Hash{String => Integer}}
         attr_accessor :sleeps
-
       end
 
       # Check my_test_plugin.rb.sample documentation for signature details.
@@ -45,9 +40,6 @@ module HybridPlatformsConductorTest
       def self.only_on_platforms
         Node.only_on_platform_types
       end
-
     end
-
   end
-
 end

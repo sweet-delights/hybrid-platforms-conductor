@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/report'
 
 module MyHpcPlugins
-
   module HpcPlugins
-
     module Report
-
       # Publish reports to our web reporting tool
       class WebReport < HybridPlatformsConductor::Report
-
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
@@ -40,11 +36,7 @@ module MyHpcPlugins
           system 'scp -o StrictHostKeyChecking=no /tmp/web_report.txt root@web10.hpc_tutorial.org:/root/hello_world.txt'
           out 'Upload successful'
         end
-
       end
-
     end
-
   end
-
 end

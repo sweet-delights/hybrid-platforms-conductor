@@ -12,13 +12,10 @@ require 'hybrid_platforms_conductor/plugins'
 require 'hybrid_platforms_conductor/safe_merge'
 
 module HybridPlatformsConductor
-
   # Gives ways to deploy on several nodes
   class Deployer
-
     # Extend the Config DSL
     module ConfigDSLExtension
-
       # @return [Array<Hash{Symbol => Object}>] List of retriable errors. Each info has the following properties:
       #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by those errors
       #   - errors_on_stdout [Array<String, Regexp>] List of errors match (as exact string match or using a regexp) to check against stdout
@@ -97,7 +94,6 @@ module HybridPlatformsConductor
           secrets_readers: secrets_readers.flatten
         }
       end
-
     end
 
     Config.extend_config_dsl_with ConfigDSLExtension, :init_deployer_config
@@ -201,7 +197,9 @@ module HybridPlatformsConductor
         end
       end
       if timeout_options
-        options_parser.on('-t', '--timeout SECS', "Timeout in seconds to wait for each chef run. Only used in why-run mode. (defaults to #{@timeout.nil? ? 'no timeout' : @timeout})") do |nbr_secs|
+        options_parser.on('-t', '--timeout SECS',
+                          'Timeout in seconds to wait for each chef run. Only used in why-run mode. ' \
+                          "(defaults to #{@timeout.nil? ? 'no timeout' : @timeout})") do |nbr_secs|
           @timeout = nbr_secs.to_i
         end
       end
@@ -210,7 +208,8 @@ module HybridPlatformsConductor
           @use_why_run = true
         end
       end
-      options_parser.on('--retries-on-error NBR', "Number of retries in case of non-deterministic errors (defaults to #{@nbr_retries_on_error})") do |nbr_retries|
+      options_parser.on('--retries-on-error NBR',
+                        "Number of retries in case of non-deterministic errors (defaults to #{@nbr_retries_on_error})") do |nbr_retries|
         @nbr_retries_on_error = nbr_retries.to_i
       end
       # Display options secrets readers might have
@@ -235,7 +234,8 @@ module HybridPlatformsConductor
     # When using this method with a secrets Hash, further deployments will not query secrets readers, but will use those secrets directly.
     # Useful to override secrets in test conditions when using dummy secrets for example.
     #
-    # @param secrets [Hash, nil] Secrets to take into account in place of secrets readers, or nil to cancel a previous overriding and use secrets readers instead.
+    # @param secrets [Hash, nil] Secrets to take into account in place of secrets readers, or nil to cancel a previous
+    #   overriding and use secrets readers instead.
     def override_secrets(secrets)
       @override_secrets = secrets
     end
@@ -247,7 +247,8 @@ module HybridPlatformsConductor
     # 3. Save deployment logs (in case of real deployment)
     #
     # @param nodes_selectors [Array<Object>] The list of nodes selectors we will deploy to.
-    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node that has been deployed.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run),
+    #   standard output and error for each node that has been deployed.
     def deploy_on(*nodes_selectors)
       # Get the sorted list of services to be deployed, per node
       # Hash{String => Array<String>}
@@ -262,13 +263,22 @@ module HybridPlatformsConductor
       else
         services_to_deploy.each do |node, services|
           # If there is no config for secrets, just use cli
-          (@config.secrets_readers.empty? ? [{ secrets_readers: %i[cli] }] : @nodes_handler.select_confs_for_node(node, @config.secrets_readers)).inject([]) do |secrets_readers, secrets_readers_info|
+          (if @config.secrets_readers.empty?
+             [{ secrets_readers: %i[cli] }]
+           else
+             @nodes_handler.select_confs_for_node(node,
+                                                  @config.secrets_readers)
+           end).inject([]) do |secrets_readers, secrets_readers_info|
             secrets_readers + secrets_readers_info[:secrets_readers]
           end.sort.uniq.each do |secrets_reader|
             services.each do |service|
               node_secrets = @secrets_readers[secrets_reader].secrets_for(node, service)
               conflicting_path = safe_merge(secrets, node_secrets)
-              raise "Secret set at path #{conflicting_path.join('->')} by #{secrets_reader} for service #{service} on node #{node} has conflicting values (#{log_debug? ? "#{node_secrets.dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})." unless conflicting_path.nil?
+              next if conflicting_path.nil?
+
+              raise "Secret set at path #{conflicting_path.join('->')} by #{secrets_reader} for service #{service} on node #{node} " \
+                    'has conflicting values (' \
+                    "#{log_debug? ? "#{node_secrets.dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})."
             end
           end
         end
@@ -310,7 +320,6 @@ module HybridPlatformsConductor
       section "#{@use_why_run ? 'Checking' : 'Deploying'} on #{services_to_deploy.keys.size} nodes" do
         # Prepare all the control masters here, as they will be reused for the whole process, including mutexes, deployment and logs saving
         @actions_executor.with_connections_prepared_to(services_to_deploy.keys, no_exception: true) do
-
           nbr_retries = @nbr_retries_on_error
           remaining_nodes_to_deploy = services_to_deploy.keys
           while nbr_retries >= 0 && !remaining_nodes_to_deploy.empty?
@@ -318,8 +327,8 @@ module HybridPlatformsConductor
             if nbr_retries.positive?
               # Check if we need to retry deployment on some nodes
               # Only parse the last deployment attempt logs
-              retriable_nodes = remaining_nodes_to_deploy.
-                map do |node|
+              retriable_nodes = remaining_nodes_to_deploy
+                .map do |node|
                   exit_status, stdout, stderr = last_deploy_results[node]
                   if exit_status.zero?
                     nil
@@ -329,13 +338,15 @@ module HybridPlatformsConductor
                       nil
                     else
                       # Log the issue in the stderr of the deployment
-                      stderr << "!!! #{retriable_errors.size} retriable errors detected in this deployment:\n#{retriable_errors.map { |error| "* #{error}" }.join("\n")}\n"
+                      stderr << "!!! #{retriable_errors.size} retriable errors detected in this deployment:\n#{retriable_errors.map do |error|
+                        "* #{error}"
+                      end.join("\n")}\n"
                       [node, retriable_errors]
                     end
                   end
-                end.
-                compact.
-                to_h
+                end
+                .compact
+                .to_h
               unless retriable_nodes.empty?
                 log_warn <<~EO_LOG.strip
                   Retry deployment for #{retriable_nodes.size} nodes as they got non-deterministic errors (#{nbr_retries} retries remaining):
@@ -363,7 +374,6 @@ module HybridPlatformsConductor
             end
             nbr_retries -= 1
           end
-
         end
       end
       results
@@ -430,7 +440,9 @@ module HybridPlatformsConductor
       rescue
         # Make sure Docker logs are being output to better investigate errors if we were not already outputing them in debug mode
         stdouts = sub_executable.stdouts_to_s
-        log_error "[ #{node}/#{environment} ] - Encountered unhandled exception #{$ERROR_INFO}\n#{$ERROR_INFO.backtrace.join("\n")}\n-----\n#{stdouts}" unless stdouts.nil?
+        unless stdouts.nil?
+          log_error "[ #{node}/#{environment} ] - Encountered unhandled exception #{$ERROR_INFO}\n#{$ERROR_INFO.backtrace.join("\n")}\n-----\n#{stdouts}"
+        end
         raise
       end
     end
@@ -526,7 +538,8 @@ module HybridPlatformsConductor
     # Deploy on all the nodes.
     #
     # @param services [Hash{String => Array<String>}] List of services to be deployed, per node
-    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run),
+    #   standard output and error for each node.
     def deploy(services)
       # Deploy for real
       @nodes_handler.prefetch_metadata_of services.keys, :image
@@ -538,7 +551,9 @@ module HybridPlatformsConductor
           # Install corporate certificates if present
           certificate_actions =
             if @local_environment && ENV['hpc_certificates']
-              raise "Missing path referenced by the hpc_certificates environment variable: #{ENV['hpc_certificates']}" unless File.exist?(ENV['hpc_certificates'])
+              unless File.exist?(ENV['hpc_certificates'])
+                raise "Missing path referenced by the hpc_certificates environment variable: #{ENV['hpc_certificates']}"
+              end
 
               log_debug "Deploy certificates from #{ENV['hpc_certificates']}"
               case image_id
@@ -585,7 +600,8 @@ module HybridPlatformsConductor
               # Install the mutex lock and acquire it
               {
                 scp: { "#{__dir__}/mutex_dir" => '.' },
-                remote_bash: "while ! #{sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
+                remote_bash: "while ! #{sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; " \
+                             "do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
               }
             ] +
               certificate_actions +
@@ -618,7 +634,8 @@ module HybridPlatformsConductor
     # Save some deployment logs.
     # It uploads them on the nodes that have been deployed.
     #
-    # @param logs [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @param logs [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or
+    #   dry run), standard output and error for each node.
     # @param services [Hash{String => Array<String>}] List of services that have been deployed, per node
     def save_logs(logs, services)
       section "Saving deployment logs for #{logs.size} nodes" do
@@ -627,8 +644,8 @@ module HybridPlatformsConductor
           logs.to_h do |node, (exit_status, stdout, stderr)|
             [
               node,
-              log_plugins_for(node).
-                map do |log_plugin|
+              log_plugins_for(node)
+                .map do |log_plugin|
                   @log_plugins[log_plugin].actions_to_save_logs(
                     node,
                     services[node],
@@ -640,8 +657,8 @@ module HybridPlatformsConductor
                     stdout,
                     stderr
                   )
-                end.
-                flatten(1)
+                end
+                .flatten(1)
             ]
           end,
           timeout: 10,
@@ -663,7 +680,5 @@ module HybridPlatformsConductor
       node_log_plugins << :remote_fs if node_log_plugins.empty?
       node_log_plugins
     end
-
   end
-
 end

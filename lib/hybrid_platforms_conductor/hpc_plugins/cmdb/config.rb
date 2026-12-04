@@ -1,16 +1,11 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     # Namespace for CMDB plugins
     module Cmdb
-
       # CMDB getting metadata from the Config DSL
       class Config < HybridPlatformsConductor::Cmdb
-
         # Extend the Config DSL
         module ConfigDSLExtension
-
           # @return [Array<Hash{Symbol => Object}>] List of metadata to be set. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
           #   - metadata [Hash\\{Symbol => Object}] Metadata to associate to the nodes.
@@ -33,7 +28,6 @@ module HybridPlatformsConductor
             }
           end
           # rubocop:enable Naming/AccessorMethodName
-
         end
 
         extend_config_dsl_with ConfigDSLExtension, :init_cmdb_config
@@ -61,18 +55,14 @@ module HybridPlatformsConductor
           nodes.each do |node|
             next if @cached_metadata.key?(node)
 
-            @cached_metadata[node] = @nodes_handler.
-              select_confs_for_node(node, @config.nodes_metadata).
-              map { |nodes_metadata_info| nodes_metadata_info[:metadata] }.
-              inject({}) { |merged_metadata, node_metadata| merged_metadata.merge(node_metadata) }
+            @cached_metadata[node] = @nodes_handler
+              .select_confs_for_node(node, @config.nodes_metadata)
+              .map { |nodes_metadata_info| nodes_metadata_info[:metadata] }
+              .inject({}) { |merged_metadata, node_metadata| merged_metadata.merge(node_metadata) }
           end
           @cached_metadata.slice(*nodes)
         end
-
       end
-
     end
-
   end
-
 end

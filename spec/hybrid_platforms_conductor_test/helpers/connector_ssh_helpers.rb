@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ConnectorSshHelpers
-
       # Output of `ssh -V 2>&1` mocked by default, so that tests don't depend on the local SSH installation
       MOCKED_SSH_VERSION_OUTPUT = "OpenSSH_9.8p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019\n"
 
@@ -12,7 +9,18 @@ module HybridPlatformsConductorTest
       #
       # @param version_output [String] The output to be mocked for 'ssh -V 2>&1'
       def with_mocked_ssh_version(version_output = MOCKED_SSH_VERSION_OUTPUT)
-        allow(test_cmd_runner).to receive(:run_cmd).and_wrap_original do |original_run_cmd, cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil, expected_code: 0, timeout: nil, no_exception: false, force_bash: false|
+        allow(test_cmd_runner).to receive(:run_cmd).and_wrap_original do |
+          original_run_cmd,
+          cmd,
+          log_to_file: nil,
+          log_to_stdout: true,
+          log_stdout_to_io: nil,
+          log_stderr_to_io: nil,
+          expected_code: 0,
+          timeout: nil,
+          no_exception: false,
+          force_bash: false
+        |
           if cmd.to_s == 'ssh -V 2>&1'
             [0, version_output, '']
           else
@@ -93,7 +101,8 @@ module HybridPlatformsConductorTest
                 %r{^xterm -e '.+/ssh -o ControlMaster=yes -o ControlPersist=yes hpc\.#{Regexp.escape(node)}'$}
               end,
               proc do
-                control_file = test_actions_executor.connector(:ssh).send(:control_master_file, node_connection_info[:connection], node_connection_info[:port].to_s, node_connection_info[:user])
+                control_file = test_actions_executor.connector(:ssh).send(:control_master_file, node_connection_info[:connection],
+                                                                          node_connection_info[:port].to_s, node_connection_info[:user])
                 # Fail if the ControlMaster file already exists, as would SSH do if the file is stalled
                 if File.exist?(control_file)
                   [255, '', "Control file #{control_file} already exists"]
@@ -123,7 +132,8 @@ module HybridPlatformsConductorTest
               %r{^.+/ssh -O exit hpc\.#{Regexp.escape(node)} 2>&1 \| grep -v 'Exit request sent\.'$},
               proc do
                 # Really mock the control file deletion
-                File.unlink(test_actions_executor.connector(:ssh).send(:control_master_file, node_connection_info[:connection], node_connection_info[:port].to_s, node_connection_info[:user]))
+                File.unlink(test_actions_executor.connector(:ssh).send(:control_master_file, node_connection_info[:connection],
+                                                                       node_connection_info[:port].to_s, node_connection_info[:user]))
                 [1, '', '']
               end,
               { optional: with_control_master_destroy_optional }
@@ -189,9 +199,6 @@ module HybridPlatformsConductorTest
           end
         end
       end
-
     end
-
   end
-
 end

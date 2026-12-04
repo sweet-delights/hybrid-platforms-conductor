@@ -1,11 +1,8 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
-
   context 'when checking the reserve_proxmox_container sync tool' do
-
     context 'when checking expiration strategy for containers' do
-
       it 'does not expire a VM when there are enough free resources on a PVE node' do
         with_sync_node do
           mock_proxmox(
@@ -65,7 +62,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
               }
             ]
           ]
-          expect(Time.parse(proxmox_actions[2][2]['description'].match(/^===== HPC info =====\nnode: test_node\nenvironment: test_env\ncreation_date: (.+)\n/)[1])).to be > creation_date
+          expect(
+            Time.parse(proxmox_actions[2][2]['description'].match(/^===== HPC info =====\nnode: test_node\nenvironment: test_env\ncreation_date: (.+)\n/)[1])
+          ).to be > creation_date
         end
       end
 
@@ -836,9 +835,6 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
           expect_proxmox_actions_to_be []
         end
       end
-
     end
-
   end
-
 end

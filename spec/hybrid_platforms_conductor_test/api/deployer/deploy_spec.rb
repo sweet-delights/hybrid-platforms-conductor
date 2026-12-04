@@ -1,13 +1,10 @@
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking real deploy mode' do
-
     it_behaves_like 'a deployer' do
       let(:check_mode) { false }
     end
 
     context 'when checking log plugins usage' do
-
       # Prepare the test platform with test log plugins
       #
       # @param platforms_info [Hash] The platforms info
@@ -260,9 +257,6 @@ describe HybridPlatformsConductor::Deployer do
           ]
         end
       end
-
     end
-
   end
-
 end

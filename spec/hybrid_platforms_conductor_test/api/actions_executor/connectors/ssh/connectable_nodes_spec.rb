@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking connectable nodes selection' do
-
       # Return the connector to be tested
       #
       # @return [Connector] Connector to be tested
@@ -23,9 +20,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expect(test_connector.connectable_nodes_from(%w[node1 node2])).to eq ['node1']
         end
       end
-
     end
-
   end
-
 end

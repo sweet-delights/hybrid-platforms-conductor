@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Action
-
       # Execute an interactive session on the remote node
       class Interactive < HybridPlatformsConductor::Action
-
         # Do we need a connector to execute this action on a node?
         #
         # @return [Boolean] Do we need a connector to execute this action on a node?
@@ -33,11 +29,7 @@ module HybridPlatformsConductor
             @connector.remote_interactive
           end
         end
-
       end
-
     end
-
   end
-
 end

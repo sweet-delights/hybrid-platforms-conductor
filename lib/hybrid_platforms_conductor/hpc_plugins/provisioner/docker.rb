@@ -2,14 +2,10 @@ require 'docker-api'
 require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Provisioner
-
       # Provision Docker containers
       class Docker < HybridPlatformsConductor::Provisioner
-
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
@@ -58,7 +54,10 @@ module HybridPlatformsConductor
                 old_docker_container
               else
                 log_debug "[ #{@node}/#{@environment} ] - Creating Docker container #{container_name}..."
-                # We add the SYS_PTRACE capability as some images need to restart services (for example postfix) and those services need the rights to ls in /proc/{PID}/exe to check if a status is running. Without SYS_PTRACE such ls returns permission denied and the service can't be stopped (as init.d always returns it as stopped even when running).
+                # We add the SYS_PTRACE capability as some images need to restart services (for example postfix) and those
+                # services need the rights to ls in /proc/{PID}/exe to check if a status is running. Without SYS_PTRACE
+                # such ls returns permission denied and the service can't be stopped (as init.d always returns it as
+                # stopped even when running).
                 # We add the privileges as some containers need to install and configure the udev package, which needs RW access to /sys.
                 # We add the bind to cgroup volume to be able to test systemd specifics (enabling/disabling services for example).
                 ::Docker::Container.create(
@@ -138,11 +137,7 @@ module HybridPlatformsConductor
             *network_settings.fetch('Networks', {}).values.map { |network| network['IPAddress'] }
           ].find { |network_ip| !network_ip.to_s.empty? }
         end
-
       end
-
     end
-
   end
-
 end

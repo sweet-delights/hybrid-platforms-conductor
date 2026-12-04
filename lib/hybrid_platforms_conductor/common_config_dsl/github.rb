@@ -1,11 +1,8 @@
 module HybridPlatformsConductor
-
   # Namespace for Config DSL extensions shared by several plugins
   module CommonConfigDsl
-
     # Add common Github config DSL to declare known Github repositories
     module Github
-
       # @return [Array<Hash{Symbol => Object}>] List of Github repositories
       #   - user [String] User or organization name, storing repositories
       #   - url [String] URL to the Github API
@@ -32,9 +29,6 @@ module HybridPlatformsConductor
           repos: repos
         }
       end
-
     end
-
   end
-
 end

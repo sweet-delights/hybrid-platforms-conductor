@@ -1,7 +1,5 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
-
   context 'when checking services deployment' do
-
     # Simulate a packaging of a given repository
     #
     # @param repository [String] The repository we package
@@ -43,7 +41,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           remote_bash: [
             'set -e',
             'set -o pipefail',
-            "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
+            "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; " \
+            "else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
             'mkdir -p ./hpc_deploy',
             'rm -rf ./hpc_deploy/tmp',
             'mkdir -p ./hpc_deploy/tmp',
@@ -61,7 +60,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             ] +
               gems_install_cmds.map { |gem_install_cmd| "#{sudo}/opt/chef/embedded/bin/#{gem_install_cmd}" } +
               [
-                "#{sudo}unbuffer /opt/chef/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/#{node}.json#{' --why-run' if check_mode}",
+                "#{sudo}unbuffer /opt/chef/bin/chef-client --local-mode --chef-license accept --json-attributes " \
+                "nodes/#{node}.json#{' --why-run' if check_mode}",
                 'cd -',
                 "#{sudo}rm -rf ./hpc_deploy/#{policy}"
               ],
@@ -75,7 +75,6 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
     end
 
     context 'with an empty platform' do
-
       it 'prepares for deploy' do
         with_serverless_chef_platforms('empty') do |platform|
           platform.prepare_for_deploy(
@@ -108,11 +107,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           )
         end
       end
-
     end
 
     context 'with a platform having 1 node' do
-
       it 'returns actions to deploy on this node' do
         with_serverless_chef_platforms('1_node') do |platform, repository|
           mock_package(repository)
@@ -225,7 +222,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             local_environment: true,
             why_run: true
           )
-          expect(platform.actions_to_deploy_on('node', 'test_policy', use_why_run: true)).to eq expected_actions_to_deploy_chef(repository, env: 'local', check_mode: true)
+          expect(platform.actions_to_deploy_on('node', 'test_policy',
+                                               use_why_run: true)).to eq expected_actions_to_deploy_chef(repository, env: 'local', check_mode: true)
         end
       end
 
@@ -253,14 +251,15 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             why_run: false
           )
           File.unlink("#{repository}/chef_versions.yml")
-          expect { platform.actions_to_deploy_on('node', 'test_policy', use_why_run: false) }.to raise_error "Missing file #{repository}/chef_versions.yml specifying the Chef Infra Client version to be deployed"
+          expect do
+            platform.actions_to_deploy_on('node', 'test_policy',
+                                          use_why_run: false)
+          end.to raise_error "Missing file #{repository}/chef_versions.yml specifying the Chef Infra Client version to be deployed"
         end
       end
-
     end
 
     context 'with a platform having 1 local node' do
-
       it 'returns actions to deploy on this node' do
         with_serverless_chef_platforms('1_local_node') do |platform, repository|
           mock_package(repository)
@@ -294,11 +293,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           end
         end
       end
-
     end
 
     context 'with a platform having several nodes' do
-
       it 'deploys services declared on 1 node on another node if asked' do
         with_serverless_chef_platforms('several_nodes') do |platform, repository|
           mock_package(repository, service: 'test_policy_1')
@@ -308,7 +305,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             local_environment: false,
             why_run: false
           )
-          expect(platform.actions_to_deploy_on('node2', 'test_policy_1', use_why_run: false)).to eq expected_actions_to_deploy_chef(repository, policy: 'test_policy_1', node: 'node2')
+          expect(platform.actions_to_deploy_on('node2', 'test_policy_1',
+                                               use_why_run: false)).to eq expected_actions_to_deploy_chef(repository, policy: 'test_policy_1', node: 'node2')
         end
       end
 
@@ -368,11 +366,9 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           ]
         end
       end
-
     end
 
     context 'with 2 platforms' do
-
       it 'deploys a service on a node belonging to another platform' do
         with_serverless_chef_platforms({ 'p1' => '1_node', 'p2' => 'several_nodes' }) do |repositories|
           platform_1, repository_1 = repositories.find { |platform, _repository| platform.name == 'p1' }
@@ -383,12 +379,11 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             local_environment: false,
             why_run: false
           )
-          expect(platform_1.actions_to_deploy_on('node2', 'test_policy_1', use_why_run: false)).to eq expected_actions_to_deploy_chef(repository_1, policy: 'test_policy_1', node: 'node2')
+          expect(platform_1.actions_to_deploy_on('node2', 'test_policy_1',
+                                                 use_why_run: false)).to eq expected_actions_to_deploy_chef(repository_1, policy: 'test_policy_1',
+                                                                                                                          node: 'node2')
         end
       end
-
     end
-
   end
-
 end

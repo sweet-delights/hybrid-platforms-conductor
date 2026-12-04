@@ -1,14 +1,11 @@
 module MyHpcPlugins
-
   module HpcPlugins
-
     module Test
-
       # Check root space
       class RootSpace < HybridPlatformsConductor::Test
-
         # Run test using SSH commands on the node.
-        # Instead of executing the SSH commands directly on each node for each test, this method returns the list of commands to run and the test framework then groups them in 1 SSH connection.
+        # Instead of executing the SSH commands directly on each node for each test, this method returns the list of
+        # commands to run and the test framework then groups them in 1 SSH connection.
         # [API] - @node can be used to adapt the command with the node.
         #
         # @return [Hash{String => Object}] For each command to execute, information regarding the assertion.
@@ -32,11 +29,7 @@ module MyHpcPlugins
             end
           }
         end
-
       end
-
     end
-
   end
-
 end

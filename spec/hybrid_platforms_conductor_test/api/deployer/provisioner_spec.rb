@@ -2,8 +2,13 @@ require 'net/ssh'
 require 'securerandom'
 
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking provisioning' do
+    # Get the regexp matching the name of an instance provisioned for the tests
+    #
+    # @return [Regexp] The corresponding regexp
+    def provisioned_instance_name_regexp
+      /#{Regexp.escape(`whoami`.strip)}_hpc_testing_provisioner_\d+_\d+_\w+/
+    end
 
     it 'gives a new test instance ready to be used in place of the node' do
       with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
@@ -17,7 +22,7 @@ describe HybridPlatformsConductor::Deployer do
           expect(sub_test_deployer.local_environment).to be true
           provisioner = test_instance
           expect(test_instance.node).to eq 'node'
-          expect(test_instance.environment).to match(/^#{Regexp.escape(`whoami`.strip)}_hpc_testing_provisioner_\d+_\d+_\w+$/)
+          expect(test_instance.environment).to match(/^#{provisioned_instance_name_regexp}$/)
         end
         expect(provisioner.actions).to eq %i[create state state start state ip ip stop state destroy]
       end
@@ -36,7 +41,7 @@ describe HybridPlatformsConductor::Deployer do
           expect(sub_test_deployer.local_environment).to be true
           provisioner = test_instance
           expect(test_instance.node).to eq 'node'
-          expect(test_instance.environment).to match(/^#{Regexp.escape(`whoami`.strip)}_hpc_testing_provisioner_\d+_\d+_\w+$/)
+          expect(test_instance.environment).to match(/^#{provisioned_instance_name_regexp}$/)
         end
         expect(provisioner.actions).to eq %i[create state state start state ip ip stop state destroy]
       end
@@ -131,7 +136,8 @@ describe HybridPlatformsConductor::Deployer do
         HybridPlatformsConductorTest::TestProvisioner.mocked_ip = '172.17.0.1'
         expect(Socket).to receive(:tcp).with('172.17.0.1', 22, { connect_timeout: 1 }).and_yield
         provisioner = nil
-        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner', reuse_instance: true) do |sub_test_deployer, test_instance|
+        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner',
+                                                                                reuse_instance: true) do |sub_test_deployer, test_instance|
           expect(sub_test_deployer.local_environment).to be true
           provisioner = test_instance
           expect(test_instance.node).to eq 'node'
@@ -149,7 +155,8 @@ describe HybridPlatformsConductor::Deployer do
         HybridPlatformsConductorTest::TestProvisioner.mocked_ip = '172.17.0.1'
         expect(Socket).to receive(:tcp).with('172.17.0.1', 22, { connect_timeout: 1 }).and_yield
         provisioner = nil
-        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner', reuse_instance: true) do |sub_test_deployer, test_instance|
+        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner',
+                                                                                reuse_instance: true) do |sub_test_deployer, test_instance|
           expect(sub_test_deployer.local_environment).to be true
           provisioner = test_instance
           expect(test_instance.node).to eq 'node'
@@ -167,7 +174,9 @@ describe HybridPlatformsConductor::Deployer do
         expect do
           test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner') do |sub_test_deployer, test_instance|
           end
-        end.to raise_error(%r{\[ node/#{Regexp.escape(`whoami`.strip)}_hpc_testing_provisioner_\d+_\d+_\w+ \] - Instance fails to be in a state among \(running\) with timeout 1\. Currently in state exited})
+        end.to raise_error(
+          %r{\[ node/#{provisioned_instance_name_regexp} \] - Instance fails to be in a state among \(running\) with timeout 1\. Currently in state exited}
+        )
       end
     end
 
@@ -183,10 +192,10 @@ describe HybridPlatformsConductor::Deployer do
         expect do
           test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner') do |sub_test_deployer, test_instance|
           end
-        end.to raise_error(%r{\[ node/#{Regexp.escape(`whoami`.strip)}_hpc_testing_provisioner_\d+_\d+_\w+ \] - Instance fails to have port 22 opened with timeout 1\.})
+        end.to raise_error(
+          %r{\[ node/#{provisioned_instance_name_regexp} \] - Instance fails to have port 22 opened with timeout 1\.}
+        )
       end
     end
-
   end
-
 end

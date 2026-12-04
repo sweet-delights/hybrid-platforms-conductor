@@ -2,14 +2,10 @@ require 'fileutils'
 require 'tmpdir'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Connector
-
       # Connector executing remote commands on the local environment in dedicated workspaces (/tmp/hpc_local_workspaces)
       class Local < HybridPlatformsConductor::Connector
-
         # Select nodes where this connector can connect.
         # [API] - This method is mandatory
         # [API] - @cmd_runner can be used
@@ -92,11 +88,7 @@ module HybridPlatformsConductor
           FileUtils.mkdir_p workspace
           workspace
         end
-
       end
-
     end
-
   end
-
 end

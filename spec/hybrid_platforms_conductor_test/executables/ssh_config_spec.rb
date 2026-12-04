@@ -1,5 +1,4 @@
 describe 'ssh_config executable' do
-
   # Setup a platform for ssh_config tests
   #
   # @yield [repository] Code called when the platform is setup
@@ -27,5 +26,4 @@ describe 'ssh_config executable' do
       expect(stderr).to eq ''
     end
   end
-
 end

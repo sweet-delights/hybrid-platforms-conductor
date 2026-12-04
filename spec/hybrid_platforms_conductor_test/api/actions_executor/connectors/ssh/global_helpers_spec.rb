@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::ActionsExecutor do
-
   context 'when checking connector plugin ssh' do
-
     context 'when checking additional helpers' do
-
       # The SSH version detected from the local installation must not influence the tests
       before do
         with_mocked_ssh_version
@@ -436,9 +433,6 @@ describe HybridPlatformsConductor::ActionsExecutor do
           EO_SSH_CONFIG
         end
       end
-
     end
-
   end
-
 end

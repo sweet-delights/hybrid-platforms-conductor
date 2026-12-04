@@ -1,9 +1,6 @@
 describe HybridPlatformsConductor::Deployer do
-
   context 'when checking secrets_reader plugins' do
-
     context 'with cli' do
-
       # Setup a platform for tests
       #
       # @yield [repository] Code called when the platform is setup
@@ -43,7 +40,9 @@ describe HybridPlatformsConductor::Deployer do
             secrets: { 'secret1' => 'value1', 'secret2' => 'value2' },
             local_environment: false
           ) { raise 'Abort as testing secrets is enough' }
-          expect { run 'deploy', '--node', 'node', '--secrets', secrets_file_1, '--secrets', secrets_file_2 }.to raise_error 'Abort as testing secrets is enough'
+          expect do
+            run 'deploy', '--node', 'node', '--secrets', secrets_file_1, '--secrets', secrets_file_2
+          end.to raise_error 'Abort as testing secrets is enough'
         end
       end
 
@@ -54,9 +53,6 @@ describe HybridPlatformsConductor::Deployer do
           end.to raise_error 'Missing secrets file: unknown_file.json'
         end
       end
-
     end
-
   end
-
 end

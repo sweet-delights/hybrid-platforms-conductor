@@ -1,9 +1,6 @@
 module HybridPlatformsConductorTest
-
   module Helpers
-
     module ActionsExecutorHelpers
-
       # Return a test platform setup with test actions and test connectors
       #
       # @param platform_info [Hash{Symbol => Object}] Platform info for the test platform
@@ -62,13 +59,21 @@ module HybridPlatformsConductorTest
       # @param expected_runs [Array<Proc>] List of mocking codes that should be run. Each Proc has the same signature as ActionsExecutor#execute_actions
       def expect_actions_executor_runs(expected_runs)
         idx_actions_executor_run = 0
-        expect(test_actions_executor).to receive(:execute_actions).exactly(expected_runs.size).times do |actions_per_nodes, timeout: nil, concurrent: false, log_to_dir: 'run_logs', log_to_stdout: true, progress_name: 'Executing actions'|
+        expect(test_actions_executor).to receive(:execute_actions).exactly(expected_runs.size).times do |
+          actions_per_nodes,
+          timeout: nil,
+          concurrent: false,
+          log_to_dir: 'run_logs',
+          log_to_stdout: true,
+          progress_name: 'Executing actions'
+        |
           logger.debug "[ Mocked ActionsExecutor ] - Run actions: #{actions_per_nodes}"
           result =
             if idx_actions_executor_run >= expected_runs.size
               raise "ActionsExecutor#execute_actions has been used #{idx_actions_executor_run + 1} times, but was expected only #{expected_runs.size} times"
             else
-              expected_runs[idx_actions_executor_run].call actions_per_nodes, timeout: timeout, concurrent: concurrent, log_to_dir: log_to_dir, log_to_stdout: log_to_stdout
+              expected_runs[idx_actions_executor_run].call actions_per_nodes, timeout: timeout, concurrent: concurrent, log_to_dir: log_to_dir,
+                                                                              log_to_stdout: log_to_stdout
             end
           idx_actions_executor_run += 1
           result
@@ -79,12 +84,10 @@ module HybridPlatformsConductorTest
       #
       # @return [ActionsExecutor] ActionsExecutor on which we can do testing
       def test_actions_executor
-        @actions_executor ||= HybridPlatformsConductor::ActionsExecutor.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner, nodes_handler: test_nodes_handler
+        @actions_executor ||= HybridPlatformsConductor::ActionsExecutor.new logger: logger, logger_stderr: logger, config: test_config,
+                                                                            cmd_runner: test_cmd_runner, nodes_handler: test_nodes_handler
         @actions_executor
       end
-
     end
-
   end
-
 end

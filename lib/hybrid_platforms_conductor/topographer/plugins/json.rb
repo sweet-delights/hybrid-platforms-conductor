@@ -1,14 +1,10 @@
 require 'json'
 
 module HybridPlatformsConductor
-
   class Topographer
-
     module Plugins
-
       # Output in Graphviz format
       class Json < Topographer::Plugin
-
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
@@ -59,11 +55,7 @@ module HybridPlatformsConductor
             4
           end
         end
-
       end
-
     end
-
   end
-
 end

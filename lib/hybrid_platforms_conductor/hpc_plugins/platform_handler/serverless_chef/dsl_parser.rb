@@ -1,14 +1,9 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module PlatformHandler
-
       class ServerlessChef < HybridPlatformsConductor::PlatformHandler
-
         # Small class that can get a Ruby DSL file and return all DSL calls that have been made to it
         class DslParser
-
           # List of calls made by parsing the source file
           # Array
           attr_reader :calls
@@ -48,13 +43,8 @@ module HybridPlatformsConductor
           def respond_to_missing?(_name, _include_private)
             true
           end
-
         end
-
       end
-
     end
-
   end
-
 end

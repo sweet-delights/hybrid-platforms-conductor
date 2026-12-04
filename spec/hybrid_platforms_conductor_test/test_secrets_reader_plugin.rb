@@ -1,14 +1,10 @@
 require 'hybrid_platforms_conductor/secrets_reader'
 
 module HybridPlatformsConductorTest
-
   # Mock a secrets reader plugin
   class TestSecretsReaderPlugin < HybridPlatformsConductor::SecretsReader
-
     class << self
-
       attr_accessor :calls, :deployer, :mocked_secrets
-
     end
 
     # Return secrets for a given service to be deployed on a node.
@@ -38,7 +34,5 @@ module HybridPlatformsConductorTest
         }
       }
     end
-
   end
-
 end

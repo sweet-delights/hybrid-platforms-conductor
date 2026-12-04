@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module Test
-
       # Check that the repository is having a Git linear strategy on master.
       class LinearStrategy < HybridPlatformsConductor::Test
-
         # Number of seconds of the period after which we tolerate non-linear history in git
         LOOKING_PERIOD = 6 * 31 * 24 * 60 * 60 # 6 months
 
@@ -37,11 +33,7 @@ module HybridPlatformsConductor
             error "Git history is not linear because of Merge commit #{merge_commit_id}" if Time.now - Time.parse(stdout.strip) < LOOKING_PERIOD
           end
         end
-
       end
-
     end
-
   end
-
 end

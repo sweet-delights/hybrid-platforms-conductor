@@ -1,12 +1,8 @@
 module HybridPlatformsConductor
-
   class Topographer
-
     module Plugins
-
       # Output in Graphviz format
       class Graphviz < Topographer::Plugin
-
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
@@ -34,11 +30,15 @@ module HybridPlatformsConductor
             @topographer.nodes_graph.sort.each do |node_name, node_info|
               node_info[:connections].each do |connected_node_name, labels|
                 link_label = labels.sort.join(', ')
-                link_label = "#{link_label[0..(@topographer.config[:max_link_label_length] - 1)]}..." if link_label.size > @topographer.config[:max_link_label_length]
+                if link_label.size > @topographer.config[:max_link_label_length]
+                  link_label = "#{link_label[0..(@topographer.config[:max_link_label_length] - 1)]}..."
+                end
                 link_options = {
                   label: link_label
                 }
-                f.puts "  \"#{dot_name_for_link(node_name)}\" -> \"#{dot_name_for_link(connected_node_name)}\" [ #{link_options.map { |opt, val| "#{opt}=\"#{val}\"" }.join(' ')} ];"
+                f.puts "  \"#{dot_name_for_link(node_name)}\" -> \"#{dot_name_for_link(connected_node_name)}\" [ #{link_options.map do |opt, val|
+                  "#{opt}=\"#{val}\""
+                end.join(' ')} ];"
               end
             end
             f.puts '}'
@@ -111,11 +111,7 @@ module HybridPlatformsConductor
         def dot_name_for_link(node_name)
           @topographer.node_cluster?(node_name) ? "cluster_#{node_name}_anchor" : node_name
         end
-
       end
-
     end
-
   end
-
 end

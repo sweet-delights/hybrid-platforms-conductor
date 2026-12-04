@@ -17,10 +17,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/current_dir_monitor'
 
 module HybridPlatformsConductor
-
   # Give a common executable interface to all our executables
   class Executable
-
     include LoggerHelpers
 
     # Give the list of selected nodes, if the option was offered. Check NodesHandler#select_nodes to know which kind of nodes description exist.
@@ -78,7 +76,6 @@ module HybridPlatformsConductor
       tests_runner: %i[config cmd_runner platforms_handler nodes_handler actions_executor deployer],
       topographer: %i[nodes_handler json_dumper]
     }.each do |component, dependencies|
-
       # Has a singleton been instantiated for this component?
       #
       # @return [Boolean] Has a singleton been instantiated for this component?
@@ -99,7 +96,6 @@ module HybridPlatformsConductor
         end
         @instantiated_components[component]
       end
-
     end
 
     # Parse options for this executable.
@@ -141,7 +137,5 @@ module HybridPlatformsConductor
       topographer.validate_params if topographer_instantiated?
       raise "Unknown options: #{ARGV.join(' ')}" unless ARGV.empty?
     end
-
   end
-
 end

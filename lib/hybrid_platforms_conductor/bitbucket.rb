@@ -6,10 +6,8 @@ require 'hybrid_platforms_conductor/credentials'
 require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
-
   # Mixin used to access Bitbucket API
   module Bitbucket
-
     include Credentials
 
     # Provide a Bitbucket connector, and make sure the password is being cleaned when exiting.
@@ -47,7 +45,13 @@ module HybridPlatformsConductor
     def for_each_bitbucket_repo
       @config.known_bitbucket_repos.each do |bitbucket_repo_info|
         with_bitbucket(bitbucket_repo_info[:url]) do |bitbucket|
-          (bitbucket_repo_info[:repos] == :all ? bitbucket.repos(bitbucket_repo_info[:project])['values'].map { |repo_info| repo_info['slug'] } : bitbucket_repo_info[:repos]).each do |name|
+          (if bitbucket_repo_info[:repos] == :all
+             bitbucket.repos(bitbucket_repo_info[:project])['values'].map do |repo_info|
+               repo_info['slug']
+             end
+           else
+             bitbucket_repo_info[:repos]
+           end).each do |name|
             yield bitbucket, {
               name: name,
               project: bitbucket_repo_info[:project],
@@ -62,7 +66,6 @@ module HybridPlatformsConductor
 
     # Provide an API to Bitbucket
     class BitbucketApi
-
       include LoggerHelpers
 
       # The Bitbucket URL
@@ -145,9 +148,6 @@ module HybridPlatformsConductor
         end
         JSON.parse(http_response.read)
       end
-
     end
-
   end
-
 end

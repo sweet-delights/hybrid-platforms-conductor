@@ -1,5 +1,4 @@
 describe HybridPlatformsConductor::ReportsHandler do
-
   # Setup a test platform for our reports testing
   #
   # @yield Code called when platform is setup
@@ -39,5 +38,4 @@ describe HybridPlatformsConductor::ReportsHandler do
       expect { test_reports_handler.produce_report_for([{ all: true }]) }.to raise_error(RuntimeError, 'Unknown locale for format report: de')
     end
   end
-
 end

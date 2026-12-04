@@ -1,10 +1,7 @@
 module HybridPlatformsConductorTest
-
   # Dummy action plugin that can be used to test interactions between Actions Executor and actions
   class TestAction < HybridPlatformsConductor::Action
-
     class << self
-
       # @return [Array<Hash{Symbol => Object}>] List of executions info
       #   - node [String] Node on which the action has been executed
       #   - message [String] Message executed
@@ -14,13 +11,13 @@ module HybridPlatformsConductorTest
       def reset
         @executions = []
       end
-
     end
 
     # Setup the action
     #
     # @param input [Hash{Symbol => Object}] The action input, as a set of properties:
-    #   - message [String] The message to log in the executions. This is the default property that can be used in place of the Hash. [default = 'Action executed']
+    #   - message [String] The message to log in the executions. This is the default property that can be used in place
+    #     of the Hash. [default = 'Action executed']
     #   - run_cmd [String, nil] A command to run with run_cmd, or nil if none [default = nil]
     #   - need_connector [Boolean] Does this action need a remote connection to the node? [default = false]
     #   - code [Proc, nil] Code to be called during action's execution, or nil if none [default = nil] (see its `#call` signature):
@@ -56,7 +53,5 @@ module HybridPlatformsConductorTest
 
     # @return [Integer] Timeout that the action should respect
     attr_reader :timeout
-
   end
-
 end

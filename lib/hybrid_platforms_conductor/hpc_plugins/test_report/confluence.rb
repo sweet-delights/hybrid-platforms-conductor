@@ -4,14 +4,10 @@ require 'hybrid_platforms_conductor/confluence'
 require 'hybrid_platforms_conductor/common_config_dsl/confluence'
 
 module HybridPlatformsConductor
-
   module HpcPlugins
-
     module TestReport
-
       # Report tests results on a generated Confluence page
       class Confluence < HybridPlatformsConductor::TestReport
-
         extend_config_dsl_with CommonConfigDsl::Confluence, :init_confluence
 
         include HybridPlatformsConductor::Confluence
@@ -32,19 +28,20 @@ module HybridPlatformsConductor
             if confluence_info[:tests_report_page_id]
               with_confluence(confluence_info[:url]) do |confluence|
                 # Get previous percentages for the evolution
-                @previous_success_percentages = confluence.page_storage_format(confluence_info[:tests_report_page_id]).
-                  at('h1:contains("Evolution")').
-                  search('~ structured-macro:first-of-type').
-                  css('table td').
-                  map(&:text).
-                  each_slice(2).
-                  to_a.
-                  map { |(time_str, value_str)| [Time.parse("#{time_str} UTC"), value_str.to_f] }
+                @previous_success_percentages = confluence.page_storage_format(confluence_info[:tests_report_page_id])
+                  .at('h1:contains("Evolution")')
+                  .search('~ structured-macro:first-of-type')
+                  .css('table td')
+                  .map(&:text)
+                  .each_slice(2)
+                  .to_a
+                  .map { |(time_str, value_str)| [Time.parse("#{time_str} UTC"), value_str.to_f] }
                 @nbr_cells_in_status_bars = NBR_CELLS_IN_STATUS_BARS
                 log_error 'Unable to extract previous percentages from Confluence page' if @previous_success_percentages.empty?
                 confluence.update_page(confluence_info[:tests_report_page_id], render('confluence'))
               end
-              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=#{confluence_info[:tests_report_page_id]}"
+              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=" \
+                  "#{confluence_info[:tests_report_page_id]}"
             else
               log_warn 'No tests_report_page_id in the Confluence information defined. Ignoring the Confluence report.'
             end
@@ -108,11 +105,7 @@ module HybridPlatformsConductor
             raise "Unknown status: #{status}"
           end
         end
-
       end
-
     end
-
   end
-
 end

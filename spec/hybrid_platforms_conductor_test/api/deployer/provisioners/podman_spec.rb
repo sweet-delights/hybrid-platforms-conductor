@@ -1,7 +1,6 @@
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/podman'
 
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
-
   # Setup a test platform with a test Podman image
   #
   # @param environment [String] Environment to use
@@ -41,7 +40,8 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
@@ -63,7 +63,8 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'root', ''] }],
         [
-          "cd #{repository}/docker_image && podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
@@ -85,12 +86,17 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
           /^sudo podman container list --all | grep hpc_container_node_test_\d+_\d+$/,
-          proc { [0, "062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           hpc_container_node_test_\n", ''] }
+          proc {
+            [0,
+             '062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           ' \
+             "hpc_container_node_test_\n", '']
+          }
         ]
       ] do
         instance.create
@@ -103,12 +109,17 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
           /^sudo podman container list --all | grep hpc_container_node_test_\d+_\d+$/,
-          proc { [0, "062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           hpc_container_node_test_\n", ''] }
+          proc {
+            [0,
+             '062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           ' \
+             "hpc_container_node_test_\n", '']
+          }
         ],
         ['sudo podman container start --cgroup-manager=cgroupfs hpc_container_node_test', proc { [0, '', ''] }]
       ] do
@@ -123,12 +134,17 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
           /^sudo podman container list --all | grep hpc_container_node_test_\d+_\d+$/,
-          proc { [0, "062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           hpc_container_node_test_\n", ''] }
+          proc {
+            [0,
+             '062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           ' \
+             "hpc_container_node_test_\n", '']
+          }
         ],
         ['sudo podman container start --cgroup-manager=cgroupfs hpc_container_node_test', proc { [0, '', ''] }],
         ['sudo podman container stop hpc_container_node_test', proc { [0, '', ''] }]
@@ -145,12 +161,17 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
           /^sudo podman container list --all | grep hpc_container_node_test_\d+_\d+$/,
-          proc { [0, "062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           hpc_container_node_test_\n", ''] }
+          proc {
+            [0,
+             '062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           ' \
+             "hpc_container_node_test_\n", '']
+          }
         ],
         ['sudo podman container rm hpc_container_node_test', proc { [0, '', ''] }]
       ] do
@@ -171,12 +192,17 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
           /^sudo podman container list --all | grep hpc_container_node_test_\d+_\d+$/,
-          proc { [0, "062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           hpc_container_node_test_\n", ''] }
+          proc {
+            [0,
+             '062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           ' \
+             "hpc_container_node_test_\n", '']
+          }
         ],
         ['sudo podman container inspect hpc_container_node_test', proc { [0, '[{"State":{"Status": "created"}}]', ''] }]
       ] do
@@ -191,12 +217,17 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       with_cmd_runner_mocked [
         ['whoami', proc { [0, 'test_user', ''] }],
         [
-          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image --security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .",
+          "cd #{repository}/docker_image && sudo podman build --tag hpc_image_test_image " \
+          '--security-opt seccomp=/usr/share/containers/seccomp.json --cgroup-manager=cgroupfs .',
           proc { [0, '', ''] }
         ],
         [
           /^sudo podman container list --all | grep hpc_container_node_test_\d+_\d+$/,
-          proc { [0, "062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           hpc_container_node_test_\n", ''] }
+          proc {
+            [0,
+             '062ede10d1c0  localhost/hpc_image_debian_9:latest  /usr/sbin/sshd -D  7 days ago   Exited (0) 6 days ago           ' \
+             "hpc_container_node_test_\n", '']
+          }
         ],
         ['sudo podman container inspect hpc_container_node_test | grep IPAddress', proc { [0, ' "IPAddress": "192.168.42.42",', ''] }]
       ] do
@@ -205,5 +236,4 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
       end
     end
   end
-
 end

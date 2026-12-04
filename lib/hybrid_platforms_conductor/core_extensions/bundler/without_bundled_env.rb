@@ -1,8 +1,6 @@
 # Add a way to clean the current env from Bundler variables
 module Bundler
-
   class << self
-
     # Run block with all bundler-related variables removed from the current environment
     def without_bundled_env(&)
       with_env(current_unbundled_env, &)
@@ -48,7 +46,5 @@ module Bundler
 
       env
     end
-
   end
-
 end
