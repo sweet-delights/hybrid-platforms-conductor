@@ -9,10 +9,18 @@ module HybridPlatformsConductorTest
       #
       # @param version_output [String] The output to be mocked for 'ssh -V 2>&1'
       def with_mocked_ssh_version(version_output = MOCKED_SSH_VERSION_OUTPUT)
-        allow(test_cmd_runner).to receive(:run_cmd).and_wrap_original do |original_run_cmd, cmd, log_to_file: nil,
-                                                                         log_to_stdout: true, log_stdout_to_io: nil,
-                                                                         log_stderr_to_io: nil, expected_code: 0,
-                                                                         timeout: nil, no_exception: false, force_bash: false|
+        allow(test_cmd_runner).to receive(:run_cmd).and_wrap_original do |
+          original_run_cmd,
+          cmd,
+          log_to_file: nil,
+          log_to_stdout: true,
+          log_stdout_to_io: nil,
+          log_stderr_to_io: nil,
+          expected_code: 0,
+          timeout: nil,
+          no_exception: false,
+          force_bash: false
+        |
           if cmd.to_s == 'ssh -V 2>&1'
             [0, version_output, '']
           else
