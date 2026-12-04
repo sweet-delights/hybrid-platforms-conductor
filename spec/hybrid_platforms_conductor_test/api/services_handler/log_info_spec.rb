@@ -24,7 +24,7 @@ describe HybridPlatformsConductor::ServicesHandler do
         as_git: true
       ) do |repository|
         expect(test_services_handler.log_info_for('node', %w[service1])).to eq(
-          commit_id_0: Git.open(repository).log.first.sha,
+          commit_id_0: Git.open(repository).log(1).execute.first.sha,
           commit_message_0: 'Test commit',
           diff_files_0: '',
           repo_name_0: 'my_remote_platform'
@@ -42,7 +42,7 @@ describe HybridPlatformsConductor::ServicesHandler do
       ) do |repository|
         FileUtils.touch "#{repository}/new_file"
         expect(test_services_handler.log_info_for('node', %w[service1])).to eq(
-          commit_id_0: Git.open(repository).log.first.sha,
+          commit_id_0: Git.open(repository).log(1).execute.first.sha,
           commit_message_0: 'Test commit',
           diff_files_0: 'new_file',
           repo_name_0: 'my_remote_platform'
@@ -60,15 +60,15 @@ describe HybridPlatformsConductor::ServicesHandler do
         as_git: true
       ) do |repositories|
         expect(test_services_handler.log_info_for('node', %w[service1 service2 service3])).to eq(
-          commit_id_0: Git.open(repositories['platform1']).log.first.sha,
+          commit_id_0: Git.open(repositories['platform1']).log(1).execute.first.sha,
           commit_message_0: 'Test commit',
           diff_files_0: '',
           repo_name_0: 'platform1',
-          commit_id_1: Git.open(repositories['platform2']).log.first.sha,
+          commit_id_1: Git.open(repositories['platform2']).log(1).execute.first.sha,
           commit_message_1: 'Test commit',
           diff_files_1: '',
           repo_name_1: 'platform2',
-          commit_id_2: Git.open(repositories['platform3']).log.first.sha,
+          commit_id_2: Git.open(repositories['platform3']).log(1).execute.first.sha,
           commit_message_2: 'Test commit',
           diff_files_2: '',
           repo_name_2: 'platform3'
@@ -86,11 +86,11 @@ describe HybridPlatformsConductor::ServicesHandler do
         as_git: true
       ) do |repositories|
         expect(test_services_handler.log_info_for('node', %w[service1 service3])).to eq(
-          commit_id_0: Git.open(repositories['platform1']).log.first.sha,
+          commit_id_0: Git.open(repositories['platform1']).log(1).execute.first.sha,
           commit_message_0: 'Test commit',
           diff_files_0: '',
           repo_name_0: 'platform1',
-          commit_id_1: Git.open(repositories['platform3']).log.first.sha,
+          commit_id_1: Git.open(repositories['platform3']).log(1).execute.first.sha,
           commit_message_1: 'Test commit',
           diff_files_1: '',
           repo_name_1: 'platform3'

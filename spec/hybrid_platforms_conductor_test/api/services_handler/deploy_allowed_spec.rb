@@ -25,7 +25,7 @@ describe HybridPlatformsConductor::ServicesHandler do
     # * *repository* (String): Path to the git repository
     def checkout_non_master_on(repository)
       git = Git.open(repository)
-      git.branch('other_branch').checkout
+      git.checkout('other_branch', new_branch: true)
       FileUtils.touch("#{repository}/other_file")
       git.add('other_file')
       git.commit('Test commit')
@@ -60,7 +60,8 @@ describe HybridPlatformsConductor::ServicesHandler do
       with_test_platform_for_services_test do |repository|
         with_repository(File.basename(repository), as_git: true) do |remote_repo|
           git = Git.open(repository)
-          git.add_remote('another_remote', remote_repo).fetch
+          git.remote_add('another_remote', remote_repo)
+          git.fetch('another_remote')
           git.checkout('remotes/another_remote/master')
           expect(test_services_handler.barrier_to_deploy(services: { 'node1' => %w[service1] }, local_environment: false)).to be_nil
         end
@@ -69,7 +70,7 @@ describe HybridPlatformsConductor::ServicesHandler do
 
     it 'allows deployment if branch is on master even if not checked-out' do
       with_test_platform_for_services_test do |repository|
-        Git.open(repository).branch('other_branch').checkout
+        Git.open(repository).checkout('other_branch', new_branch: true)
         expect(test_services_handler.barrier_to_deploy(services: { 'node1' => %w[service1] }, local_environment: false)).to be_nil
       end
     end

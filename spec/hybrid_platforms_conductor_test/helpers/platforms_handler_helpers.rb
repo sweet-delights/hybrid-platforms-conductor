@@ -23,10 +23,10 @@ module HybridPlatformsConductorTest
           git = Git.init(dir)
           FileUtils.touch("#{dir}/test_file")
           git.add('test_file')
-          git.config('user.name', 'Thats Me')
-          git.config('user.email', 'email@email.com')
+          git.config_set('user.name', 'Thats Me')
+          git.config_set('user.email', 'email@email.com')
           git.commit('Test commit')
-          git.add_remote('origin', "https://my_remote.com/path/to/#{File.basename(dir)}.git")
+          git.remote_add('origin', "https://my_remote.com/path/to/#{File.basename(dir)}.git")
         end
         begin
           yield repositories

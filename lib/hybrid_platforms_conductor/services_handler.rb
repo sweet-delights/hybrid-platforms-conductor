@@ -79,10 +79,10 @@ module HybridPlatformsConductor
           if git.nil?
             false
           else
-            head_commit_id = git.log.first.sha
-            git.branches.all? do |branch|
-              branch.gcommit.objectish.include?(' -> ') || (
-                !(branch.full == 'master' || branch.full =~ %r{^remotes/.+/master$}) || branch.gcommit.sha != head_commit_id
+            head_commit_id = git.log(1).execute.first.sha
+            git.branch_list.all? do |branch|
+              branch.symref? || (
+                !(branch.refname == 'refs/heads/master' || branch.refname =~ %r{^refs/remotes/.+/master$}) || branch.target_oid != head_commit_id
               )
             end
           end

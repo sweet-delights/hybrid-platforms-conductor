@@ -1,5 +1,8 @@
 require 'monitor'
 
+# The git gem executes all git commands through its Git::CommandLine implementations.
+require 'git'
+
 # Decorate methods changing the process' current directory with a mutex to ensure they have an exclusive access
 module HybridPlatformsConductor
 
@@ -40,6 +43,9 @@ module HybridPlatformsConductor
   CurrentDirMonitor.decorate_method(Dir.singleton_class, :chdir)
   CurrentDirMonitor.decorate_method(File.singleton_class, :expand_path)
   CurrentDirMonitor.decorate_method(IO.singleton_class, :popen)
-  CurrentDirMonitor.decorate_method(Git::Lib, :command)
+  # Since git gem 5.0, Git::Lib has been removed: git commands are now executed by the
+  # Git::CommandLine implementations, which are the new funnel to protect.
+  CurrentDirMonitor.decorate_method(Git::CommandLine::Capturing, :run)
+  CurrentDirMonitor.decorate_method(Git::CommandLine::Streaming, :run)
 
 end
