@@ -12,4 +12,4 @@ gem 'simplecov-cobertura', '~> 4.0'
 gem 'webmock', '~> 4.0'
 
 # Deployment dependencies
-gem 'sem_ver_components', '~> 1.0'
+gem 'sem_ver_components', '~> 0.4'
