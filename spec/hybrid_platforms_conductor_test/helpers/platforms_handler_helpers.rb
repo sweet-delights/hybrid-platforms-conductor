@@ -6,16 +6,17 @@ module HybridPlatformsConductorTest
       #
       # @param names [Array<String>] Name of the directories to be used
       # @param as_git [Boolean] Do we initialize those repositories as Git repositories?
+      # @param initial_branch [String] Name of the initial Git branch to create (only used if as_git is true)
       # @yield [repositories] Code called with the repositories created.
       # @yieldparam repositories [Hash{String => String}] Path to the repositories, per repository name
-      def with_repositories(names = [], as_git: false)
+      def with_repositories(names = [], as_git: false, initial_branch: 'master')
         repositories = names.to_h { |name| [name, "#{Dir.tmpdir}/hpc_test/#{name}"] }
         repositories.each_value do |dir|
           FileUtils.rm_rf dir
           FileUtils.mkdir_p dir
           next unless as_git
 
-          git = Git.init(dir)
+          git = Git.init(dir, initial_branch: initial_branch)
           FileUtils.touch("#{dir}/test_file")
           git.add('test_file')
           git.config_set('user.name', 'Thats Me')
@@ -37,10 +38,11 @@ module HybridPlatformsConductorTest
       #
       # @param name [String] Name of the directory to be used
       # @param as_git [Boolean] Do we initialize those repositories as Git repositories?
+      # @param initial_branch [String] Name of the initial Git branch to create (only used if as_git is true)
       # @yield [repository] Code called with the repository created.
       # @yieldparam repository [String] Path to the repository
-      def with_repository(name = 'platform_repo', as_git: false)
-        with_repositories([name], as_git: as_git) do |repositories|
+      def with_repository(name = 'platform_repo', as_git: false, initial_branch: 'master')
+        with_repositories([name], as_git: as_git, initial_branch: initial_branch) do |repositories|
           yield repositories[name]
         end
       end
@@ -69,10 +71,11 @@ module HybridPlatformsConductorTest
       #
       # @param as_git [Boolean] Do we initialize those repositories as Git repositories?
       # @param additional_config [String] Additional config to be added
+      # @param initial_branch [String] Name of the initial Git branch to create in the repositories (only used if as_git is true)
       # @yield [repositories] Code called with the environment ready
       # @yieldparam repositories [Hash{String => String}] Path to the repositories, per repository name
-      def with_test_platforms(platforms_info, as_git: false, additional_config: '')
-        with_repositories(platforms_info.keys, as_git: as_git) do |repositories|
+      def with_test_platforms(platforms_info, as_git: false, additional_config: '', initial_branch: 'master')
+        with_repositories(platforms_info.keys, as_git: as_git, initial_branch: initial_branch) do |repositories|
           platform_types = []
           with_platforms(
             repositories.map do |platform, dir|
@@ -99,14 +102,16 @@ module HybridPlatformsConductorTest
       # @param platform_info [Hash{Symbol => Object}] Platform info for the test platform
       # @param as_git [Boolean] Do we initialize those repositories as Git repositories?
       # @param additional_config [String] Additional config to be added
+      # @param initial_branch [String] Name of the initial Git branch to create (only used if as_git is true)
       # @yield [repository] Code called with the environment ready
       # @yieldparam repository [String] Path to the repository
-      def with_test_platform(platform_info, as_git: false, additional_config: '')
+      def with_test_platform(platform_info, as_git: false, additional_config: '', initial_branch: 'master')
         platform_name = as_git ? 'my_remote_platform' : 'platform'
         with_test_platforms(
           { platform_name => platform_info },
           as_git: as_git,
-          additional_config: additional_config
+          additional_config: additional_config,
+          initial_branch: initial_branch
         ) do |repositories|
           yield repositories[platform_name]
         end
