@@ -1,3 +1,9 @@
+# [v34.0.3](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.2...v34.0.3) (2026-12-04 13:35:01)
+
+### Patches
+
+* [docs: migrate RDoc comments to YARD @param/@return annotations](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/6febe7f395ee12663ee1fb5ec9ca9cf8a3bf192b)
+
 # [v34.0.2](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.1...v34.0.2) (2026-12-04 10:56:47)
 
 ### Patches
