@@ -25,6 +25,10 @@ Here is the structure of this Yaml file:
 
 Versions can be of the form `major.minor.patch` or only `major.minor` to benefit automatically from latest patch versions.
 
+Chef Workstation executables (`chef`, `chef-client`) are taken from the `PATH` when available, so that this plugin works whatever the Chef Workstation installation directory is.
+If they are not available from the `PATH`, the default Chef Workstation installation directory (`/opt/chef-workstation/bin`) is used instead.
+During the [setup](/docs/executables/setup.md) phase, Chef Workstation is installed in its default installation directory only when its version does not match the required one.
+
 Example of `chef_versions.yml`:
 ```yaml
 ---
@@ -108,4 +112,5 @@ helpers_including_recipes(
 
 ## External tools dependencies
 
+* `chef` and `chef-client`: Chef Workstation executables, used to package policies and to run Chef Infra Client locally. They are resolved from the `PATH`, or taken from the default Chef Workstation installation directory (`/opt/chef-workstation/bin`).
 * `curl`: Used to install Chef Workstation.

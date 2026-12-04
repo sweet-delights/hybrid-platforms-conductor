@@ -10,6 +10,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
     # @param data_bags [Boolean] Do we expect data bags copy?
     # @param env [String] Expected environment being packaged
     # @param cookbook_metadata [Hash{String => Hash}] JSON metadata to generate for packaged cookbooks
+    # @param chef_path [String, nil] Path of the chef executable as it is resolved from the PATH, or nil if it is not available from the PATH
     # @yield Code called with mock in place
     def with_packaging_mocked(
       repository,
@@ -20,13 +21,25 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       data_bags: false,
       env: 'prod',
       cookbook_metadata: {},
+      chef_path: '/usr/bin/chef',
       &
     )
+      # The chef executable is expected to be used from the directory it has been resolved from,
+      # or from the default Chef Workstation installation directory if it is not available from the PATH
+      chef_bin = chef_path.nil? ? '/opt/chef-workstation/bin/chef' : chef_path
       with_cmd_runner_mocked(
+        [
+          # The chef executable is resolved only once per platform, hence the optional mocking
+          [
+            'command -v chef',
+            proc { chef_path.nil? ? [1, '', ''] : [0, "#{chef_path}\n", ''] },
+            { optional: true }
+          ]
+        ] +
         if install
           [
             [
-              "cd #{repository} && /opt/chef-workstation/bin/chef install #{policy_file} --chef-license accept",
+              "cd #{repository} && #{chef_bin} install #{policy_file} --chef-license accept",
               proc do
                 # Mock the run_list stored in the lock file
                 dsl_parser = HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef::DslParser.new
@@ -43,12 +56,11 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           []
         end +
         if export
-          chef_export = %r{^cd #{Regexp.escape(repository)} &&\s+sudo rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+}
-          chef_export_cmd = %r{/opt/chef-workstation/bin/chef export #{Regexp.escape(policy_file)} }
+          chef_export = %r{^cd #{Regexp.escape(repository)} &&\s+rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+}
+          chef_export_cmd = /#{Regexp.escape(chef_bin)} export #{Regexp.escape(policy_file)} /
           chef_export_dest = %r{dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} --chef-license accept}
           data_bags_copy = data_bags ? " && cp -ar data_bags/ dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)}/" : ''
           [
-            ['whoami', proc { [0, 'test_user', ''] }, { optional: true }],
             [
               /#{chef_export}#{chef_export_cmd}#{chef_export_dest}#{data_bags_copy}$/,
               proc do
@@ -98,6 +110,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         with_serverless_chef_platforms('1_node') do |platform, repository|
           File.write("#{repository}/policyfiles/test_policy.lock.json", '{}')
           with_packaging_mocked(repository, install: false) do
+            platform.package(services: { 'node' => %w[test_policy] }, secrets: {}, local_environment: false)
+          end
+        end
+      end
+
+      it 'packages the repository using the default Chef Workstation installation directory when chef is not in the PATH' do
+        with_serverless_chef_platforms('1_node') do |platform, repository|
+          with_packaging_mocked(repository, chef_path: nil) do
             platform.package(services: { 'node' => %w[test_policy] }, secrets: {}, local_environment: false)
           end
         end
