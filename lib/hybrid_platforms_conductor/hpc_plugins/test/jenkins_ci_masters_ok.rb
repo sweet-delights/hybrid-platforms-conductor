@@ -17,6 +17,7 @@ module HybridPlatformsConductor
         include Credentials
         include HybridPlatformsConductor::Bitbucket
 
+        # Statuses of Jenkins CI jobs considered as successful
         SUCCESS_STATUSES = [
           # Add nil as the status of a currently running job (which is always the case for hybrid-platforms) is null
           nil,

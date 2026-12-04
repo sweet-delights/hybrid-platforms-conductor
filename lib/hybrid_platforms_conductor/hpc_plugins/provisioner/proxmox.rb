@@ -19,6 +19,10 @@ module HybridPlatformsConductor
 
         attr_accessor(*%i[logger logger_stderr])
 
+        # Check the response received from the Proxmox API, log it, then delegate to the original implementation.
+        #
+        # @param response [RestClient::Response] The HTTP response received from the Proxmox API
+        # @return [Object, String] The response's data if the API call succeeded, or a String describing the error
         def check_response(response)
           msg = "Response from Proxmox API: #{response} - #{response.net_http_res.message}"
           log_debug msg

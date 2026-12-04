@@ -2,6 +2,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for action plugins
     module Action
 
       # Copy files and directories from the local host to the remote one

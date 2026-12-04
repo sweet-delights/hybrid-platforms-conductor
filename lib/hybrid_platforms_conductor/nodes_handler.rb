@@ -57,6 +57,7 @@ module HybridPlatformsConductor
     include ParallelThreads
     include LoggerHelpers
 
+    # Error raised when the git command used to compute impacted nodes fails
     class GitError < RuntimeError
     end
 

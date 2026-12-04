@@ -9,6 +9,7 @@ module HybridPlatformsConductor
       # Test that the vulnerabilities Spectre and Meltdown are patched
       class Spectre < TestOnlyRemoteNode
 
+        # Vulnerabilities to check, per CVE identifier, with their public name
         VULNERABILITIES_TO_CHECK = {
           'CVE-2017-5753' => 'Spectre Variant 1',
           'CVE-2017-5715' => 'Spectre Variant 2',

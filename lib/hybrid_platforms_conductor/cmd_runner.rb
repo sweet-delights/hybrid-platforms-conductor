@@ -12,9 +12,11 @@ module HybridPlatformsConductor
   # API to execute local commands, with IO control over files, stdout, timeouts, exceptions.
   class CmdRunner
 
+    # Error raised when a command's exit status is not one of the expected ones
     class UnexpectedExitCodeError < StandardError
     end
 
+    # Error raised when a command does not finish before its timeout
     class TimeoutError < StandardError
     end
 

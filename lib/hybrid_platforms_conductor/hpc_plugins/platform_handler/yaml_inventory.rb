@@ -5,6 +5,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for platform handler plugins
     module PlatformHandler
 
       # Basic platform handler, reading inventory and metadata from simple Yaml files.

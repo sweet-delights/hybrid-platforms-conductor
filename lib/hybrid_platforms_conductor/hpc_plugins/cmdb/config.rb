@@ -2,6 +2,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for CMDB plugins
     module Cmdb
 
       # CMDB getting metadata from the Config DSL

@@ -13,6 +13,7 @@ module HybridPlatformsConductor
       # Export in the Mediawiki format
       class Mediawiki < HybridPlatformsConductor::Report
 
+        # Translations of the report's properties, per locale
         TRANSLATIONS = {
           en: {
             alias: 'Alias',

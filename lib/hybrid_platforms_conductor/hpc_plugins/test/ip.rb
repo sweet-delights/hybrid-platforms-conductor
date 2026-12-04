@@ -2,8 +2,10 @@ require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
 
+  # Namespace for plugins shipped with Hybrid Platforms Conductor
   module HpcPlugins
 
+    # Namespace for test plugins
     module Test
 
       # Test that the private IP address is correct

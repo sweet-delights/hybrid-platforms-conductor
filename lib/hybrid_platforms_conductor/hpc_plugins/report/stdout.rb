@@ -5,6 +5,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for report plugins
     module Report
 
       # Export on stdout

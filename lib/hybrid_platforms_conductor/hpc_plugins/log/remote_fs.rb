@@ -4,12 +4,15 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for log plugins
     module Log
 
       # Save logs on the remote node's file system
       class RemoteFs < HybridPlatformsConductor::Log
 
+        # Marker identifying the beginning of stdout in the logs
         MARKER_STDOUT = '===== STDOUT ====='
+        # Marker identifying the beginning of stderr in the logs
         MARKER_STDERR = '===== STDERR ====='
 
         # Get actions to save logs

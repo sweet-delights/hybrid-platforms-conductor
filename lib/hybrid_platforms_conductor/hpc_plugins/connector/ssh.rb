@@ -5,6 +5,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for connector plugins
     module Connector
 
       # Connect to node using SSH
