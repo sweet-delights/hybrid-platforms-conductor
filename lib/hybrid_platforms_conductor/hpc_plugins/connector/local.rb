@@ -30,7 +30,10 @@ module HybridPlatformsConductor
         #
         # @param bash_cmds [String, SecretString] Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
         def remote_bash(bash_cmds)
-          SecretString.protect("cd #{workspace_for(@node)} ; #{bash_cmds.to_unprotected}", silenced_str: "cd #{workspace_for(@node)} ; #{bash_cmds}") do |cmd|
+          SecretString.protect(
+            "cd \"#{workspace_for(@node)}\" ; #{bash_cmds.to_unprotected}",
+            silenced_str: "cd \"#{workspace_for(@node)}\" ; #{bash_cmds}"
+          ) do |cmd|
             run_cmd cmd, force_bash: true
           end
         end
@@ -46,7 +49,7 @@ module HybridPlatformsConductor
         # [API] - @stderr_io can be used to send stderr output
         def remote_interactive
           Bundler.with_unbundled_env do
-            system "cd #{workspace_for(@node)} ; /bin/bash"
+            system "cd \"#{workspace_for(@node)}\" ; /bin/bash"
           end
         end
 

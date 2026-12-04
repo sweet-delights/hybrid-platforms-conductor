@@ -319,7 +319,7 @@ module HybridPlatformsConductor
             end
           else
             run_cmd <<~EO_BASH
-              cd #{File.dirname(from)} && \
+              cd "#{File.dirname(from)}" && \
               tar \
                 --create \
                 --gzip \

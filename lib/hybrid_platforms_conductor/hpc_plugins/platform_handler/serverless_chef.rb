@@ -123,7 +123,10 @@ module HybridPlatformsConductor
               else
                 (info[:status][:added_files] + info[:status][:changed_files] + info[:status][:untracked_files])
                   .sort
-                  .to_h { |f| [f, File.mtime("#{@repository_path}/#{f}").strftime('%F %T')] }
+                  .to_h do |f|
+                    full_path = File.expand_path("#{info[:dir]}/#{f}")
+                    [full_path, File.mtime(full_path).utc.strftime('%F %T')]
+                  end
               end,
             deleted_files: info[:status].nil? ? [] : info[:status][:deleted_files].sort
           }
