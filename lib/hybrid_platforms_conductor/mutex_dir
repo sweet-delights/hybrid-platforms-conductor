@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Grzegorz Wierzowiecki
 # "mutex_dir.sh"
 # GNU GPL or BSD - as you like
