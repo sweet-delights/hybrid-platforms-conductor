@@ -156,7 +156,7 @@ module HybridPlatformsConductor
           end
         end
         accessible_nodes = actions_per_node.keys - missing_nodes
-        log_debug "Running actions on #{accessible_nodes.size} nodes#{log_to_dir.nil? ? '' : " (logs dumped in #{log_to_dir})"}"
+        log_debug "Running actions on #{accessible_nodes.size} nodes#{" (logs dumped in #{log_to_dir})" unless log_to_dir.nil?}"
         # Prepare the result (stdout or nil per node)
         unless accessible_nodes.empty?
           # If we run in parallel then clone the connectors, so that each node has its own instance for thread-safe code.
@@ -270,7 +270,7 @@ module HybridPlatformsConductor
       if privileged_access?(node)
         ''
       else
-        "#{@nodes_handler.sudo_on(node)} #{forward_env ? '-E ' : ''}"
+        "#{@nodes_handler.sudo_on(node)} #{'-E ' if forward_env}"
       end
     end
 

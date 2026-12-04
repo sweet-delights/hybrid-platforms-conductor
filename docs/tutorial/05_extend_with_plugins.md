@@ -43,6 +43,7 @@ Gem::Specification.new do |s|
   s.authors = ['Me myself!']
   s.email = ['me-myself@my-domain.com']
   s.summary = 'My awesome plugins for Hybrid Platforms Conductor'
+  s.required_ruby_version = '~> 4.0'
   s.files = Dir['{bin,lib,spec}/**/*']
   Dir['bin/**/*'].each do |exec_name|
     s.executables << File.basename(exec_name)

@@ -6,8 +6,8 @@ describe 'executables\' Cmd Runner options' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_cmd_runner_options(&block)
-    with_test_platform({ nodes: { 'node' => {} } }, &block)
+  def with_test_platform_for_cmd_runner_options(&)
+    with_test_platform({ nodes: { 'node' => {} } }, &)
   end
 
   it 'displays commands instead of running them' do

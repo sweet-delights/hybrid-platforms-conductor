@@ -6,8 +6,8 @@ describe 'deploy executable' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_deploy(&block)
-    with_test_platform({ nodes: { 'node' => {} } }, &block)
+  def with_test_platform_for_deploy(&)
+    with_test_platform({ nodes: { 'node' => {} } }, &)
   end
 
   it 'deploys a given node' do
@@ -19,7 +19,7 @@ describe 'deploy executable' do
       end
       exit_code, stdout, stderr = run 'deploy', '--node', 'node'
       expect(exit_code).to eq 0
-      expect(stdout).to match(/Deploy ok/)
+      expect(stdout).to include('Deploy ok')
       expect(stderr).to eq ''
     end
   end

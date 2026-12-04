@@ -116,7 +116,7 @@ module HybridPlatformsConductor
                       nodes_for_ip_range.
                         sort_by { |node_info| node_info[:node] }.
                         each do |node_info|
-                          output << "* '''#{node_info.delete(:node)}'''#{node_info[:private_ips].nil? || node_info[:private_ips].empty? ? '' : " - #{node_info[:private_ips].first}"} - #{node_info.delete(:description)}\n"
+                          output << "* '''#{node_info.delete(:node)}'''#{" - #{node_info[:private_ips].first}" unless node_info[:private_ips].nil? || node_info[:private_ips].empty?} - #{node_info.delete(:description)}\n"
                           node_info.delete(:private_ips) if !node_info[:private_ips].nil? && node_info[:private_ips].size == 1
                           node_info.sort.each do |property, value|
                             next if value.nil?

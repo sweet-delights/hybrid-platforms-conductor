@@ -23,7 +23,7 @@ module HybridPlatformsConductor
             path
           elsif !git.nil?
             # Clone in a local repository
-            local_repository_path = "#{@git_platforms_dir}/#{name.nil? ? File.basename(git)[0..-File.extname(git).size - 1] : name}"
+            local_repository_path = "#{@git_platforms_dir}/#{name.nil? ? File.basename(git)[0..(-File.extname(git).size - 1)] : name}"
             unless File.exist?(local_repository_path)
               branch = "refs/heads/#{branch}" unless branch.include?('/')
               local_ref = "refs/remotes/origin/#{branch.split('/').last}"

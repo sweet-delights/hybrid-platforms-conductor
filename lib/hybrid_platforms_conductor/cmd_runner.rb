@@ -91,7 +91,7 @@ module HybridPlatformsConductor
         out cmd
         [expected_code.first, '', '']
       else
-        log_debug "#{timeout.nil? ? '' : "[ Timeout #{timeout} ] - "}#{cmd.light_cyan.bold}"
+        log_debug "#{"[ Timeout #{timeout} ] - " unless timeout.nil?}#{cmd.light_cyan.bold}"
         exit_status = nil
         cmd_stdout = nil
         cmd_stderr = nil
@@ -148,11 +148,11 @@ module HybridPlatformsConductor
         rescue TTY::Command::TimeoutExceeded
           exit_status = :timeout
           cmd_stdout = cmd_result_stdout
-          cmd_stderr = "#{cmd_result_stderr.empty? ? '' : "#{cmd_result_stderr}\n"}Timeout of #{timeout} triggered"
+          cmd_stderr = "#{"#{cmd_result_stderr}\n" unless cmd_result_stderr.empty?}Timeout of #{timeout} triggered"
         rescue
           exit_status = :command_error
           cmd_stdout = cmd_result_stdout
-          cmd_stderr = "#{cmd_result_stderr.empty? ? '' : "#{cmd_result_stderr}\n"}#{$ERROR_INFO}\n#{$ERROR_INFO.backtrace.join("\n")}"
+          cmd_stderr = "#{"#{cmd_result_stderr}\n" unless cmd_result_stderr.empty?}#{$ERROR_INFO}\n#{$ERROR_INFO.backtrace.join("\n")}"
         ensure
           file_output&.close
           bash_file&.unlink
@@ -168,7 +168,7 @@ module HybridPlatformsConductor
             log_error error_title
           else
             # The exception won't contain stdout and stderr details (unless output to stdout was on), so dump them now
-            log_error "#{error_title}#{log_to_stdout ? '' : "\n----- Command STDOUT:\n#{cmd_stdout}\n----- Command STDERR:\n#{cmd_stderr}"}"
+            log_error "#{error_title}#{"\n----- Command STDOUT:\n#{cmd_stdout}\n----- Command STDERR:\n#{cmd_stderr}" unless log_to_stdout}"
             raise exit_status == :timeout ? TimeoutError : UnexpectedExitCodeError, error_title
           end
         end

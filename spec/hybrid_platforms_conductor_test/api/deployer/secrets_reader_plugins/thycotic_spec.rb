@@ -18,12 +18,12 @@ describe HybridPlatformsConductor::Deployer do
           nodes: { 'node' => { services: %w[service] } },
           deployable_services: %w[service]
         },
-        &block
+        &
       )
         with_test_platform(
           platform_info,
           additional_config: "read_secrets_from :thycotic\n#{additional_config}",
-          &block
+          &
         )
       end
 

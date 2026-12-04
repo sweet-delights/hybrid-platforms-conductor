@@ -6,8 +6,8 @@ describe 'check-node executable' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_check_node(&block)
-    with_test_platform({ nodes: { 'node' => {} } }, &block)
+  def with_test_platform_for_check_node(&)
+    with_test_platform({ nodes: { 'node' => {} } }, &)
   end
 
   it 'checks a given node' do
@@ -19,7 +19,7 @@ describe 'check-node executable' do
       end
       exit_code, stdout, stderr = run 'check-node', '--node', 'node'
       expect(exit_code).to eq 0
-      expect(stdout).to match(/Check ok/)
+      expect(stdout).to include('Check ok')
       expect(stderr).to eq ''
     end
   end

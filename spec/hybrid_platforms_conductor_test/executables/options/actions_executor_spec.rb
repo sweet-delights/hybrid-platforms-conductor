@@ -6,8 +6,8 @@ describe 'executables\' Actions Executor options' do
   # * *block* (Proc): Code called when the platform is setup
   #   * Parameters::
   #     * *repository* (String): Platform's repository
-  def with_test_platform_for_actions_executor_options(&block)
-    with_test_platform({ nodes: { 'node' => {} } }, &block)
+  def with_test_platform_for_actions_executor_options(&)
+    with_test_platform({ nodes: { 'node' => {} } }, &)
   end
 
   it 'drives the maximum number of threads' do

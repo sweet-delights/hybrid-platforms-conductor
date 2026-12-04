@@ -1,15 +1,12 @@
 plugins: rubocop-rspec
 
 AllCops:
-  TargetRubyVersion: 3.0
   NewCops: enable
+
+# The tutorial's installation step intentionally starts with an empty configuration file, that gets filled at the next step.
+Lint/EmptyFile:
   Exclude:
-    # Auto-generated files in examples
-    - 'examples/*/bin/*'
-    - 'examples/*/vendor/**/*'
-    - 'examples/tutorial/**/*'
-    # Bundler-generated files
-    - 'vendor/**/*'
+    - 'examples/tutorial/01_installation/my-platforms/hpc_config.rb'
 
 # Limiting line length causes often less readable code.
 # Cop supports --auto-correct.
@@ -96,6 +93,19 @@ Metrics/ParameterLists:
 # Configuration parameters: IgnoredMethods.
 Metrics/PerceivedComplexity:
   Enabled: false
+
+# Service files are named service_<service_name>.rb by the yaml_inventory platform handler,
+# where <service_name> is a user-defined service name that can contain dashes (like my-service).
+Naming/FileName:
+  Exclude:
+    - 'examples/**/service_*.rb'
+
+# Those methods wait for a condition and return whether it has been reached.
+# Their bang counterpart raises an error when it is not reached, so they both keep the same name (like wait_for_port / wait_for_port!).
+Naming/PredicateMethod:
+  AllowedMethods:
+    - call
+    - wait_for_state
 
 # Use snake case for variables containing numbers
 # Configuration parameters: EnforcedStyle, CheckMethodNames, CheckSymbols, AllowedIdentifiers.

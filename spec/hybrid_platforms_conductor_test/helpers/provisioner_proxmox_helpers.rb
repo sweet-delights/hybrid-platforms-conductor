@@ -333,7 +333,7 @@ module HybridPlatformsConductorTest
             expect(actions).to eq(
               'node' => {
                 remote_bash: {
-                  commands: "#{expected_sudo ? 'sudo -u root -E ' : ''}./proxmox/reserve_proxmox_container --create ./proxmox/create/create_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
+                  commands: "#{'sudo -u root -E ' if expected_sudo}./proxmox/reserve_proxmox_container --create ./proxmox/create/create_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
                   env: {
                     'hpc_user_for_proxmox' => proxmox_user,
                     'hpc_password_for_proxmox' => proxmox_password,
@@ -385,7 +385,7 @@ module HybridPlatformsConductorTest
               expect(actions).to eq(
                 'node' => {
                   remote_bash: {
-                    commands: "#{expected_sudo ? 'sudo -u root -E ' : ''}./proxmox/reserve_proxmox_container --destroy ./proxmox/destroy/destroy_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
+                    commands: "#{'sudo -u root -E ' if expected_sudo}./proxmox/reserve_proxmox_container --destroy ./proxmox/destroy/destroy_#{expected_file_id}.json --config ./proxmox/config/config_#{expected_file_id}.json",
                     env: {
                       'hpc_user_for_proxmox' => proxmox_user,
                       'hpc_password_for_proxmox' => proxmox_password,
@@ -744,7 +744,7 @@ module HybridPlatformsConductorTest
           $stdout = old_stdout
         end
         stdout_lines = @stdout.split("\n")
-        JSON.parse(stdout_lines[stdout_lines.index('===== JSON =====') + 1..].join("\n")).transform_keys(&:to_sym)
+        JSON.parse(stdout_lines[(stdout_lines.index('===== JSON =====') + 1)..].join("\n")).transform_keys(&:to_sym)
       end
 
       # Call the reserve_proxmox_container script and get its result as JSON.

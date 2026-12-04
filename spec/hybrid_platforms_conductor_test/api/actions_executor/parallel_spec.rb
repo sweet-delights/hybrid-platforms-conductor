@@ -6,7 +6,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
     #
     # Parameters::
     # * *block* (Proc): Code called with platform setup
-    def with_test_platform_for_parallel_tests(&block)
+    def with_test_platform_for_parallel_tests(&)
       with_test_platform_for_executor(
         nodes: {
           'node1' => {},
@@ -14,7 +14,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
           'node3' => {},
           'node4' => {}
         },
-        &block
+        &
       )
     end
 

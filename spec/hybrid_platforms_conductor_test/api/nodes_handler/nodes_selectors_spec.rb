@@ -6,7 +6,7 @@ describe HybridPlatformsConductor::NodesHandler do
     #
     # Parameters::
     # * *block* (Proc): Code called when environment is ready
-    def with_test_platform_for_nodes(&block)
+    def with_test_platform_for_nodes(&)
       with_test_platforms(
         {
           'platform1' => {
@@ -21,7 +21,7 @@ describe HybridPlatformsConductor::NodesHandler do
             name: 'other_platform'
           }
         },
-        &block
+        &
       )
     end
 

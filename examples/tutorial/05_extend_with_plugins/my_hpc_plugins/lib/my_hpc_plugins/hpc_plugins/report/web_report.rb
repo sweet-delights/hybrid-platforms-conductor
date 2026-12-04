@@ -25,7 +25,7 @@ module MyHpcPlugins
         # Parameters::
         # * *nodes* (Array<String>): List of nodes
         # * *locale_code* (Symbol): The locale code
-        def report_for(nodes, locale_code)
+        def report_for(_nodes, _locale_code)
           # This method simply provides a report for a given list of nodes in the desired locale.
           # The locale will be one of the supported ones.
           # Generate the report in a file to be uploaded on web10.

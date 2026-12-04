@@ -286,7 +286,7 @@ module HybridPlatformsConductor
         node: node,
         # Keep this else on purpose to show where global tests could have expected failures
         # rubocop:disable Style/EmptyElse
-        # rubocop:disable Lint/DuplicateBranch
+        # rubocop:disable-next Lint/DuplicateBranch
         expected_failure: if ignore_expected_failure
                             nil
                           elsif !node.nil?
@@ -299,7 +299,6 @@ module HybridPlatformsConductor
                             # Global test
                             nil
                           end
-        # rubocop:enable Lint/DuplicateBranch
         # rubocop:enable Style/EmptyElse
       )
     end
@@ -545,7 +544,7 @@ module HybridPlatformsConductor
               rescue
                 # If an exception occurred, make sure all concerned nodes are reporting the error
                 nodes_to_test.each do |node|
-                  error "Error while checking check-node output: #{$ERROR_INFO}#{log_debug? ? "\n#{$ERROR_INFO.backtrace.join("\n")}" : ''}", node: node
+                  error "Error while checking check-node output: #{$ERROR_INFO}#{"\n#{$ERROR_INFO.backtrace.join("\n")}" if log_debug?}", node: node
                 end
                 {}
               end

@@ -82,7 +82,7 @@ module HybridPlatformsConductorTest
             control_master_created = false
             ssh_commands_per_connection << [
               if with_session_exec
-                %r{^.+/ssh #{with_batch_mode ? '-o BatchMode=yes ' : ''}-o ControlMaster=yes -o ControlPersist=yes hpc\.#{Regexp.escape(node)} true$}
+                %r{^.+/ssh #{'-o BatchMode=yes ' if with_batch_mode}-o ControlMaster=yes -o ControlPersist=yes hpc\.#{Regexp.escape(node)} true$}
               else
                 unless ENV['hpc_interactive'] == 'false'
                   # Mock the user hitting enter as the Control Master will be created in another thread and the main thread waits for user input.

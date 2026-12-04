@@ -22,7 +22,7 @@ def check(node)
   # We first dump the wanted content in a temporary file and then we diff it.
   [
     {
-      remote_bash: <<~EOS
+      remote_bash: <<~EO_BASH
         cat <<EOF >/tmp/my-service.conf.wanted
         #{wanted_conf_for(node)}
         EOF
@@ -33,7 +33,7 @@ def check(node)
           echo "Create file from scratch"
           cat /tmp/my-service.conf.wanted
         fi
-      EOS
+      EO_BASH
     }
   ]
 end
@@ -49,10 +49,10 @@ def deploy(node)
   # And then we really deploy the file on our node.
   check(node) + [
     {
-      remote_bash: <<~EOS
+      remote_bash: <<~EO_BASH
         mkdir -p ~/hpc_tutorial/node
         cp /tmp/my-service.conf.wanted ~/hpc_tutorial/node/my-service.conf
-      EOS
+      EO_BASH
     }
   ]
 end

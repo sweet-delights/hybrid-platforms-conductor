@@ -326,7 +326,7 @@ module HybridPlatformsConductor
     def ancestor_nodes(nodes_list)
       ancestor_nodes_list = []
       @nodes_graph.each do |node_name, node_info|
-        ancestor_nodes_list << node_name if !nodes_list.include?(node_name) && (!(node_info[:connections].keys & nodes_list).empty? || !(node_info[:includes] & nodes_list).empty?)
+        ancestor_nodes_list << node_name if !nodes_list.include?(node_name) && (!node_info[:connections].keys.intersect?(nodes_list).nil? || !node_info[:includes].intersect?(nodes_list).nil?)
       end
       if ancestor_nodes_list.empty?
         nodes_list

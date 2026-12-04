@@ -35,7 +35,7 @@ module HybridPlatformsConductor
             @topographer.nodes_graph.sort.each do |node_name, node_info|
               node_info[:connections].each do |connected_node_name, labels|
                 link_label = labels.sort.join(', ')
-                link_label = "#{link_label[0..@topographer.config[:max_link_label_length] - 1]}..." if link_label.size > @topographer.config[:max_link_label_length]
+                link_label = "#{link_label[0..(@topographer.config[:max_link_label_length] - 1)]}..." if link_label.size > @topographer.config[:max_link_label_length]
                 link_options = {
                   label: link_label
                 }
@@ -57,7 +57,7 @@ module HybridPlatformsConductor
           description = @topographer.description_for(node_name)
           dot_name = dot_name_for(node_name)
           node_options = {
-            label: "#{@topographer.title_for(node_name)}#{description.nil? ? '' : "\\n#{description}"}",
+            label: "#{@topographer.title_for(node_name)}#{"\\n#{description}" unless description.nil?}",
             color: color_for(node_name)
           }
           if @topographer.node_cluster?(node_name)
@@ -65,7 +65,7 @@ module HybridPlatformsConductor
             file.puts "  subgraph \"#{dot_name}\" {\n#{node_options.map { |opt, val| "    #{opt}=\"#{val}\";\n" }.join}"
             # Always define an anchor node per cluster, as it will serve for links to and from the cluster itself.
             anchor_node_options = {
-              label: "#{@topographer.title_for(node_name)}#{description.nil? ? '' : "\\n#{description}"}",
+              label: "#{@topographer.title_for(node_name)}#{"\\n#{description}" unless description.nil?}",
               color: 'green'
             }
             file.puts "    \"#{dot_name_for_link(node_name)}\" [ #{anchor_node_options.map { |opt, val| "#{opt}=\"#{val}\"" }.join(' ')} ];"

@@ -69,7 +69,7 @@ module HybridPlatformsConductor
               expected_match.nil? ? 'unreadable' : expected_match[1]
             end
           log_debug "Current Chef version: #{existing_version}. Required version: #{required_version}"
-          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{@cmd_runner.root? ? '' : 'sudo '}bash -s -- -P chef-workstation -v #{required_version}" unless existing_version == required_version
+          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}" unless existing_version == required_version
         end
 
         # Get the list of known nodes.
@@ -160,7 +160,7 @@ module HybridPlatformsConductor
             @cmd_runner.run_cmd "cd #{@repository_path} && /opt/chef-workstation/bin/chef install #{policy_file} --chef-license accept" unless File.exist?("#{@repository_path}/#{lock_file}")
             extra_cp_data_bags = File.exist?("#{@repository_path}/data_bags") ? " && cp -ar data_bags/ #{package_dir}/" : ''
             @cmd_runner.run_cmd "cd #{@repository_path} && \
-              #{@cmd_runner.root? ? '' : 'sudo '}rm -rf #{package_dir} && \
+              #{'sudo ' unless @cmd_runner.root?}rm -rf #{package_dir} && \
               /opt/chef-workstation/bin/chef export #{policy_file} #{package_dir} --chef-license accept#{extra_cp_data_bags}"
             next if @cmd_runner.dry_run
 
@@ -468,17 +468,17 @@ module HybridPlatformsConductor
           unless defined?(@cookbook_paths)
             config_file = "#{@repository_path}/config.rb"
             @cookbook_paths = (
-                ['cookbooks'] +
-                  if File.exist?(config_file)
-                    # Read the knife configuration to get cookbook paths
-                    dsl_parser = DslParser.new
-                    dsl_parser.parse(config_file)
-                    cookbook_path_call = dsl_parser.calls.find { |call_info| call_info[:method] == :cookbook_path }
-                    cookbook_path_call.nil? ? [] : cookbook_path_call[:args].first
-                  else
-                    []
-                  end
-              ).
+              ['cookbooks'] +
+                if File.exist?(config_file)
+                  # Read the knife configuration to get cookbook paths
+                  dsl_parser = DslParser.new
+                  dsl_parser.parse(config_file)
+                  cookbook_path_call = dsl_parser.calls.find { |call_info| call_info[:method] == :cookbook_path }
+                  cookbook_path_call.nil? ? [] : cookbook_path_call[:args].first
+                else
+                  []
+                end
+            ).
               map do |dir|
                 # Only keep dirs that actually exist and are part of our repository
                 full_path = dir.start_with?('/') ? dir : File.expand_path("#{@repository_path}/#{dir}")

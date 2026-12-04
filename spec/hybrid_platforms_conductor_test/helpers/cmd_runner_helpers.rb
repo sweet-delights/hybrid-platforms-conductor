@@ -92,7 +92,7 @@ module HybridPlatformsConductorTest
           end
         ).to eq([]), "Expected CmdRunner commands were not run:\n#{
           remaining_expected_commands.map do |(expected_command, _command_code, options)|
-            "#{options[:optional] ? '[Optional] ' : ''}#{expected_command}"
+            "#{'[Optional] ' if options[:optional]}#{expected_command}"
           end.join("\n")
         }"
         # Un-mock the command runner

@@ -38,5 +38,5 @@ executable.out "* #{impacted_services.size} impacted services:\n#{impacted_servi
 executable.out ''
 executable.out "* #{impacted_nodes.size} impacted nodes (directly):\n#{impacted_nodes.join("\n")}"
 executable.out ''
-executable.out "* #{all_impacted_nodes.size} impacted nodes (total#{smallest_set ? ' smallest set' : ''}):\n#{all_impacted_nodes.join("\n")}"
+executable.out "* #{all_impacted_nodes.size} impacted nodes (total#{' smallest set' if smallest_set}):\n#{all_impacted_nodes.join("\n")}"
 executable.out ''
