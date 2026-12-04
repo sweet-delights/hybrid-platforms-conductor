@@ -1,19 +1,9 @@
-plugins: rubocop-rspec
+plugins:
+  - rubocop-rspec
+  - rubocop-yard
 
 AllCops:
   NewCops: enable
-
-# The tutorial's installation step intentionally starts with an empty configuration file, that gets filled at the next step.
-Lint/EmptyFile:
-  Exclude:
-    - 'examples/tutorial/01_installation/my-platforms/hpc_config.rb'
-
-# Limiting line length causes often less readable code.
-# Cop supports --auto-correct.
-# Configuration parameters: AutoCorrect, AllowHeredoc, AllowURI, URISchemes, IgnoreCopDirectives, IgnoredPatterns.
-# URISchemes: http, https
-Layout/LineLength:
-  Enabled: false
 
 # Method chaining is more readable with trailing dots.
 # Cop supports --auto-correct.
@@ -43,6 +33,13 @@ Layout/EmptyLinesAroundClassBody:
 Layout/EmptyLinesAroundModuleBody:
   EnforcedStyle: empty_lines
 
+# Limiting line length causes often less readable code.
+# Cop supports --auto-correct.
+# Configuration parameters: AutoCorrect, AllowHeredoc, AllowURI, URISchemes, IgnoreCopDirectives, IgnoredPatterns.
+# URISchemes: http, https
+Layout/LineLength:
+  Enabled: false
+
 # Prefer clean indentation in method chaining
 # Cop supports --auto-correct.
 # Configuration parameters: EnforcedStyle, IndentationWidth.
@@ -50,11 +47,34 @@ Layout/EmptyLinesAroundModuleBody:
 Layout/MultilineMethodCallIndentation:
   EnforcedStyle: indented
 
+# Multi-line chaining should be indented in a simple way
+# Cop supports --auto-correct.
+# Configuration parameters: EnforcedStyle, IndentationWidth.
+# SupportedStyles: aligned, indented
+Layout/MultilineOperationIndentation:
+  EnforcedStyle: indented
+
 # Trailing whitespaces are allowed in heredocs.
 # Cop supports --auto-correct.
 # Configuration parameters: AllowInHeredoc.
 Layout/TrailingWhitespace:
   AllowInHeredoc: true
+
+# Empty blocks are perfectly valid, especially in test cases
+# Configuration parameters: AllowComments, AllowEmptyLambdas.
+Lint/EmptyBlock:
+  Enabled: false
+
+# The tutorial's installation step intentionally starts with an empty configuration file, that gets filled at the next step.
+Lint/EmptyFile:
+  Exclude:
+    - 'examples/tutorial/01_installation/my-platforms/hpc_config.rb'
+
+# In case of mocking some methods, keyword arguments may be called but not used in the testing code block
+# Cop supports --auto-correct.
+# Configuration parameters: IgnoreEmptyBlocks, AllowUnusedKeywordArguments.
+Lint/UnusedBlockArgument:
+  AllowUnusedKeywordArguments: true
 
 # Complexity metrics are not mandatory
 # Configuration parameters: IgnoredMethods, CountRepeatedAttributes.
@@ -112,13 +132,75 @@ Naming/PredicateMethod:
 # SupportedStyles: snake_case, normalcase, non_integer
 # AllowedIdentifiers: capture3, iso8601, rfc1123_date, rfc822, rfc2822, rfc3339
 Naming/VariableNumber:
-  EnforcedStyle: snake_case
   AllowedIdentifiers:
     - bz2
     - capture3
     - ipv4
     - net0
     - popen3
+  EnforcedStyle: snake_case
+  # In the tests we simulate running executables by overriding $0
+  Exclude:
+    - 'spec/hybrid_platforms_conductor_test/helpers/executables_helpers.rb'
+
+RSpec:
+  Language:
+    Expectations:
+      - with_serverless_chef_platforms
+      - with_test_platform
+      - with_test_platform_for_remote_testing
+      - with_test_podman_platform
+      - with_test_proxmox_platform
+
+# Executables tests are not linked to a given class/module, so skip this cop for them.
+# Configuration parameters: IgnoredMetadata.
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/hybrid_platforms_conductor_test/code_quality_spec.rb'
+    - 'spec/hybrid_platforms_conductor_test/docs_spec.rb'
+    - 'spec/hybrid_platforms_conductor_test/documentation_spec.rb'
+    - 'spec/hybrid_platforms_conductor_test/executables/**/*'
+    - 'spec/hybrid_platforms_conductor_test/packaging_spec.rb'
+
+# Examples can be complex and limiting them might produce useless methods calls complexity
+# Configuration parameters: CountAsOne.
+RSpec/ExampleLength:
+  Enabled: false
+
+# Message expectations and test spies respond to a different testing usecase, and one can not always replace the other.
+# Configuration parameters: .
+# SupportedStyles: have_received, receive
+RSpec/MessageSpies:
+  Enabled: false
+
+# Multiple expectations serve in checking a feature as a whole, and removes the performance hit of re-instantiating subjects between test cases.
+RSpec/MultipleExpectations:
+  Enabled: false
+
+# Some test helpers need to write to stdout
+RSpec/Output:
+  Exclude:
+    # In debug mode, we output on stdout on purpose
+    - 'spec/hybrid_platforms_conductor_test/helpers/executables_helpers.rb'
+    # Example recipes repositories dump on stdout as they prove they work correctly
+    - 'spec/hybrid_platforms_conductor_test/serverless_chef_repositories/**/*.rb'
+
+# Offense count: 86
+# Configuration parameters: Include, CustomTransform, IgnoreMethods, IgnoreMetadata.
+# Include: **/*_spec.rb
+RSpec/SpecFilePathFormat:
+  Enabled: false
+
+# Separating the mocking from the expectation duplicates the code and increases the risk of human errors.
+RSpec/StubbedMock:
+  Enabled: false
+
+# Empty methods on 2 lines are more readable
+# Cop supports --auto-correct.
+# Configuration parameters: EnforcedStyle.
+# SupportedStyles: compact, expanded
+Style/EmptyMethod:
+  EnforcedStyle: expanded
 
 # Don't plague files with pre-processor directives
 # Cop supports --auto-correct.
@@ -144,17 +226,3 @@ Style/MutableConstant:
 # SupportedStyles: implicit, explicit
 Style/RescueStandardError:
   EnforcedStyle: implicit
-
-# Multi-line chaining should be indented in a simple way
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: aligned, indented
-Layout/MultilineOperationIndentation:
-  EnforcedStyle: indented
-
-# Empty methods on 2 lines are more readable
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: compact, expanded
-Style/EmptyMethod:
-  EnforcedStyle: expanded
