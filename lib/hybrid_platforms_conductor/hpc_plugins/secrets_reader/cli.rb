@@ -4,6 +4,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for secrets reader plugins
     module SecretsReader
 
       # Get secrets from the command-line

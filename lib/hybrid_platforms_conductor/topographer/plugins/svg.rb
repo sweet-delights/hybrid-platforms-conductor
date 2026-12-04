@@ -4,6 +4,7 @@ module HybridPlatformsConductor
 
   class Topographer
 
+    # Namespace for Topographer's output plugins
     module Plugins
 
       # Output in Graphviz format

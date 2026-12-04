@@ -67,7 +67,7 @@ module HybridPlatformsConductor
     #
     # @param cmd [String, SecretString] The command to be run
     # @param force_bash [Boolean] If true, then make sure command is invoked with bash instead of sh
-    # @return [Array<(Integer, String, String)>] Exit code, standard output, then error output
+    # @return [Array<Array(Integer, String, String)>] Exit code, standard output, then error output
     def run_cmd(cmd, force_bash: false)
       @cmd_runner.run_cmd(
         cmd,

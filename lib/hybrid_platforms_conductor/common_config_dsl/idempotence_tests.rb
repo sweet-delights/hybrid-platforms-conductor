@@ -7,12 +7,12 @@ module HybridPlatformsConductor
 
       # @return [Array<Hash{Symbol => Object}>] List of ignored tasks info. Each info has the following properties:
       #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
-      #   - ignored_tasks [Hash{String => String}] List of task names for which we ignore idempotence errors, with the corresponding descriptive reason for ignore.
+      #   - ignored_tasks [Hash\\{String => String}] List of task names for which we ignore idempotence errors, with the corresponding descriptive reason for ignore.
       attr_reader :ignored_idempotence_tasks
 
       # @return [Array<Hash{Symbol => Object}>] List of ignored tasks info. Each info has the following properties:
       #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
-      #   - ignored_tasks [Hash{String => String}] List of task names for which we ignore divergence errors, with the corresponding descriptive reason for ignore.
+      #   - ignored_tasks [Hash\\{String => String}] List of task names for which we ignore divergence errors, with the corresponding descriptive reason for ignore.
       attr_reader :ignored_divergent_tasks
 
       # Initialize the DSL

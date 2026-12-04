@@ -14,7 +14,7 @@ module HybridPlatformsConductor
 
       # @return [Array<Hash{Symbol => Object}>] List of CMDB masters. Each info has the following properties:
       #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
-      #   - cmdb_masters [Hash{Symbol => Array<Symbol>}] List of metadata properties per CMDB name considered as master for those properties.
+      #   - cmdb_masters [Hash\\{Symbol => Array<Symbol>}] List of metadata properties per CMDB name considered as master for those properties.
       attr_reader :cmdb_masters
 
       # @return [Array<Hash{Symbol => Object}>] List of sudo methods. Each info has the following properties:
@@ -57,6 +57,7 @@ module HybridPlatformsConductor
     include ParallelThreads
     include LoggerHelpers
 
+    # Error raised when the git command used to compute impacted nodes fails
     class GitError < RuntimeError
     end
 
@@ -396,12 +397,12 @@ module HybridPlatformsConductor
     # A node selector can be:
     #
     # - String: Node name, or a node regexp if enclosed within '/' character (ex: '/.+worker.+/')
-    # - Hash{Symbol => Object}: More complete information that can contain the following keys:
+    # - Hash\\{Symbol => Object}: More complete information that can contain the following keys:
     #   - all [Boolean] If true, specify that we want all known nodes.
     #   - list [String] Name of a nodes list.
     #   - platform [String] Name of a platform containing nodes.
     #   - service [String] Name of a service implemented by nodes.
-    #   - git_diff [Hash{Symbol => Object}] Info about a git diff that impacts nodes:
+    #   - git_diff [Hash\\{Symbol => Object}] Info about a git diff that impacts nodes:
     #     - platform [String] Name of the platform on which checking the git diff
     #     - from_commit [String] Commit ID to check from [default: 'master']
     #     - to_commit [String, nil] Commit ID to check to, or nil for currently checked-out files [default: nil]
@@ -490,7 +491,7 @@ module HybridPlatformsConductor
     # @param from_commit [String] Commit ID to check from
     # @param to_commit [String, nil] Commit ID to check to, or nil for currently checked-out files
     # @param smallest_set [Boolean] Smallest set of impacted nodes?
-    # @return [Array<(Array<String>, Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff (counting direct impacts, services and global files impacted), the list of nodes directly impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+    # @return [Array<Array(Array<String>, Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff (counting direct impacts, services and global files impacted), the list of nodes directly impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
     def impacted_nodes_from_git_diff(platform_name, from_commit: 'master', to_commit: nil, smallest_set: false)
       platform = @platforms_handler.platform(platform_name)
       raise "Unkown platform #{platform_name}. Possible platforms are #{@platforms_handler.known_platforms.map(&:name).sort.join(', ')}" if platform.nil?

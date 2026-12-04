@@ -21,7 +21,7 @@ module HybridPlatformsConductor
 
           # Get the whole tree of recipes
           #
-          # @return [The tree of recipes]
+          # @return [Hash{Symbol => Hash{Symbol => Hash{Symbol => Object}}}] The tree of recipes, per cookbook name and recipe name
           #   Each recipe info has the following attributes:
           #   - included_recipes [Array<(String, Symbol, Symbol)>] List of [cookbook_dir, cookbook, recipe] included by this recipe
           #   - used_by_policies [Array<String>] List of policies that include (recursively) this recipe
@@ -278,7 +278,7 @@ module HybridPlatformsConductor
           #
           # @param cookbook_dir [String] The cookbook directory
           # @param cookbook [Symbol] The cookbook name
-          # @return [Array<(String, Symbol, Symbol)>] List of tuples [cookbook_dir, cookbook, recipe] used by this recipe
+          # @return [Array<Array(String, Symbol, Symbol)>] used by this recipe
           def all_dependent_recipes(cookbook_dir, cookbook)
             dependent_cookbooks(cookbook_dir, cookbook).map do |dependent_cookbook|
               dependent_cookbook_dir = @platform.known_cookbook_paths.find { |cookbook_path| File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}") }

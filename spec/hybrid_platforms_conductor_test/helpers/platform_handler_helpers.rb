@@ -6,7 +6,7 @@ module HybridPlatformsConductorTest
 
       # Return the test platforms info, used by the test PlatformHandler
       #
-      # @return [*Hash{String => Hash}] Platforms info, per platform name (see TestPlatformHandler#platforms_info for details)
+      # @return [Hash{String => Hash{Symbol => Object}}] Platforms info, per platform name (see TestPlatformHandler#platforms_info for details)
       def test_platforms_info
         HybridPlatformsConductorTest::PlatformHandlerPlugins::Test.platforms_info
       end

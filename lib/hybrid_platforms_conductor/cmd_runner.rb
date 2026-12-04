@@ -5,16 +5,16 @@ require 'hybrid_platforms_conductor/logger_helpers'
 require 'hybrid_platforms_conductor/io_router'
 require 'hybrid_platforms_conductor/core_extensions/symbol/zero'
 
-Symbol.include HybridPlatformsConductor::CoreExtensions::Symbol::Zero
-
 module HybridPlatformsConductor
 
   # API to execute local commands, with IO control over files, stdout, timeouts, exceptions.
   class CmdRunner
 
+    # Error raised when a command's exit status is not one of the expected ones
     class UnexpectedExitCodeError < StandardError
     end
 
+    # Error raised when a command does not finish before its timeout
     class TimeoutError < StandardError
     end
 
@@ -67,7 +67,7 @@ module HybridPlatformsConductor
     # @param timeout [Integer, nil] Timeout to apply for the command to be run, or nil for no timeout
     # @param no_exception [Boolean] If true, don't throw exception in case of error
     # @param force_bash [Boolean] If true, then make sure command is invoked with bash instead of sh
-    # @return [Array<(Integer, Symbol, String, String)>] Exit status of the command, or Symbol in case of error. In case of dry-run mode the expected code is returned without executing anything, standard output of the command, then standard error output of the command (can be a descriptive message of the error in case of error)
+    # @return [Array<Array(Integer, Symbol, String, String)>] Exit status of the command, or Symbol in case of error. In case of dry-run mode the expected code is returned without executing anything, standard output of the command, then standard error output of the command (can be a descriptive message of the error in case of error)
     def run_cmd(
       cmd,
       log_to_file: nil,

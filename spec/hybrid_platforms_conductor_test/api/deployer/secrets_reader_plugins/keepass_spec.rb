@@ -8,7 +8,7 @@ describe HybridPlatformsConductor::Deployer do
 
       # Expect some calls to be done on KPScript
       #
-      # @param expected_calls [Array<(String, String, Hash)>] The list of calls and their corresponding mocked response:
+      # @param expected_calls [Array<Array(String, String, Hash)>] The list of calls and their corresponding mocked response:
       #   - String: Mocked stdout
       #   - Hash{Symbol => Object}: More complete structure defining the mocked response:
       #     - exit_status [Integer] The command exit status [default: 0]
@@ -58,6 +58,11 @@ describe HybridPlatformsConductor::Deployer do
       # @param expect_key_file [String, nil] Key file to be expected, or nil if none
       # @param expect_password_enc [String, nil] Encrypted password to be expected, or nil if none
       # @param expect_kpscript_calls [Boolean] Should we expect calls to KPScript?
+      # @param mock_databases [Hash{String => String}] List of mocked KeePass database exports, per database file path.
+      #   Each key is a database file path (as given to secrets_from_keepass), and is used to mock the credentials
+      #   used to open it. Each value is the XML content (in the KeePass XML (2.x) format) that KPScript is mocked
+      #   to export for this database. Set it to an empty Hash to mock no database at all (for example when no call
+      #   to KPScript is expected).
       def with_test_platform_for_keepass_test(
         additional_config,
         platform_info: {

@@ -9,6 +9,7 @@ module HybridPlatformsConductor
       # Test that the connection works by simply outputing something
       class Connection < TestOnlyRemoteNode
 
+        # String used to check that the connection works
         TEST_CONNECTION_STRING = 'Test connection - ok'
 
         # Check my_test_plugin.rb.sample documentation for signature details.

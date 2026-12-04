@@ -357,7 +357,7 @@ class ProxmoxWaiter
   # @param _nbr_cpus [Integer] Wanted CPUs
   # @param ram_mb [Integer] Wanted MB of RAM
   # @param disk_gb [Integer] Wanted GB of disk
-  # @return [Hash{String => (Float, Float)}] The set of 2 scores, per PVE node name
+  # @return [Hash{String => Array(Float, Float)}] The set of 2 scores, per PVE node name
   def pve_scores_for(_nbr_cpus, ram_mb, disk_gb)
     @config['pve_nodes'].to_h do |pve_node|
       # Get some resource usages stats from the node directly
@@ -507,7 +507,7 @@ class ProxmoxWaiter
   # @param _nbr_cpus [Integer] Wanted CPUs
   # @param _ram_mb [Integer] Wanted MB of RAM
   # @param _disk_gb [Integer] Wanted GB of disk
-  # @return [(Integer, String), Symbol] Reserved resource info ([vm_id, ip]), or Symbol in case of error.
+  # @return [Array(Integer, String)]), or Symbol in case of error.
   #   Possible error codes returned are:
   #   - no_available_ip There is no available IP to be reserved
   #   - no_available_vm_id There is no available VM ID to be reserved

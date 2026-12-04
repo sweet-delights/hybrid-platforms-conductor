@@ -1,5 +1,6 @@
 module HybridPlatformsConductor
 
+  # Namespace for Config DSL extensions shared by several plugins
   module CommonConfigDsl
 
     # Add common Github config DSL to declare known Github repositories

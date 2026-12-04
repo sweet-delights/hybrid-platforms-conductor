@@ -4,6 +4,7 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for test report plugins
     module TestReport
 
       # Report tests results on stdout

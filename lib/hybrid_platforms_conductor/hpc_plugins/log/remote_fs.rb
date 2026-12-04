@@ -4,12 +4,15 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
+    # Namespace for log plugins
     module Log
 
       # Save logs on the remote node's file system
       class RemoteFs < HybridPlatformsConductor::Log
 
+        # Marker identifying the beginning of stdout in the logs
         MARKER_STDOUT = '===== STDOUT ====='
+        # Marker identifying the beginning of stderr in the logs
         MARKER_STDERR = '===== STDERR ====='
 
         # Get actions to save logs
@@ -104,7 +107,7 @@ module HybridPlatformsConductor
         # @return [Hash{Symbol => Object}] Deployment log information:
         #   - error [String] Error string in case deployment logs could not be retrieved. If set then further properties will be ignored. [optional]
         #   - services [Array<String>] List of services deployed on the node
-        #   - deployment_info [Hash{Symbol => Object}] Deployment metadata
+        #   - deployment_info [Hash\\{Symbol => Object}] Deployment metadata
         #   - exit_status [Integer, Symbol] Deployment exit status
         #   - stdout [String] Deployment stdout
         #   - stderr [String] Deployment stderr

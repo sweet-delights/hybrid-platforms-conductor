@@ -19,8 +19,9 @@ module HybridPlatformsConductorTest
       # Expect a given action to be releasing the mutex on a given node
       #
       # @param action [Hash{Symbol => Object}] The action to check
-      # @param node [String] The concerned node
+      # @param _node [String] The concerned node
       # @param sudo [String, nil] sudo supposed to be used, or nil if none
+      # @param [Object] _node
       def expect_action_to_unlock_node(action, _node, sudo: 'sudo -u root')
         expect(action).to eq(remote_bash: "#{"#{sudo} " if sudo}./mutex_dir unlock /tmp/hybrid_platforms_conductor_deploy_lock")
       end
@@ -32,8 +33,8 @@ module HybridPlatformsConductorTest
       # @param check [Boolean] Is the deploy only a check?
       # @param sudo [String, nil] sudo supposed to be used, or nil if none
       # @param expected_actions [Array<Object>] Additional expected actions
-      # @param mocked_result [Hash{String => (Object, String, String)}] Expected result of the actions, per node, or nil for success
-      # @return [Hash{String => (Integer, Symbol, String, String)}] Expected result of those expected actions
+      # @param mocked_result [Hash{String => Array(Object, String, String)}] Expected result of the actions, per node, or nil for success
+      # @return [Hash{String => Array(Integer, Symbol, String, String)}] Expected result of those expected actions
       def expect_actions_to_deploy_on(actions, nodes, check: false, sudo: 'sudo -u root', expected_actions: [], mocked_result: nil)
         nodes = [nodes] if nodes.is_a?(String)
         mocked_result = nodes.to_h { |node| [node, [0, "#{check ? 'Check' : 'Deploy'} successful", '']] } if mocked_result.nil?

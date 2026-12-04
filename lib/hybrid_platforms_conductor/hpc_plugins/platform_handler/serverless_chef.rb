@@ -338,7 +338,7 @@ module HybridPlatformsConductor
         #   - moved_to [String] The new file path, in case it has been moved [optional]
         #   - diff [String] The diff content
         #
-        # @return [Array<(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+        # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
         def impacts_from(files_diffs)
           impacted_nodes = []
           impacted_services = []
@@ -479,7 +479,7 @@ module HybridPlatformsConductor
         # Get the run list of a given policy
         #
         # @param policy [String] Policy to get the run list from
-        # @return [Array<(String, Symbol, Symbol)>] Run list of the given policy, as [cookbook_dir, cookbook, recipe]
+        # @return [Array<Array(String, Symbol, Symbol)>]
         def policy_run_list(policy)
           # Read the policy file
           dsl_parser = DslParser.new
@@ -500,7 +500,7 @@ module HybridPlatformsConductor
         # - recipe[cookbook::recipe]
         #
         # @param recipe_def [String] Recipe definition (cookbook or cookbook::recipe).
-        # @return [Array<(String, Symbol, Symbol)>] The cookbook directory, or nil if unknown, the cookbook name, then the recipe name
+        # @return [Array<Array(String, Symbol, Symbol)>] The cookbook directory, or nil if unknown, the cookbook name, then the recipe name
         def decode_recipe(recipe_def)
           recipe_def = Regexp.last_match(1) if recipe_def =~ /^recipe\[(.+)\]$/
           cookbook, recipe = recipe_def.split('::').map(&:to_sym)

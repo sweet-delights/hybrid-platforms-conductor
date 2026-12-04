@@ -58,7 +58,7 @@ module HybridPlatformsConductorTest
       # Get the list of nodes selectors belonging to a nodes list
       # [API] - This method is optional unless known_nodes_lists has been defined.
       #
-      # @param nodes_list [String] Name of the nodes list
+      # @param nodes_list_name [String] Name of the nodes list
       # @return [Array<Object>] List of nodes selectors
       def nodes_selectors_from_nodes_list(nodes_list_name)
         platform_info[:nodes_lists][nodes_list_name]
@@ -157,7 +157,7 @@ module HybridPlatformsConductorTest
       #   - moved_to [String] The new file path, in case it has been moved [optional]
       #   - diff [String] The diff content
       #
-      # @return [Array<(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+      # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
       def impacts_from(files_diffs)
         @files_diffs = files_diffs
         if platform_info.key?(:impacted_nodes) || platform_info.key?(:impacted_services) || platform_info.key?(:impacted_global)

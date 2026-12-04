@@ -10,7 +10,7 @@ module HybridPlatformsConductor
     module ConfigDSLExtension
 
       # List of platforms repository directories and their associated info, per platform type
-      #   Hash{Symbol => Hash{String => Hash{Symbol => Object}}}
+      #   Hash\\{Symbol => Hash{String => Hash{Symbol => Object}}}
       attr_reader :platforms_info
 
       # Mixin initializer

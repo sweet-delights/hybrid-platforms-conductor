@@ -42,7 +42,7 @@ module HybridPlatformsConductorTest
     # [API] - @cmd_runner can be used
     # [API] - @nodes_handler can be used
     #
-    # @param options_parser [OptionParser] The option parser to complete
+    # @param _options_parser [OptionParser] The option parser to complete
     def options_parse(_options_parser)
       @calls << [:options_parse]
     end
