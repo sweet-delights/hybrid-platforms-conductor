@@ -168,7 +168,7 @@ module HybridPlatformsConductor
                 deleted_files: git_status.deleted.keys + renamed_files.map(&:original_path).compact,
                 untracked_files: git_status.untracked.keys
               },
-              dir: git.dir.path
+              dir: git.dir.to_s
             }
           else
             {

@@ -45,6 +45,7 @@ describe HybridPlatformsConductor::PlatformHandler do
         commit = Git.open(repository).log(1).execute.first
         expect(test_platforms_handler.platform('my_remote_platform').info).to eq(
           repo_name: 'my_remote_platform',
+          dir: repository,
           status: {
             added_files: [],
             changed_files: [],
@@ -89,6 +90,7 @@ describe HybridPlatformsConductor::PlatformHandler do
           deleted_files: ['test_file_1'],
           untracked_files: ['new_file']
         )
+        expect(test_platforms_handler.platform('my_remote_platform').info[:dir]).to eq(repository)
       end
     end
   end
