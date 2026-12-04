@@ -1,3 +1,15 @@
+# [v34.2.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.1.0...v34.2.0) (2026-12-04 18:23:52)
+
+## Global changes
+### Patches
+
+* [feat(platform_handler): expose git working directory in info](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/cd1269e55c1da958429c496e8d2e67b80a3ecd51)
+
+## Changes for platform_handler
+### Features
+
+* [feat(platform_handler): expose git working directory in info](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/cd1269e55c1da958429c496e8d2e67b80a3ecd51)
+
 # [v34.1.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.4...v34.1.0) (2026-12-04 17:18:00)
 
 ## Global changes
