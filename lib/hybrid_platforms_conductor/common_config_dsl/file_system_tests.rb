@@ -11,7 +11,7 @@ module HybridPlatformsConductor
       #   - state [Symbol] State those paths should be in. Possible states are:
       #     - present Paths should exist
       #     - absent Paths should not exist
-      #   - context [Hash{Symbol => Object}] Context on which those paths are checked. Possible properties are
+      #   - context [Hash\\{Symbol => Object}] Context on which those paths are checked. Possible properties are
       #     - sudo_user [String, nil] Sudo user to be used to perform checks, or nil if none [default: nil]
       #     - file_system_type [Symbol] File system to be checked [default: :local]. Possible values:
       #       - local Local file system

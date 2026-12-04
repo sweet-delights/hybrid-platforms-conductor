@@ -26,7 +26,7 @@ describe HybridPlatformsConductor::TestsRunner do
     # @param actions [Object] Actions
     # @param node_suffixes [Array<String>] The node suffixes
     # @param fails_on [Array<String>] The node suffixes on which we expect to fail
-    # @return [Hash{String => (Integer, Symbol, String, String)}] Expected result of those expected actions
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Expected result of those expected actions
     def expect_actions_to_test_nodes(actions, node_suffixes, fails_on: [])
       expect(actions.size).to eq node_suffixes.size
       node_suffixes.each do |node_suffix|

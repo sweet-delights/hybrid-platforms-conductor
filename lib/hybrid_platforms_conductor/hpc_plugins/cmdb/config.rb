@@ -13,7 +13,7 @@ module HybridPlatformsConductor
 
           # @return [Array<Hash{Symbol => Object}>] List of metadata to be set. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
-          #   - metadata [Hash{Symbol => Object}] Metadata to associate to the nodes.
+          #   - metadata [Hash\\{Symbol => Object}] Metadata to associate to the nodes.
           attr_reader :nodes_metadata
 
           # Mixin initializer

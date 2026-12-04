@@ -14,12 +14,12 @@ module HybridPlatformsConductor
 
           # @return [Array<Hash{Symbol => Object}>] List of mount rules that should be absent. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
-          #   - mount_rules [Hash{String => Regexp}] List of rules to check for absence.
+          #   - mount_rules [Hash\\{String => Regexp}] List of rules to check for absence.
           attr_reader :mount_rules_that_should_be_absent
 
           # @return [Array<Hash{Symbol => Object}>] List of mount rules that should be present. Each info has the following properties:
           #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
-          #   - mount_rules [Hash{String => Regexp}] List of rules to check for presence.
+          #   - mount_rules [Hash\\{String => Regexp}] List of rules to check for presence.
           attr_reader :mount_rules_that_should_be_present
 
           # Initialize the DSL

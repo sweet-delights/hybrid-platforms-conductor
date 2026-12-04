@@ -10,7 +10,7 @@ module HybridPlatformsConductor
       #   - project [String] Project name from the Bitbucket server, storing repositories
       #   - repos [Array<String>, Symbol] List of repository names from this project, or :all for all
       #   - jenkins_ci_url [String, nil] Corresponding Jenkins CI URL, or nil if none
-      #   - checks [Hash{Symbol => Object}] Checks definition to be perform on those repositories (see the #for_each_bitbucket_repo to know the structure)
+      #   - checks [Hash\\{Symbol => Object}] Checks definition to be perform on those repositories (see the #for_each_bitbucket_repo to know the structure)
       attr_reader :known_bitbucket_repos
 
       # Initialize the DSL

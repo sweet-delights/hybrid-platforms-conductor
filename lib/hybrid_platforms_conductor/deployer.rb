@@ -247,7 +247,7 @@ module HybridPlatformsConductor
     # 3. Save deployment logs (in case of real deployment)
     #
     # @param nodes_selectors [Array<Object>] The list of nodes selectors we will deploy to.
-    # @return [Hash{String => (Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node that has been deployed.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node that has been deployed.
     def deploy_on(*nodes_selectors)
       # Get the sorted list of services to be deployed, per node
       # Hash{String => Array<String>}
@@ -441,7 +441,7 @@ module HybridPlatformsConductor
     # @return [Hash{String => Hash{Symbol => Object}}] The deployed info, per node name.
     #   - error [String] Error string in case deployment logs could not be retrieved. If set then further properties will be ignored. [optional]
     #   - services [Array<String>] List of services deployed on the node
-    #   - deployment_info [Hash{Symbol => Object}] Deployment metadata
+    #   - deployment_info [Hash\\{Symbol => Object}] Deployment metadata
     #   - exit_status [Integer, Symbol] Deployment exit status
     #   - stdout [String] Deployment stdout
     #   - stderr [String] Deployment stderr
@@ -526,7 +526,7 @@ module HybridPlatformsConductor
     # Deploy on all the nodes.
     #
     # @param services [Hash{String => Array<String>}] List of services to be deployed, per node
-    # @return [Hash{String => (Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
     def deploy(services)
       # Deploy for real
       @nodes_handler.prefetch_metadata_of services.keys, :image
@@ -618,7 +618,7 @@ module HybridPlatformsConductor
     # Save some deployment logs.
     # It uploads them on the nodes that have been deployed.
     #
-    # @param logs [Hash{String => (Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @param logs [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
     # @param services [Hash{String => Array<String>}] List of services that have been deployed, per node
     def save_logs(logs, services)
       section "Saving deployment logs for #{logs.size} nodes" do

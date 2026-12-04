@@ -23,3 +23,10 @@ module HybridPlatformsConductor
   end
 
 end
+
+# Complete the Symbol class, as status codes are represented by symbols in case of errors
+class Symbol
+
+  include HybridPlatformsConductor::CoreExtensions::Symbol::Zero
+
+end

@@ -180,7 +180,7 @@ module HybridPlatformsConductor
 
     # Resolve the from and to hosts descriptions
     #
-    # @return [Array<(Array<String>, Array<String>)>] The from hostnames, then the to hostnames
+    # @return [Array<Array(Array<String>, Array<String>)>] The from hostnames, then the to hostnames
     def resolve_from_to
       @from_hosts << { all: true } if @from_hosts.empty?
       @to_hosts << { all: true } if @to_hosts.empty?

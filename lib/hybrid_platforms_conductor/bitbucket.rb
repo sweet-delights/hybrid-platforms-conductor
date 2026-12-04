@@ -32,14 +32,14 @@ module HybridPlatformsConductor
     #   - project [String] Project name.
     #   - url [String] Project Git URL.
     #   - jenkins_ci_url [String, nil] Corresponding Jenkins CI URL, or nil if none.
-    #   - checks [Hash{Symbol => Object}] Checks to be performed on this repository:
-    #     - branch_permissions [Array<Hash{Symbol => Object}>] List of branch permissions to check [optional]
+    #   - checks [Hash\\{Symbol => Object}] Checks to be performed on this repository:
+    #     - branch_permissions [Array<Hash\\{Symbol => Object}>] List of branch permissions to check [optional]
     #       - type [String] Type of branch permissions to check. Examples of values are 'fast-forward-only', 'no-deletes', 'pull-request-only'.
     #       - branch [String] Branch on which those permissions apply.
     #       - exempted_users [Array<String>] List of exempted users for this permission [default: []]
     #       - exempted_groups [Array<String>] List of exempted groups for this permission [default: []]
     #       - exempted_keys [Array<String>] List of exempted access keys for this permission [default: []]
-    #     - pr_settings [Hash{Symbol => Object}] PR specific settings to check [optional]
+    #     - pr_settings [Hash\\{Symbol => Object}] PR specific settings to check [optional]
     #       - required_approvers [Integer] Number of required approvers [optional]
     #       - required_builds [Integer] Number of required successful builds [optional]
     #       - default_merge_strategy [String] Name of the default merge strategy. Example: 'rebase-no-ff' [optional]

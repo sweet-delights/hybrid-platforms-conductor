@@ -67,6 +67,18 @@ module HybridPlatformsConductor
             @gateways.keys
           end
 
+          # Context used to evaluate ERB templates, giving access to the binding of the context itself
+          module ErbContext
+
+            # Get the binding of this context, so that ERB templates can access the context's variables
+            #
+            # @return [Binding] The binding of this context
+            def private_binding
+              binding
+            end
+
+          end
+
           # Get the SSH configuration for a given gateway configuration name and a list of variables that could be used in the gateway template.
           #
           # @param gateway_conf [Symbol] Name of the gateway configuration.
@@ -74,9 +86,7 @@ module HybridPlatformsConductor
           # @return [String] The corresponding SSH configuration
           def ssh_for_gateway(gateway_conf, variables = {})
             erb_context = clone
-            def erb_context.private_binding
-              binding
-            end
+            erb_context.extend ErbContext
             variables.each do |var_name, var_value|
               erb_context.instance_variable_set(:"@#{var_name}", var_value)
             end
@@ -107,7 +117,7 @@ module HybridPlatformsConductor
         attr_accessor :ssh_use_control_master
 
         # Passwords to be used, per node [default: {}]
-        # Hash{String => String}
+        # Hash\\{String => String}
         attr_accessor :passwords
 
         # Do we expect some connections to require password authentication? [default: false]
@@ -731,7 +741,7 @@ module HybridPlatformsConductor
         #
         # @param node [String] The node to access
         # @param no_exception [Boolean] Should we skip exceptions in case of no connection possible?
-        # @return [Array<(String, String, String, nil, String, nil)>] The real hostname or IP to be used to connect, or nil if none and no_exception is true, the real user to be used to connect, or nil if none and no_exception is true, the gateway name to be used (should be defined by the gateways configurations), or nil if no gateway to be used, then the gateway user to be used, or nil if none
+        # @return [Array<Array(String, String, String, nil, String, nil)>] The real hostname or IP to be used to connect, or nil if none and no_exception is true, the real user to be used to connect, or nil if none and no_exception is true, the gateway name to be used (should be defined by the gateways configurations), or nil if no gateway to be used, then the gateway user to be used, or nil if none
         def connection_info_for(node, no_exception: false)
           connection =
             if @nodes_handler.get_host_ip_of(node)

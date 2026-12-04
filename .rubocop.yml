@@ -220,6 +220,15 @@ Style/MultilineBlockChain:
 Style/MutableConstant:
   Enabled: false
 
+# Those files patch Ruby's core classes: they intentionally reopen those namespaces in the file that documents
+# the patch, which YARD needs in order to document the mixins they include/prepend.
+# Test plugin fixtures also intentionally declare their plugins in the different HybridPlatformsConductor
+# namespaces (the tested one and the test one) in the same file.
+Style/OneClassPerFile:
+  Exclude:
+    - 'lib/hybrid_platforms_conductor/core_extensions/symbol/zero.rb'
+    - 'spec/hybrid_platforms_conductor_test/api/plugins_spec.rb'
+
 # Don't plague rescue clauses for standard errors
 # Cop supports --auto-correct.
 # Configuration parameters: EnforcedStyle.

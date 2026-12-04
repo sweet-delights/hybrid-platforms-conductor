@@ -13,7 +13,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       # Get a test platform and the connector prepared the same way Actions Executor does before calling remote_* methods
       #
-      # @param expected_cmds [Array<(String, Regexp, Proc)>] The expected commands that should be used, and their corresponding mocked code
+      # @param expected_cmds [Array<Array(String, Regexp, Proc)>] The expected commands that should be used, and their corresponding mocked code
       # @param expected_stdout [String] Expected stdout after client code execution
       # @param expected_stderr [String] Expected stderr after client code execution
       # @param timeout [Integer, nil] Timeout to prepare the connector for

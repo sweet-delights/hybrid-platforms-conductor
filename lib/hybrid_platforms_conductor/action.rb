@@ -58,7 +58,7 @@ module HybridPlatformsConductor
     # Handle the redirection of standard output and standard error to file and stdout depending on the context of the run.
     #
     # @param cmd [String] The command to be run
-    # @return [Array<(Integer, String, String)>] Exit code, standard output, then error output
+    # @return [Array<Array(Integer, String, String)>] Exit code, standard output, then error output
     def run_cmd(cmd)
       @cmd_runner.run_cmd(
         cmd,

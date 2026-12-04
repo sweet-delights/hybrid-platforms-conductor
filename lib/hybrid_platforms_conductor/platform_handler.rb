@@ -97,7 +97,7 @@ module HybridPlatformsConductor
     #   - moved_to [String] The new file path, in case it has been moved [optional]
     #   - diff [String] The diff content
     #
-    # @return [Array<(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+    # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
     def impacts_from(_files_diffs)
       # By default, consider all nodes of the platform are impacted by whatever diff.
       [
@@ -112,15 +112,15 @@ module HybridPlatformsConductor
     #
     # @return [Hash{Symbol => Object}] Description of this platform:
     #   - repo_name [String] The repository name
-    #   - commit [Hash{Symbol => Object}] Information on the checked out Git commit
+    #   - commit [Hash\\{Symbol => Object}] Information on the checked out Git commit
     #     - id [String] Commit ID
     #     - ref [String] Associated reference
     #     - message [String] Associated message
     #     - date [Time] Commit date in UTC
-    #     - author [Hash{Symbol => Object}] Information on the author:
+    #     - author [Hash\\{Symbol => Object}] Information on the author:
     #       - name [String] Name of the commit author
     #       - email [String] Email of the commit author
-    #   - status [Hash{Symbol => Object}] Information on the checked out Git status
+    #   - status [Hash\\{Symbol => Object}] Information on the checked out Git status
     #     - changed_files [Array<String>] List of changed files
     #     - added_files [Array<String>] List of added files
     #     - deleted_files [Array<String>] List of deleted files

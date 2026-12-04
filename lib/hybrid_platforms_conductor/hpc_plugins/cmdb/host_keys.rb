@@ -70,7 +70,7 @@ module HybridPlatformsConductor
 
         # Discover the host keys associated to a list of hosts.
         #
-        # @param hosts [Array<(String, Integer)>] The hosts to check for ([hostname, port])
+        # @param hosts [Array<Array(String, Integer)>])
         # @return [Hash{String => Array<String>}] The corresponding host keys, per host name
         def host_keys_for(*hosts)
           results = {}

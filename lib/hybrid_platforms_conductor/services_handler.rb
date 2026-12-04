@@ -212,7 +212,7 @@ module HybridPlatformsConductor
     #   - node [String] Node that has been deployed
     #   - service [String] Service that has been deployed
     #   - check [Boolean] Has the service been deployed in check-mode?
-    #   - tasks [Array<Hash{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
+    #   - tasks [Array<Hash\\{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
     #     - name [String] Task name
     #     - status [Symbol] Task status. Should be on of:
     #       - :changed The task has been changed

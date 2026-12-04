@@ -29,6 +29,7 @@ module HybridPlatformsConductor
           # Intercept all missing methods
           #
           # @param method_name [Symbol] The missing method being called
+          # @param args [Array<Object>]
           def method_missing(method_name, *args, &block)
             sub_calls = []
             @calls << {

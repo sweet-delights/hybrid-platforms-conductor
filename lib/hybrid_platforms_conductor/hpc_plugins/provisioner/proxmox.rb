@@ -2,6 +2,7 @@ require 'json'
 require 'proxmox'
 require 'digest'
 require 'hybrid_platforms_conductor/actions_executor'
+require 'hybrid_platforms_conductor/core_extensions/proxmox/logging'
 require 'hybrid_platforms_conductor/credentials'
 require 'hybrid_platforms_conductor/provisioner'
 
@@ -9,36 +10,8 @@ module HybridPlatformsConductor
 
   module HpcPlugins
 
-    # Patch proxmox lib
+    # Namespace for provisioner plugins
     module Provisioner
-
-      # Monkey patch some Proxmox methods
-      module ProxmoxPatches
-
-        include LoggerHelpers
-
-        attr_accessor(*%i[logger logger_stderr])
-
-        # Check the response received from the Proxmox API, log it, then delegate to the original implementation.
-        #
-        # @param response [RestClient::Response] The HTTP response received from the Proxmox API
-        # @return [Object, String] The response's data if the API call succeeded, or a String describing the error
-        def check_response(response)
-          msg = "Response from Proxmox API: #{response} - #{response.net_http_res.message}"
-          log_debug msg
-          log_warn msg if response.code >= 400 && !log_debug?
-          super
-        end
-
-        # Re-authenticate the Proxmox instance
-        # This can be useful when the API returns errors due to invalidated tokens
-        def reauthenticate
-          log_debug 'Force re-authentication to Proxmox'
-          @auth_params = create_ticket
-        end
-
-      end
-      ::Proxmox::Proxmox.prepend ProxmoxPatches
 
       # Decorate the DSL of platforms definitions
       module PlatformsDSLProxmox
@@ -526,8 +499,8 @@ module HybridPlatformsConductor
         #   - api_max_retries [Integer] Max number of API retries
         #   - api_wait_between_retries_secs [Integer] Number of seconds to wait between API retries
         #   - sync_node [String] Node to be used to synchronize Proxmox resources acquisition
-        #   - test_config [Hash{Symbol => Object}] The test configuration. Check ProxmoxWaiter#initialize (config_file structure) method to get details.
-        #   - vm_config [Hash{Symbol => Object}] Extra configuration of a created container:
+        #   - test_config [Hash\\{Symbol => Object}] The test configuration. Check ProxmoxWaiter#initialize (config_file structure) method to get details.
+        #   - vm_config [Hash\\{Symbol => Object}] Extra configuration of a created container:
         #     - vm_dns_servers [Array<String>] List of DNS servers
         #     - vm_search_domain [String] Default search domain
         #     - vm_gateway [String] Gateway hostname or IP
