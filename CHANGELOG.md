@@ -1,3 +1,9 @@
+# [v34.0.2](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.1...v34.0.2) (2026-12-04 10:56:47)
+
+### Patches
+
+* [chore: upgrade git gem to v6 and adapt API calls](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/b0daa94441b7bb3966be78fe49d444d430dd9c9d)
+
 # [v34.0.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.0...v34.0.1) (2026-12-04 10:12:18)
 
 ### Patches
