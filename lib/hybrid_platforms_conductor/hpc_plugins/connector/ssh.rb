@@ -116,6 +116,10 @@ module HybridPlatformsConductor
         # Boolean
         attr_accessor :auth_password
 
+        # Do we expect some connections to require ssh-rsa authentication? [default: false]
+        # Boolean
+        attr_accessor :auth_ssh_rsa
+
         # String: Sub-path of the system's temporary directory where temporary SSH config are generated
         TMP_SSH_SUB_DIR = 'hpc_ssh'
 
@@ -136,6 +140,8 @@ module HybridPlatformsConductor
           @ssh_strict_host_key_checking = true
           @passwords = {}
           @auth_password = false
+          @auth_ssh_rsa = false
+          @ssh_port = nil
           @ssh_gateways_conf = ENV['hpc_ssh_gateways_conf']&.to_sym
           @ssh_gateway_user = ENV['hpc_ssh_gateway_user'].nil? ? 'ubradm' : ENV['hpc_ssh_gateway_user']
           # The map of existing ssh directories that have been created, per node that can access them
@@ -166,8 +172,13 @@ module HybridPlatformsConductor
           options_parser.on('-q', '--ssh-no-host-key-checking', 'If used, don\'t check for SSH host keys.') do
             @ssh_strict_host_key_checking = false
           end
-          options_parser.on('-u', '--ssh-user USER',
-                            'Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)') do |user|
+          options_parser.on('--ssh-port PORT_NUMBER', 'If used, then force SSH to use a given port number. Useful for first time setups when SSH port is different from CMDB data.') do |port_number|
+            @ssh_port = Integer(port_number)
+          end
+          options_parser.on('--ssh-rsa', 'If used, then expect SSH connections to accept old ssh-rsa algorithm.') do
+            @auth_ssh_rsa = true
+          end
+          options_parser.on('-u', '--ssh-user USER', 'Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)') do |user|
             @ssh_user = user
           end
           options_parser.on('-w', '--password', 'If used, then expect SSH connections to ask for a password.') do
@@ -383,7 +394,7 @@ module HybridPlatformsConductor
             if connection.nil?
               config_content << "# #{node} - Not connectable using SSH - #{@nodes_handler.get_description_of(node) || ''}\n"
             else
-              ssh_port = @nodes_handler.get_ssh_port_of(node)
+              ssh_port = @ssh_port || @nodes_handler.get_ssh_port_of(node)
               config_content << "# #{node} - #{connection} - #{@nodes_handler.get_description_of(node) || ''}\n"
               config_content << "Host #{ssh_aliases_for(node).join(' ')}\n"
               config_content << "  Hostname #{connection}\n"
@@ -408,6 +419,7 @@ module HybridPlatformsConductor
               # Default control socket path to be used when multiplexing SSH connections
               ControlPath #{control_master_file('%h', '%p', '%r')}
               #{'PubkeyAcceptedKeyTypes +ssh-dss' if open_ssh_major_version >= 7 && open_ssh_major_version < 9}
+              #{'PubkeyAcceptedAlgorithms +ssh-rsa' if @auth_ssh_rsa}
               #{"UserKnownHostsFile #{known_hosts_file}" unless known_hosts_file.nil?}
               #{'StrictHostKeyChecking no' unless @ssh_strict_host_key_checking}
 
@@ -622,10 +634,11 @@ module HybridPlatformsConductor
                         # Dumb verbose ssh! Tricky trick to just silence what is useless.
                         # Don't fail if the connection close fails (but still log the error), as it can be seen as only a
                         # warning: it means the connection was closed anyway.
+                        # This command can either return 0 or 1, depending on whether pipefail has been setup in our environment.
                         @cmd_runner.run_cmd(
                           "#{ssh_exec_for(node)} -O exit #{ssh_url} 2>&1 | grep -v 'Exit request sent.'",
                           log_to_stdout: log_debug?,
-                          expected_code: 1,
+                          expected_code: [0, 1],
                           timeout: timeout,
                           no_exception: true
                         )
@@ -665,7 +678,7 @@ module HybridPlatformsConductor
             existing_users = File.exist?(control_master_users_file) ? File.read(control_master_users_file).split("\n") : []
             ssh_url = "hpc.#{node}"
             connection, connection_user, _gateway, _gateway_user = connection_info_for(node)
-            control_path_file = control_master_file(connection, @nodes_handler.get_ssh_port_of(node) || 22, connection_user)
+            control_path_file = control_master_file(connection, @ssh_port || @nodes_handler.get_ssh_port_of(node) || 22, connection_user)
             if existing_users.empty?
               # Make sure there is no stale one.
               if File.exist?(control_path_file)
