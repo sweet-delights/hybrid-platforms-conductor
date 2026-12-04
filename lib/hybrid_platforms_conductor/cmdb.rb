@@ -6,15 +6,13 @@ module HybridPlatformsConductor
   # Base class for any CMDB plugin
   class Cmdb < Plugin
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command Runner to be used. [default: CmdRunner.new]
-    # * *platforms_handler* (PlatformsHandler): Platforms Handler to be used. [default: PlatformsHandler.new]
-    # * *nodes_handler* (NodesHandler): Nodes Handler to be used. [default: NodesHandler.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command Runner to be used.
+    # @param platforms_handler [PlatformsHandler] Platforms Handler to be used.
+    # @param nodes_handler [NodesHandler] Nodes Handler to be used.
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),

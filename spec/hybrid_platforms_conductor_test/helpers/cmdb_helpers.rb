@@ -6,18 +6,15 @@ module HybridPlatformsConductorTest
 
       # Get a given CMDB instance to be tested
       #
-      # Parameters::
-      # * *name* (Symbol): The CMDB name
-      # Result::
-      # * Cmdb: The CMDB instance
+      # @param name [Symbol] The CMDB name
+      # @return [Cmdb] The CMDB instance
       def cmdb(name)
         test_nodes_handler.instance_variable_get(:@cmdbs)[name]
       end
 
       # Register test CMDBs in the test nodes handler as the only CMDB available
       #
-      # Parameters::
-      # * *cmdb_names* (Array<Symbol>): The test CMDBs to register [default = [:test_cmdb]]
+      # @param cmdb_names [Array<Symbol>] The test CMDBs to register
       def register_test_cmdb(cmdb_names = [:test_cmdb])
         register_plugins(
           :cmdb,

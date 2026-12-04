@@ -6,15 +6,13 @@ module HybridPlatformsConductor
   # Base class for any action that could be run on a node.
   class Action < Plugin
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used. [default: ActionsExecutor.new]
-    # * *action_info* (Object or nil): Action info needed to setup the action, or nil if none [default: nil]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used.
+    # @param action_info [Object, nil] Action info needed to setup the action, or nil if none
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -32,8 +30,7 @@ module HybridPlatformsConductor
 
     # Do we need a connector to execute this action on a node?
     #
-    # Result::
-    # * Boolean: Do we need a connector to execute this action on a node?
+    # @return [Boolean] Do we need a connector to execute this action on a node?
     def need_connector?
       false
     end
@@ -41,12 +38,11 @@ module HybridPlatformsConductor
     # Prepare an action to be run for a given node in a given context.
     # It is required to call this method before executing the action.
     #
-    # Paramaters::
-    # * *node* (String): The node this actions is targetting
-    # * *connector* (Connector or nil): Connector to use to connect to this node, or nil if none
-    # * *timeout* (Integer or nil): Timeout this action should have (in seconds), or nil if none
-    # * *stdout_io* (IO): IO to log stdout to
-    # * *stderr_io* (IO): IO to log stderr to
+    # @param node [String] The node this actions is targetting
+    # @param connector [Connector, nil] Connector to use to connect to this node, or nil if none
+    # @param timeout [Integer, nil] Timeout this action should have (in seconds), or nil if none
+    # @param stdout_io [IO] IO to log stdout to
+    # @param stderr_io [IO] IO to log stderr to
     def prepare_for(node, connector, timeout, stdout_io, stderr_io)
       @node = node
       @connector = connector
@@ -61,12 +57,8 @@ module HybridPlatformsConductor
     # Run a command.
     # Handle the redirection of standard output and standard error to file and stdout depending on the context of the run.
     #
-    # Parameters::
-    # * *cmd* (String): The command to be run
-    # Result::
-    # * Integer: Exit code
-    # * String: Standard output
-    # * String: Error output
+    # @param cmd [String] The command to be run
+    # @return [Array<(Integer, String, String)>] Exit code, standard output, then error output
     def run_cmd(cmd)
       @cmd_runner.run_cmd(
         cmd,

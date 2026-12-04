@@ -13,12 +13,11 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # Parameters::
-        # * *mappings* (Hash<String or Symbol, Object>): Set of couples source => destination_dir to copy files or directories from the local file system to the remote file system.
+        # @param mappings [Hash{String => Symbol}] Set of couples source => destination_dir to copy files or directories from the local file system to the remote file system.
         #   The following properties can also be used:
-        #   * *sudo* (Boolean): Do we use sudo on the remote to make the copy? [default: false]
-        #   * *owner* (String or nil): Owner to use for files, or nil to use current one [default: nil]
-        #   * *group* (String or nil): Group to use for files, or nil to use current one [default: nil]
+        #   - sudo [Boolean] Do we use sudo on the remote to make the copy? [default: false]
+        #   - owner [String, nil] Owner to use for files, or nil to use current one [default: nil]
+        #   - group [String, nil] Group to use for files, or nil to use current one [default: nil]
         def setup(mappings)
           @mappings = mappings
           @sudo = @mappings.delete(:sudo) || false
@@ -28,8 +27,7 @@ module HybridPlatformsConductor
 
         # Do we need a connector to execute this action on a node?
         #
-        # Result::
-        # * Boolean: Do we need a connector to execute this action on a node?
+        # @return [Boolean] Do we need a connector to execute this action on a node?
         def need_connector?
           true
         end

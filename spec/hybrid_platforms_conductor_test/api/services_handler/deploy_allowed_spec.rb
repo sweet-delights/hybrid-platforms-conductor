@@ -4,10 +4,8 @@ describe HybridPlatformsConductor::ServicesHandler do
 
     # Setup a test platform for our services testing
     #
-    # Parameters::
-    # * *block* (Proc): Code called when platform is setup
-    #   * Parameters::
-    #     * *repository* (String): Platform repository path
+    # @yield [repository] Code called when platform is setup
+    # @yieldparam repository [String] Platform repository path
     def with_test_platform_for_services_test(&)
       with_test_platform(
         {
@@ -21,8 +19,7 @@ describe HybridPlatformsConductor::ServicesHandler do
 
     # Create a commit on branch and check it out
     #
-    # Parameters::
-    # * *repository* (String): Path to the git repository
+    # @param repository [String] Path to the git repository
     def checkout_non_master_on(repository)
       git = Git.open(repository)
       git.checkout('other_branch', new_branch: true)

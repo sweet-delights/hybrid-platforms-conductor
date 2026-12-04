@@ -8,24 +8,23 @@ module HybridPlatformsConductor
   # Give a secured and harmonized way to access credentials for a given service.
   # It makes sure to remove passwords from memory for hardened security (this way if a vulnerability allows an attacker to dump the memory it won't get passwords).
   # It gets credentials from the following sources:
-  # * Configuration
-  # * Environment variables
-  # * Netrc file
+  #
+  # - Configuration
+  # - Environment variables
+  # - Netrc file
   module Credentials
 
     # Extend the Config DSL
     module ConfigDSLExtension
 
-      # List of credentials. Each info has the following properties:
-      # * *credential_id* (Symbol): Credential ID this rule applies to
-      # * *resource* (Regexp): Resource filtering for this rule
-      # * *provider* (Proc): The code providing the credentials:
-      #   * Parameters::
-      #     * *resource* (String or nil): The resource for which we want credentials, or nil if none
-      #     * *requester* (Proc): Code to be called to give credentials to:
-      #       * Parameters::
-      #         * *user* (String or nil): The user name, or nil if none
-      #         * *password* (String or nil): The password, or nil if none
+      # @return [Array<Hash{Symbol => Object}>] List of credentials. Each info has the following properties:
+      #   - credential_id [Symbol] Credential ID this rule applies to
+      #   - resource [Regexp] Resource filtering for this rule
+      #   - provider [Proc] The code providing the credentials (see its `#call` signature):
+      #     - Param resource [String, nil] The resource for which we want credentials, or nil if none
+      #     - Param requester [Proc] Code to be called to give credentials to (see its `#call` signature):
+      #       - Param user [String, nil] The user name, or nil if none
+      #       - Param password [String, nil] The password, or nil if none
       attr_reader :credentials
 
       # Mixin initializer
@@ -35,16 +34,13 @@ module HybridPlatformsConductor
 
       # Define a credentials provider
       #
-      # Parameters::
-      # * *credential_id* (Symbol): Credential ID this rule applies to
-      # * *resource* (String or Regexp): Resource filtering for this rule [default: /.*/]
-      # * *provider* (Proc): The code providing the credentials:
-      #   * Parameters::
-      #     * *resource* (String or nil): The resource for which we want credentials, or nil if none
-      #     * *requester* (Proc): Code to be called to give credentials to:
-      #       * Parameters::
-      #         * *user* (String or nil): The user name, or nil if none
-      #         * *password* (String or nil): The password, or nil if none
+      # @param credential_id [Symbol] Credential ID this rule applies to
+      # @param resource [String, Regexp] Resource filtering for this rule
+      # @param provider [Proc] The code providing the credentials (see its `#call` signature):
+      #   - Param resource [String, nil] The resource for which we want credentials, or nil if none
+      #   - Param requester [Proc] Code to be called to give credentials to (see its `#call` signature):
+      #     - Param user [String, nil] The user name, or nil if none
+      #     - Param password [String, nil] The password, or nil if none
       def credentials_for(credential_id, resource: /.*/, &provider)
         @credentials << {
           credential_id: credential_id,
@@ -60,14 +56,12 @@ module HybridPlatformsConductor
     # Get access to credentials and make sure they are wiped out from memory when client code ends.
     # To ensure password safety, never store the password in a scope beyond the client code's Proc.
     #
-    # Parameters::
-    # * *id* (Symbol): Credential ID
-    # * *resource* (String or nil): The resource for which we want the credentials, or nil if not associated to a resource [default: nil]
-    # * Proc: Client code called with credentials provided
-    #   * Parameters::
-    #     * *user* (String or nil): User name, or nil if none
-    #     * *password* (SecretString or nil): Password, or nil if none.
-    #       !!! Never clone this password in a scope broader than the client code itself !!!
+    # @param id [Symbol] Credential ID
+    # @param resource [String, nil] The resource for which we want the credentials, or nil if not associated to a resource
+    # @yield [user, password] Client code called with credentials provided
+    # @yieldparam user [String, nil] User name, or nil if none
+    # @yieldparam password [SecretString, nil] Password, or nil if none.
+    #   !!! Never clone this password in a scope broader than the client code itself !!!
     def with_credentials_for(id, resource: nil)
       # Get the credentials provider
       provider = nil

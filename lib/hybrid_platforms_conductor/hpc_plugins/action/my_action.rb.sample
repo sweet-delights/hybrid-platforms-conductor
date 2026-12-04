@@ -10,8 +10,7 @@ module HybridPlatformsConductor
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           true
         end
@@ -38,8 +37,7 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # Parameters::
-        # * *action_info* (Object): The action info
+        # @param action_info [Object] The action info
         def setup(action_info)
           @action_info[:message] = 'Default message' unless @action_info.key?(:message)
         end
@@ -49,8 +47,7 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # Result::
-        # * Boolean: Do we need a connector to execute this action on a node?
+        # @return [Boolean] Do we need a connector to execute this action on a node?
         def need_connector?
           true
         end

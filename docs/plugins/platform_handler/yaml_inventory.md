@@ -46,10 +46,8 @@ Example of a service file checking for a file's presence on the remote node:
 ```ruby
 # Check if the service is installed on a node
 #
-# Parameters::
-# * *node* (String): Node for which we check the service installation
-# Result::
-# * Array< Hash<Symbol,Object> >: List of actions to execute to check the service
+# @param node [String] Node for which we check the service installation
+# @return [Array<Hash{Symbol => Object}>] List of actions to execute to check the service
 def check(node)
   [
     {
@@ -66,10 +64,8 @@ end
 
 # Deploy the on a node
 #
-# Parameters::
-# * *node* (String): Node for which we deploy the service
-# Result::
-# * Array< Hash<Symbol,Object> >: List of actions to execute to deploy the service
+# @param node [String] Node for which we deploy the service
+# @return [Array<Hash{Symbol => Object}>] List of actions to execute to deploy the service
 def deploy(node)
   [
     {

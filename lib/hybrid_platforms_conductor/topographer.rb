@@ -14,8 +14,7 @@ module HybridPlatformsConductor
 
     # Give a default configuration
     #
-    # Result::
-    # * Hash<Symbol,Object>: Default configuration
+    # @return [Hash{Symbol => Object}] Default configuration
     def self.default_config
       {
         # Directory from which the complete JSON files are to be read
@@ -68,39 +67,36 @@ module HybridPlatformsConductor
     # Some getters that can be useful for clients of the Topographer
     attr_reader :nodes_graph, :config, :node_metadata
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default = Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default = Logger.new(STDERR)]
-    # * *nodes_handler* (NodesHandler): The nodes handler to be used [default = NodesHandler.new]
-    # * *json_dumper* (JsonDumper): The JSON Dumper to be used [default = JsonDumper.new]
-    # * *config* (Hash<Symbol,Object>): Some configuration parameters that can override defaults. [default = {}] Here are the possible keys:
-    #   * *json_files_dir* (String): Directory from which JSON files are taken. [default = nodes_json]
-    #   * *connections_max_level* (Integer or nil): Number maximal of recursive passes to get hostname connections (nil means no limit). [default = nil]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param nodes_handler [NodesHandler] The nodes handler to be used
+    # @param json_dumper [JsonDumper] The JSON Dumper to be used
+    # @param config [Hash{Symbol => Object}] Some configuration parameters that can override defaults. Here are the possible keys:
+    #   - json_files_dir [String] Directory from which JSON files are taken. [default = nodes_json]
+    #   - connections_max_level [Integer, nil] Number maximal of recursive passes to get hostname connections (nil means no limit). [default = nil]
     def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr), nodes_handler: NodesHandler.new, json_dumper: JsonDumper.new, config: {})
       init_loggers(logger, logger_stderr)
       @nodes_handler = nodes_handler
       @json_dumper = json_dumper
       @config = Topographer.default_config.merge(config)
       # Get the metadata of each node, per hostname
-      # Hash<String,Hash>
+      # Hash{String => Hash}
       @node_metadata = {}
       # Know for each IP what is the hostname it belongs to
-      # Hash<String,String>
+      # Hash{String => String}
       @ips_to_host = {}
       # Get the connection information per node name. A node reprensents 1 element that can be connected to other elements in the graph.
-      # Hash< String, Hash<Symbol,Object> >
+      # Hash{String => Hash{Symbol => Object}}
       # Here are the possible information keys:
-      # * *type* (Symbol): Type of the node. Can be one of: :node, :cluster, :unknown.
-      # * *connections* (Hash< String, Array<String> >): List of labels per connected node.
-      # * *includes* (Array<String>): List of nodes included in this one.
-      # * *includes_proc* (Proc): Proc called to know if a node belongs to this cluster [only if type == :cluster]:
-      #   * Parameters::
-      #     * *node_name* (String): Name of the node for the inclusion test
-      #   * Result::
-      #     * Boolean: Does the node belongs to this cluster?
-      # * *ipv4* (IPAddress::IPv4): Corresponding IPv4 object [only if type == :node and a private IP exists, or type == :unknown, or type == :cluster and the cluster name is an IP range]
+      #
+      # - type [Symbol] Type of the node. Can be one of: :node, :cluster, :unknown.
+      # - connections [Hash{String => Array<String>}] List of labels per connected node.
+      # - includes [Array<String>] List of nodes included in this one.
+      # - includes_proc [Proc] Proc called to know if a node belongs to this cluster [only if type == :cluster] (see its `#call` signature):
+      #   - Param node_name [String] Name of the node for the inclusion test
+      #   - Return [Boolean] Does the node belongs to this cluster?
+      # - Return [IPAddress::IPv4] Corresponding IPv4 object [only if type == :node and a private IP exists, or type == :unknown, or type == :cluster and the cluster name is an IP range]
       @nodes_graph = {}
 
       # Default values
@@ -145,8 +141,7 @@ module HybridPlatformsConductor
 
     # Complete an option parser with ways to tune the topographer
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
+    # @param options_parser [OptionParser] The option parser to complete
     def options_parse(options_parser)
       from_hosts_opts_parser = OptionParser.new do |opts|
         @nodes_handler.options_parse_nodes_selectors(opts, @from_hosts)
@@ -185,9 +180,7 @@ module HybridPlatformsConductor
 
     # Resolve the from and to hosts descriptions
     #
-    # Result::
-    # * Array<String>: The from hostnames
-    # * Array<String>: The to hostnames
+    # @return [Array<(Array<String>, Array<String>)>] The from hostnames, then the to hostnames
     def resolve_from_to
       @from_hosts << { all: true } if @from_hosts.empty?
       @to_hosts << { all: true } if @to_hosts.empty?
@@ -217,16 +210,14 @@ module HybridPlatformsConductor
 
     # Get the list of available plugins
     #
-    # Result::
-    # * Array<Symbol>: List of plugins
+    # @return [Array<Symbol>] List of plugins
     def available_plugins
       @plugins.keys
     end
 
     # Add to the graph a given set of hostnames and their connected nodes.
     #
-    # Parameters::
-    # * *hostnames* (Array<String>): List of hostnames
+    # @param hostnames [Array<String>] List of hostnames
     def graph_for(hostnames)
       # Parse connections from JSON files
       hostnames.each do |hostname|
@@ -236,9 +227,8 @@ module HybridPlatformsConductor
 
     # Add to the graph a given set of nodes lists and their connected nodes.
     #
-    # Parameters::
-    # * *nodes_lists* (Array<String>): List of nodes lists
-    # * *only_add_cluster* (Boolean): If true, then don't add missing nodes from this graph to the graph [default = false]
+    # @param nodes_lists [Array<String>] List of nodes lists
+    # @param only_add_cluster [Boolean] If true, then don't add missing nodes from this graph to the graph
     def graph_for_nodes_lists(nodes_lists, only_add_cluster: false)
       nodes_lists.each do |nodes_list|
         hosts_list = @nodes_handler.select_nodes(@nodes_handler.nodes_from_list(nodes_list))
@@ -266,8 +256,7 @@ module HybridPlatformsConductor
 
     # Collapse a given list of nodes.
     #
-    # Parameters::
-    # * *nodes_list* (Array<String>): List of nodes to collapse
+    # @param nodes_list [Array<String>] List of nodes to collapse
     def collapse_nodes(nodes_list)
       nodes_list.each do |node_name_to_collapse|
         included_nodes = @nodes_graph[node_name_to_collapse][:includes]
@@ -316,13 +305,12 @@ module HybridPlatformsConductor
     # Return the list of nodes and ancestors of a given list of nodes, recursively.
     # An ancestor of a node is another node connected to it, or to a group including it.
     # An ancestor of a node can be:
-    # * Another node connected to it.
-    # * Another node including it.
     #
-    # Parameters::
-    # * *nodes_list* (Array<String>): List of nodes for which we look for ancestors.
-    # Result::
-    # * Array<String>: List of ancestor nodes.
+    # - Another node connected to it.
+    # - Another node including it.
+    #
+    # @param nodes_list [Array<String>] List of nodes for which we look for ancestors.
+    # @return [Array<String>] List of ancestor nodes.
     def ancestor_nodes(nodes_list)
       ancestor_nodes_list = []
       @nodes_graph.each do |node_name, node_info|
@@ -338,13 +326,12 @@ module HybridPlatformsConductor
     # Return the list of nodes and children of a given list of nodes, recursively.
     # A child of a node is another node connected to it, or to a group including it.
     # A child of a node can be:
-    # * Another node that it connects to.
-    # * Another node that it includes.
     #
-    # Parameters::
-    # * *nodes_list* (Array<String>): List of nodes for which we look for children.
-    # Result::
-    # * Array<String>: List of children nodes.
+    # - Another node that it connects to.
+    # - Another node that it includes.
+    #
+    # @param nodes_list [Array<String>] List of nodes for which we look for children.
+    # @return [Array<String>] List of children nodes.
     def children_nodes(nodes_list)
       children_nodes_list = []
       nodes_list.each do |node_name|
@@ -361,8 +348,7 @@ module HybridPlatformsConductor
 
     # Return the list of nodes that are clusters
     #
-    # Result::
-    # * Array<String>: List of cluster nodes
+    # @return [Array<String>] List of cluster nodes
     def cluster_nodes
       cluster_nodes_list = []
       @nodes_graph.each do |node_name, node_info|
@@ -373,8 +359,7 @@ module HybridPlatformsConductor
 
     # Remove from the graph any node that is not part of a given list
     #
-    # Parameters::
-    # * *nodes_list* (Array<String>): List of nodes to keep
+    # @param nodes_list [Array<String>] List of nodes to keep
     def filter_in_nodes(nodes_list)
       new_nodes_graph = {}
       @nodes_graph.each do |node_name, node_info|
@@ -390,8 +375,7 @@ module HybridPlatformsConductor
 
     # Remove from the graph any node that is part of a given list
     #
-    # Parameters::
-    # * *nodes_list* (Array<String>): List of nodes to remove
+    # @param nodes_list [Array<String>] List of nodes to remove
     def filter_out_nodes(nodes_list)
       new_nodes_graph = {}
       @nodes_graph.each do |node_name, node_info|
@@ -407,9 +391,8 @@ module HybridPlatformsConductor
 
     # Replace a list of nodes by a given node.
     #
-    # Parameters::
-    # * *nodes_to_be_replaced* (Array<String>): Nodes to be replaced
-    # * *replacement_node* (String): Node that is used for replacement
+    # @param nodes_to_be_replaced [Array<String>] Nodes to be replaced
+    # @param replacement_node [String] Node that is used for replacement
     def replace_nodes(nodes_to_be_replaced, replacement_node)
       # Delete references to the nodes to be replaced
       @nodes_graph.delete_if { |node_name, _node_info| nodes_to_be_replaced.include?(node_name) }
@@ -435,7 +418,7 @@ module HybridPlatformsConductor
       # Find the nodes belonging to several clusters.
       loop do
         # First cluster found each node name
-        # Hash<String, String >
+        # Hash{String => String}
         cluster_per_node = {}
         conflicting_clusters = nil
         @nodes_graph.each do |node_name, node_info|
@@ -495,29 +478,24 @@ module HybridPlatformsConductor
 
     # Is the node represented as a cluster?
     #
-    # Parameters::
-    # * *node_name* (String): Node name
-    # Result::
-    # * Boolean: Is the node represented as a cluster?
+    # @param node_name [String] Node name
+    # @return [Boolean] Is the node represented as a cluster?
     def node_cluster?(node_name)
       @nodes_graph[node_name][:type] == :cluster || !@nodes_graph[node_name][:includes].empty?
     end
 
     # Is the node a physical node?
     #
-    # Parameters::
-    # * *node_name* (String): Node name
-    # Result::
-    # * Boolean: Is the node a physical node?
+    # @param node_name [String] Node name
+    # @return [Boolean] Is the node a physical node?
     def node_physical?(node_name)
       @nodes_graph[node_name][:type] == :node && @node_metadata[node_name][:physical_node]
     end
 
     # Output the graph to a given file at a given format
     #
-    # Parameters::
-    # * *file_name* (String): File name to output to.
-    # * *output_format* (Symbol): Output format to use (should be part of the plugins).
+    # @param file_name [String] File name to output to.
+    # @param output_format [Symbol] Output format to use (should be part of the plugins).
     def write_graph(file_name, output_format)
       raise "Unknown topographer plugin #{output_format}" unless @plugins.key?(output_format)
 
@@ -526,10 +504,8 @@ module HybridPlatformsConductor
 
     # Get the title of a given node
     #
-    # Parameters::
-    # * *node_name* (String): Node name
-    # Result::
-    # * String: Node title
+    # @param node_name [String] Node name
+    # @return [String] Node title
     def title_for(node_name)
       case @nodes_graph[node_name][:type]
       when :node
@@ -543,10 +519,8 @@ module HybridPlatformsConductor
 
     # Get the description of a given node
     #
-    # Parameters::
-    # * *node_name* (String): Node name
-    # Result::
-    # * String: Node description, or nil if none
+    # @param node_name [String] Node name
+    # @return [String] Node description, or nil if none
     def description_for(node_name)
       case @nodes_graph[node_name][:type]
       when :node
@@ -560,8 +534,7 @@ module HybridPlatformsConductor
 
     # Get the list of known IPs (private and public), and return each associated node
     #
-    # Result::
-    # * Hash<String,String>: List of nodes per IP address
+    # @return [Hash{String => String}] List of nodes per IP address
     def known_ips
       # Keep a cache of it
       unless defined?(@known_ips)
@@ -586,15 +559,12 @@ module HybridPlatformsConductor
 
     # Get the list of known IP addresses matching a given IP mask
     #
-    # Parameters::
-    # * *ip_def* (String): The ip definition (without mask).
-    # * *ip_mask* (Integer): The IP mask in bits.
-    # Result::
-    # * Array<String>: The list of IP addresses matching this mask
+    # @param ip_def [String] The ip definition (without mask).
+    # @param ip_mask [Integer] The IP mask in bits.
+    # @return [Array<String>] The list of IP addresses matching this mask
     def ips_matching_mask(ip_def, ip_mask)
       # Keep a cache of it
-      # Hash<String, Hash<Integer, Array<String> > >
-      # Hash<ip_def,      ip_mask,       ip
+      # Hash{String => Hash{Integer => Array<String>}}
       @ips_mask = {} unless defined?(@ips_mask)
       @ips_mask[ip_def] = {} unless @ips_mask.key?(ip_def)
       unless @ips_mask[ip_def].key?(ip_mask)
@@ -608,15 +578,12 @@ module HybridPlatformsConductor
 
     # Get the list of 24 bits IP addresses matching a given IP mask
     #
-    # Parameters::
-    # * *ip_def* (String): The ip definition (without mask).
-    # * *ip_mask* (Integer): The IP mask in bits.
-    # Result::
-    # * Array<String>: The list of 24 bits IP addresses matching this mask
+    # @param ip_def [String] The ip definition (without mask).
+    # @param ip_mask [Integer] The IP mask in bits.
+    # @return [Array<String>] The list of 24 bits IP addresses matching this mask
     def ips_24_matching_mask(ip_def, ip_mask)
       # Keep a cache of it
-      # Hash<String, Hash<Integer, Array<String> > >
-      # Hash<ip_def,      ip_mask,       ip_24
+      # Hash{String => Hash{Integer => Array<String>}}
       @ips_24_mask = {} unless defined?(@ips_24_mask)
       @ips_24_mask[ip_def] = {} unless @ips_24_mask.key?(ip_def)
       unless @ips_24_mask[ip_def].key?(ip_mask)
@@ -632,10 +599,8 @@ module HybridPlatformsConductor
 
     # Create a cluster of type IP range
     #
-    # Parameters::
-    # * *ip* (String): The IP
-    # Result::
-    # * Hash<Symbol,Object>: Corresponding information to be stored in the graph
+    # @param ip [String] The IP
+    # @return [Hash{Symbol => Object}] Corresponding information to be stored in the graph
     def ip_range_graph_info(ip)
       ipv4 = IPAddress::IPv4.new(ip)
       includes_proc = proc do |node_name|
@@ -662,11 +627,9 @@ module HybridPlatformsConductor
     # Filter a JSON object.
     # Any key from the JSON that is a leaf of the filter structure will be removed.
     #
-    # Parameters::
-    # * *json* (Object): The JSON object
-    # * *json_filter* (Object): The JSON filter (or nil if none)
-    # Result::
-    # * *Object*: The filtered JSON object
+    # @param json [Object] The JSON object
+    # @param json_filter [Object] The JSON filter (or nil if none)
+    # @return [Object] The filtered JSON object
     def json_filter_out(json, json_filter)
       if json.is_a?(Hash) && !json_filter.nil?
         filtered_json = {}
@@ -684,10 +647,8 @@ module HybridPlatformsConductor
 
     # Get the complete JSON of a node
     #
-    # Parameters::
-    # * *hostname* (String): Host name to fetch the complete JSON
-    # Result::
-    # * Hash: The corresponding JSON info
+    # @param hostname [String] Host name to fetch the complete JSON
+    # @return [Hash] The corresponding JSON info
     def node_json_for(hostname)
       json_file_name = "#{@config[:json_files_dir]}/#{hostname}.json"
       if File.exist?(json_file_name)
@@ -701,11 +662,9 @@ module HybridPlatformsConductor
     # Scrape connections from a JSON object.
     # For each node found, return the list of labels.
     #
-    # Parameters::
-    # * *json* (Object): JSON object
-    # * *current_ref* (String): The current reference. nil for the root.
-    # Result::
-    # * Hash<String,Array<String>>: List of references for each node.
+    # @param json [Object] JSON object
+    # @param current_ref [String] The current reference. nil for the root.
+    # @return [Hash{String => Array<String>}] List of references for each node.
     def connections_from_json(json, current_ref = nil)
       nodes = {}
       case json
@@ -843,9 +802,8 @@ module HybridPlatformsConductor
 
     # Fill all connections of a given hostname, up to a given recursive level.
     #
-    # Parameters::
-    # * *hostname* (String): Hostname to parse for connections.
-    # * *max_level* (Integer): Maximum level of recursive passes (nil for no limit).
+    # @param hostname [String] Hostname to parse for connections.
+    # @param max_level [Integer] Maximum level of recursive passes (nil for no limit).
     def parse_connections_for(hostname, max_level)
       return if @nodes_graph.key?(hostname)
 

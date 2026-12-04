@@ -10,8 +10,7 @@ module HybridPlatformsConductor
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           begin
             @cmd_runner.run_cmd 'command -v getent'
@@ -46,8 +45,7 @@ module HybridPlatformsConductor
         # For example an IP would need first to have the hostname to be known in order to be looked up.
         # [API] - This method is optional
         #
-        # Result::
-        # * Hash<Symbol, Symbol or Array<Symbol> >: The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
+        # @return [Hash{Symbol => Symbol}] The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
         def property_dependencies
           {
             ip: :hostname
@@ -59,12 +57,10 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Object>: The corresponding property, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param nodes [Array<String>] The nodes to lookup the property for.
+        # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Object}] The corresponding property, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_ip(nodes, metadata)
           Hash[nodes.map do |node|
             _exit_status, stdout = @cmd_runner.run_cmd "getent hosts #{metadata[node][:hostname]}"
@@ -77,12 +73,10 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Object>: The corresponding property, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param nodes [Array<String>] The nodes to lookup the property for.
+        # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Object}] The corresponding property, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_description(nodes, metadata)
           descriptions = {}
           nodes.each do |node|
@@ -102,12 +96,10 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Hash<Symbol,Object> >: The corresponding properties, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param nodes [Array<String>] The nodes to lookup the property for.
+        # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Hash{Symbol => Object}}] The corresponding properties, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_others(nodes, metadata)
           Hash[nodes.map do |node|
             [

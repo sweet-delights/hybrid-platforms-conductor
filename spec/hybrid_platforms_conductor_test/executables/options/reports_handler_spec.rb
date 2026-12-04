@@ -2,10 +2,8 @@ describe 'executables\' Reports Handler options' do
 
   # Setup a platform for tests
   #
-  # Parameters::
-  # * Proc: Code called when the platform is setup
-  #   * Parameters::
-  #     * *repository* (String): Platform's repository
+  # @yield [repository] Code called when the platform is setup
+  # @yieldparam repository [String] Platform's repository
   def with_test_platform_for_reports_handler_options
     with_test_platform({}) do |repository|
       register_report_plugins(test_reports_handler, report_format: HybridPlatformsConductorTest::ReportPlugin)

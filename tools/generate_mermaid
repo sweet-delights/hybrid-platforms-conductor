@@ -9,8 +9,7 @@ MARKER_END = '<!-- Mermaid generator - Section end -->'
 # Generate Mermaid diagrams from a Markdown file.
 # Modify the Markdown file if the Mermaid diagram is to be referenced for the first time.
 #
-# Parameters::
-# * *file* (String): Markdown file to be parsed
+# @param file [String] Markdown file to be parsed
 def gen_mermaid(file)
   markdown = []
   mermaid_content = nil

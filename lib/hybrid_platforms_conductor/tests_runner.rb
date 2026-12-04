@@ -39,17 +39,15 @@ module HybridPlatformsConductor
     # Integer
     attr_accessor :max_threads_platforms
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (Cmdrunner): CmdRunner to be used [default: CmdRunner.new]
-    # * *platforms_handler* (PlatformsHandler): Platforms handler to be used [default: PlatformsHandler.new]
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used [default: NodesHandler.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used for the tests [default: ActionsExecutor.new]
-    # * *deployer* (Deployer): Deployer to be used for the tests needed why-run deployments [default: Deployer.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [Cmdrunner] CmdRunner to be used
+    # @param platforms_handler [PlatformsHandler] Platforms handler to be used
+    # @param nodes_handler [NodesHandler] Nodes handler to be used
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used for the tests
+    # @param deployer [Deployer] Deployer to be used for the tests needed why-run deployments
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -71,7 +69,7 @@ module HybridPlatformsConductor
       Test.nodes_handler = nodes_handler
       @tests_plugins = Plugins.new(:test, logger: @logger, logger_stderr: @logger_stderr)
       # The list of tests reports plugins, with their associated class
-      # Hash< Symbol, Class >
+      # Hash{Symbol => Class}
       @reports_plugins = Plugins.new(:test_report, logger: @logger, logger_stderr: @logger_stderr)
       # Register test classes from platforms
       @platforms_handler.known_platforms.each do |platform|
@@ -94,8 +92,7 @@ module HybridPlatformsConductor
 
     # Complete an option parser with options meant to control this tests runner
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
+    # @param options_parser [OptionParser] The option parser to complete
     def options_parse(options_parser)
       options_parser.separator ''
       options_parser.separator 'Tests runner options:'
@@ -129,12 +126,10 @@ module HybridPlatformsConductor
 
     # Run the tests for a defined list of nodes selectors
     #
-    # Parameters::
-    # * *nodes_selectors* (Array<Object>): List of nodes selectors on which tests should be run
-    # Result::
-    # * Integer: An exit code:
-    #   * 0: Successful.
-    #   * 1: Some tests have failed.
+    # @param nodes_selectors [Array<Object>] List of nodes selectors on which tests should be run
+    # @return [Integer] An exit code:
+    #   - 0: Successful.
+    #   - 1: Some tests have failed.
     def run_tests(nodes_selectors)
       # Compute the resolved list of tests to perform
       @tests << :all if @tests.empty?
@@ -152,8 +147,7 @@ module HybridPlatformsConductor
 
       # Resolve the expected failures from the config.
       # Expected failures at node level
-      # Hash< Symbol,    Hash< String, String > >
-      # Hash< test_name, Hash< node,   reason > >
+      # Hash{Symbol => Hash{String => String}}
       @node_expected_failures = {}
       @config.expected_failures.each do |expected_failure_info|
         selected_nodes = @nodes_handler.select_from_nodes_selector_stack(expected_failure_info[:nodes_selectors_stack])
@@ -169,8 +163,7 @@ module HybridPlatformsConductor
         end
       end
       # Expected failures at platform level
-      # Hash< Symbol,    Hash< String,   String > >
-      # Hash< test_name, Hash< platform, reason > >
+      # Hash{Symbol => Hash{String => String}}
       @platform_expected_failures = {}
       @platforms_handler.known_platforms.each do |platform|
         platform_nodes = platform.known_nodes
@@ -184,7 +177,7 @@ module HybridPlatformsConductor
       end
 
       # Keep a list of all tests that have run for the report
-      # Array< Test >
+      # Array<Test>
       @tests_run = []
 
       run_tests_global
@@ -251,11 +244,10 @@ module HybridPlatformsConductor
 
     # Report an error, linked eventually to a given platform or node
     #
-    # Parameters::
-    # * *message* (String): Error to be logged
-    # * *platform* (PlatformHandler or nil): PlatformHandler for a platform's test, or nil for a global or node test [default: nil]
-    # * *node* (String): Node for which the test is instantiated, or nil if global or platform [default: nil]
-    # * *force_failure* (Boolean): If true, then ignore expected failures for this error [default: false]
+    # @param message [String] Error to be logged
+    # @param platform [PlatformHandler, nil] PlatformHandler for a platform's test, or nil for a global or node test
+    # @param node [String] Node for which the test is instantiated, or nil if global or platform
+    # @param force_failure [Boolean] If true, then ignore expected failures for this error
     def error(message, platform: nil, node: nil, force_failure: false)
       global_test = new_test(nil, platform: platform, node: node, ignore_expected_failure: force_failure)
       global_test.errors << message
@@ -265,13 +257,11 @@ module HybridPlatformsConductor
 
     # Instantiate a new test
     #
-    # Parameters::
-    # * *test_name* (Symbol or nil): Test name to instantiate, or nil for unnamed tests
-    # * *platform* (PlatformHandler or nil): PlatformHandler for a platform's test, or nil for a global or node test [default: nil]
-    # * *node* (String or nil): Node for a node's test, or nil for a global or platform test [default: nil]
-    # * *ignore_expected_failure* (Boolean): If true, then ignore expected failures for this error [default: false]
-    # Result::
-    # * Test: Corresponding test
+    # @param test_name [Symbol, nil] Test name to instantiate, or nil for unnamed tests
+    # @param platform [PlatformHandler, nil] PlatformHandler for a platform's test, or nil for a global or node test
+    # @param node [String, nil] Node for a node's test, or nil for a global or platform test
+    # @param ignore_expected_failure [Boolean] If true, then ignore expected failures for this error
+    # @return [Test] Corresponding test
     def new_test(test_name, platform: nil, node: nil, ignore_expected_failure: false)
       (test_name.nil? ? Test : @tests_plugins[test_name]).new(
         logger: @logger,
@@ -307,17 +297,15 @@ module HybridPlatformsConductor
     # Provide harmonized logging, timings, exception handling...
     # Make sure the tests should be run before running it.
     #
-    # Parameters::
-    # * *title* (String): The title of such tests
-    # * *test_method* (Symbol): The test method to run (defined in tests plugins)
-    # * *test_subjects* (Array< Hash<Symbol,Object> >): List of test subjects. A test subject is defined as properties mapping the signature of the should_test_be_run_on and new_test methods.
-    # * *nbr_threads_max* (Integer): If > 1 then run the tests in parallel (with a limit in nuber of threads fixed by the value). Only when debug mode is false. [default: 1]
-    # * *tests_preparation* (Proc or nil): Code called to prepare tests, once test subjects have been selected, or nil if none [default: nil]
-    #   * Parameters::
-    #     * *selected_tests* (Array<Test>): List of selected tests.
-    # * *test_execution* (Proc): Code called to execute a test. Defaults to calling the test_method method on the test instance
-    #   * Parameters::
-    #     * *test* (Test): The test instance to be executed
+    # @param title [String] The title of such tests
+    # @param test_method [Symbol] The test method to run (defined in tests plugins)
+    # @param test_subjects [Array<Hash{Symbol => Object}>] List of test subjects. A test subject is defined as properties mapping the signature of the should_test_be_run_on and new_test methods.
+    # @param nbr_threads_max [Integer] If > 1 then run the tests in parallel (with a limit in nuber of threads fixed by the value). Only when debug mode is false.
+    # @param tests_preparation [Proc, nil] Code called to prepare tests, once test subjects have been selected, or nil if none (see its `#call` signature):
+    #   - Param selected_tests [Array<Test>] List of selected tests.
+    #
+    # @param test_execution [Proc] Code called to execute a test. Defaults to calling the test_method method on the test instance (see its `#call` signature):
+    #   - Param test [Test] The test instance to be executed
     def run_tests_on_subjects(
       title,
       test_method,
@@ -413,7 +401,7 @@ module HybridPlatformsConductor
         @nodes.map { |node| { node: node } },
         tests_preparation: proc do |selected_tests|
           # Gather the list of commands to be run on each node with their corresponding test info, per node
-          # Hash< String, Array< [ String, Hash<Symbol,Object> ] > >
+          # Hash{String => Array<(String, Hash{Symbol => Object})>}
           @cmds_to_run = {}
           selected_tests.each do |test|
             test.test_on_node.each do |cmd, test_info|
@@ -437,7 +425,7 @@ module HybridPlatformsConductor
             end.max || 0
           )
           # Run commands on nodes, in grouped way to avoid too many connections, per node
-          # Hash< String, Array<String> >
+          # Hash{String => Array<String>}
           @test_cmds = @cmds_to_run.transform_values do |cmds_list|
             {
               remote_bash: cmds_list.map do |(cmd, _test_info)|
@@ -570,12 +558,10 @@ module HybridPlatformsConductor
 
     # Should the given test name be run on a given node or platform?
     #
-    # Parameters::
-    # * *test_name* (String): The test name.
-    # * *node* (String or nil): Node name, or nil for a platform or global test. [default: nil]
-    # * *platform* (PlatformHandler or nil): Platform or nil for a node or global test. [default: nil]
-    # Result::
-    # * Boolean: Should the given test name be run on a given node or platform?
+    # @param test_name [String] The test name.
+    # @param node [String, nil] Node name, or nil for a platform or global test.
+    # @param platform [PlatformHandler, nil] Platform or nil for a node or global test.
+    # @return [Boolean] Should the given test name be run on a given node or platform?
     def should_test_be_run_on(test_name, node: nil, platform: nil)
       if !node.nil?
         (@tests_plugins[test_name].only_on_nodes || [node]).any? do |allowed_node|

@@ -8,8 +8,7 @@ module HybridPlatformsConductorTest
       class << self
 
         # List of Bash commands and their corresponding testing code, per node name, per test name
-        # Hash< Symbol,    Hash< String, Hash< String,   Proc      > > >
-        # Hash< test_name, Hash< node,   Hash< bash_cmd, test_code > > >
+        # Hash{Symbol => Hash{String => Hash{String => Proc}}}
         attr_accessor :node_tests
 
         # List of platform types that should only be concerned by this test
@@ -29,8 +28,7 @@ module HybridPlatformsConductorTest
 
       # Limit the list of platform types for these tests.
       #
-      # Result::
-      # * Array<Symbol> or nil: List of platform types allowed for this test, or nil for all
+      # @return [Array<Symbol>, nil] List of platform types allowed for this test, or nil for all
       def self.only_on_platforms
         NodeSsh.only_on_platform_types
       end

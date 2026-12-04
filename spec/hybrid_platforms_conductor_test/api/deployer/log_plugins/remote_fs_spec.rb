@@ -6,8 +6,7 @@ describe HybridPlatformsConductor::Deployer do
 
       # Return a test platform ready to test the remote_fs log plugin
       #
-      # Parameters::
-      # * *block* (Proc): Code called with platform prepared
+      # @yield Code called with platform prepared
       def with_test_platform_for_remote_fs(&)
         with_test_platform({ nodes: { 'node' => { services: %w[service1 service2] } } }, additional_config: 'send_logs_to :remote_fs', &)
       end

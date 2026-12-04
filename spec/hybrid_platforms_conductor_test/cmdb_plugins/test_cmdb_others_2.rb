@@ -6,8 +6,8 @@ module HybridPlatformsConductorTest
     class TestCmdbOthers2 < HybridPlatformsConductor::Cmdb
 
       # Return the calls made to this plugin
-      # Array< [String,      Object, Object...] >
-      # Array< [method_name, arg1,   arg2...  ] >
+      # Array<(String, Object, Object...)>
+      # Array<(method_name, arg1, arg2...)>
       attr_accessor :calls
 
       # get_* methods are automatically detected as possible metadata properties this plugin can fill.
@@ -22,12 +22,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Hash<Symbol,Object> >: The corresponding properties, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Hash{Symbol => Object}}] The corresponding properties, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_others(nodes, metadata)
         record_call(:get_others, nodes, metadata)
         nodes.to_h do |node|
@@ -42,9 +40,8 @@ module HybridPlatformsConductorTest
 
       # Register a call to be checked by the tests later
       #
-      # Parameters::
-      # * *method* (Symbol): Method being called
-      # * *args* (Array<Object>): Arguments given to the call
+      # @param method [Symbol] Method being called
+      # @param args [Array<Object>] Arguments given to the call
       def record_call(method, *args)
         @calls = [] unless defined?(@calls)
         # Create a shallow copy of the args, just to make sure they won't get changed by later code

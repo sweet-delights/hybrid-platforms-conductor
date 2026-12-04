@@ -2,10 +2,8 @@ describe 'get_impacted_nodes executable' do
 
   # Setup a platform for get_impacted_nodes tests
   #
-  # Parameters::
-  # * *block* (Proc): Code called when the platform is setup
-  #   * Parameters::
-  #     * *repository* (String): Platform's repository
+  # @yield [repository] Code called when the platform is setup
+  # @yieldparam repository [String] Platform's repository
   def with_test_platform_for_get_impacted_nodes(&)
     with_test_platform(
       {

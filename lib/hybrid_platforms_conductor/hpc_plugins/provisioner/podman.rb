@@ -64,13 +64,12 @@ module HybridPlatformsConductor
         # Returns the state of an instance
         # [API] - This method is mandatory
         #
-        # Result::
-        # * Symbol: The state the instance is in. Possible values are:
-        #   * *:missing*: The instance does not exist
-        #   * *:created*: The instance has been created but is not running
-        #   * *:running*: The instance is running
-        #   * *:exited*: The instance has run and is now stopped
-        #   * *:error*: The instance is in error
+        # @return [Symbol] The state the instance is in. Possible values are:
+        #   - :missing The instance does not exist
+        #   - :created The instance has been created but is not running
+        #   - :running The instance is running
+        #   - :exited The instance has run and is now stopped
+        #   - :error The instance is in error
         def state
           if !defined?(@container) || @container.nil?
             :missing
@@ -91,8 +90,7 @@ module HybridPlatformsConductor
         # Prerequisite: create has been called before.
         # [API] - This method is optional
         #
-        # Result::
-        # * String or nil: The instance IP address, or nil if this information is not relevant
+        # @return [String, nil] The instance IP address, or nil if this information is not relevant
         def ip
           # Get its IP that could have changed upon restart
           # cf https://github.com/moby/moby/issues/2801
@@ -107,8 +105,7 @@ module HybridPlatformsConductor
         # Handle sudo rights if needed.
         # Keep a cache of it for performance.
         #
-        # Result::
-        # * String: The Podman command
+        # @return [String] The Podman command
         def podman_cmd
           @podman_cmd = "#{'sudo ' unless @cmd_runner.root?}podman" unless defined?(@podman_cmd)
           @podman_cmd

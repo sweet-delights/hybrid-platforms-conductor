@@ -12,13 +12,12 @@ module HybridPlatformsConductor
         # Config DSL extension for this test plugin
         module ConfigDslExtension
 
-          # List of rules on ports. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule.
-          # * *ports* (Array<Integer>): List of ports concerned by this rule.
-          # * *state* (Symbol): State those ports should be in. Possible states are:
-          #   * *opened*: The port should be opened
-          #   * *closed*: The port should be closed
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of rules on ports. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
+          #   - ports [Array<Integer>] List of ports concerned by this rule.
+          #   - state [Symbol] State those ports should be in. Possible states are:
+          #     - opened The port should be opened
+          #     - closed The port should be closed
           attr_reader :ports_rules
 
           # Initialize the DSL
@@ -28,8 +27,7 @@ module HybridPlatformsConductor
 
           # Give a list of ports that should be opened
           #
-          # Parameters::
-          # * *ports* (Integer or Array<Integer>): List of ports
+          # @param ports [Integer, Array<Integer>] List of ports
           def check_opened_ports(*ports)
             @ports_rules << {
               ports: ports.flatten,
@@ -40,8 +38,7 @@ module HybridPlatformsConductor
 
           # Give a list of ports that should be closed
           #
-          # Parameters::
-          # * *ports* (Integer or Array<Integer>): List of ports
+          # @param ports [Integer, Array<Integer>] List of ports
           def check_closed_ports(*ports)
             @ports_rules << {
               ports: ports.flatten,

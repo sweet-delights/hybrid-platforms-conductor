@@ -11,8 +11,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       # Return the connector to be tested
       #
-      # Result::
-      # * Connector: Connector to be tested
+      # @return [Connector] Connector to be tested
       def test_connector
         test_actions_executor.connector(:ssh)
       end
@@ -20,14 +19,12 @@ describe HybridPlatformsConductor::ActionsExecutor do
       # Get the SSH config for a given node.
       # Don't return comments and empty lines.
       #
-      # Parameters::
-      # * *node* (String or nil): The node we look the SSH config for, or nil for the global configuration
-      # * *ssh_config* (String or nil): The SSH config, or nil to get it from the test_actions_executor [default: nil]
-      # * *nodes* (Array<String> or nil): List of nodes to give ssh_config, or nil for none. Used only if ssh_config is nil. [default: nil]
-      # * *ssh_exec* (String or nil): SSH executable, or nil to keep default. Used only if ssh_config is nil. [default: nil]
-      # * *known_hosts_file* (String or nil): Known host file to give. Used only if ssh_config is nil. [default: nil]
-      # Result::
-      # * String or nil: Corresponding SSH config, or nil if none
+      # @param node [String, nil] The node we look the SSH config for, or nil for the global configuration
+      # @param ssh_config [String, nil] The SSH config, or nil to get it from the test_actions_executor
+      # @param nodes [Array<String>, nil] List of nodes to give ssh_config, or nil for none. Used only if ssh_config is nil.
+      # @param ssh_exec [String, nil] SSH executable, or nil to keep default. Used only if ssh_config is nil.
+      # @param known_hosts_file [String, nil] Known host file to give. Used only if ssh_config is nil.
+      # @return [String, nil] Corresponding SSH config, or nil if none
       def ssh_config_for(node, ssh_config: nil, nodes: nil, ssh_exec: nil, known_hosts_file: nil)
         if ssh_config.nil?
           params = {}

@@ -4,16 +4,15 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
 
     # Expect a repository to be packaged and mock it
     #
-    # Parameters::
-    # * *repository* (String): Repository to be packaged
-    # * *policy* (String): Expected policy to be packaged [default: 'test_policy']
-    # * *policy_file* (String): Expected policy file used [default: "policyfiles/#{policy}.rb"]
-    # * *install* (Boolean): Are we expecting the chef install stage? [default: true]
-    # * *export* (Boolean): Are we expecting the chef export stage? [default: true]
-    # * *data_bags* (Boolean): Do we expect data bags copy? [default: false]
-    # * *env* (String): Expected environment being packaged [default: 'prod']
-    # * *cookbook_metadata* (Hash<String, Hash>): JSON metadata to generate for packaged cookbooks [default: {}]
-    # * *block* (Proc): Code called with mock in place
+    # @param repository [String] Repository to be packaged
+    # @param policy [String] Expected policy to be packaged
+    # @param policy_file [String] Expected policy file used
+    # @param install [Boolean] Are we expecting the chef install stage?
+    # @param export [Boolean] Are we expecting the chef export stage?
+    # @param data_bags [Boolean] Do we expect data bags copy?
+    # @param env [String] Expected environment being packaged
+    # @param cookbook_metadata [Hash{String => Hash}] JSON metadata to generate for packaged cookbooks
+    # @yield Code called with mock in place
     def with_packaging_mocked(
       repository,
       policy: 'test_policy',

@@ -8,10 +8,9 @@ describe HybridPlatformsConductor::Deployer do
 
       # Setup a platform for tests
       #
-      # Parameters::
-      # * *additional_config* (String): Additional config
-      # * *platform_info* (Hash): Platform configuration [default: 1 node having 1 service]
-      # * *block* (Proc): Code called when the platform is setup
+      # @param additional_config [String] Additional config
+      # @param platform_info [Hash] Platform configuration
+      # @yield Code called when the platform is setup
       def with_test_platform_for_thycotic_test(
         additional_config,
         platform_info: {
@@ -29,12 +28,11 @@ describe HybridPlatformsConductor::Deployer do
 
       # Mock calls being made to a Thycotic SOAP API using Savon
       #
-      # Parameters::
-      # * *thycotic_url* (String): Mocked URL
-      # * *secret_id* (String): The mocked secret ID
-      # * *mocked_secrets_file* (String or nil): The mocked secrets file stored in Thycotic, or nil to mock a missing secret
-      # * *user* (String or nil): The user to be expected, or nil if it should be read from netrc [default: nil]
-      # * *password* (String or nil): The password to be expected, or nil if it should be read from netrc [default: nil]
+      # @param thycotic_url [String] Mocked URL
+      # @param secret_id [String] The mocked secret ID
+      # @param mocked_secrets_file [String, nil] The mocked secrets file stored in Thycotic, or nil to mock a missing secret
+      # @param user [String, nil] The user to be expected, or nil if it should be read from netrc
+      # @param password [String, nil] The password to be expected, or nil if it should be read from netrc
       def mock_thycotic_file_download_on(thycotic_url, secret_id, mocked_secrets_file, user: nil, password: nil)
         if user.nil?
           user = 'thycotic_user_from_netrc'

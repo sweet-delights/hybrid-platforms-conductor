@@ -12,14 +12,14 @@ module HybridPlatformsConductor
       # The name should match the file name.
       # It should always inherit from ReportPlugin.
       # In all instance methods of a platform handler, the following variables are accessible:
-      # * @nodes_handler (NodesHandler): Nodes handler used to access information about the platforms
+      #
+      # - @nodes_handler [NodesHandler] Nodes handler used to access information about the platforms
       class MyReportPlugin < HybridPlatformsConductor::Report
 
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           true
         end
@@ -43,8 +43,7 @@ module HybridPlatformsConductor
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<Symbol>: List of supported locales
+        # @return [Array<Symbol>] List of supported locales
         def self.supported_locales
           # This method has to publish the list of translations it accepts.
           [
@@ -56,9 +55,8 @@ module HybridPlatformsConductor
         # Create a report for a list of nodes, in a given locale
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of nodes
-        # * *locale_code* (Symbol): The locale code
+        # @param nodes [Array<String>] List of nodes
+        # @param locale_code [Symbol] The locale code
         def report_for(nodes, locale_code)
           # This method simply provides a report for a given list of nodes in the desired locale.
           # The locale will be one of the supported ones.

@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::TestsRunner do
 
     # Prepare the test platform with test plugins
     #
-    # Parameters::
-    # * *platforms_info* (Hash): The platforms info [default: {}]
+    # @param platforms_info [Hash] The platforms info
     def with_test_platform_for_global_tests(platforms_info: {})
       with_test_platform(platforms_info) do
         register_test_plugins(

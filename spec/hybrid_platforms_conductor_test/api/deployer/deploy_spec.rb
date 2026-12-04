@@ -10,13 +10,11 @@ describe HybridPlatformsConductor::Deployer do
 
       # Prepare the test platform with test log plugins
       #
-      # Parameters::
-      # * *platforms_info* (Hash): The platforms info
-      # * *as_git* (Boolean): As a git repository? [default: false]
-      # * *additional_config* (String): Additional config [default: 'send_logs_to :test_log']
-      # * *block* (Proc): Code called with the platform setup
-      #   * Parameters::
-      #     * *repository* (String): Platform's repository
+      # @param platforms_info [Hash] The platforms info
+      # @param as_git [Boolean] As a git repository?
+      # @param additional_config [String] Additional config
+      # @yield [repository] Code called with the platform setup
+      # @yieldparam repository [String] Platform's repository
       def with_test_platform_for_deploy_tests(platforms_info, as_git: false, additional_config: 'send_logs_to :test_log', &)
         with_test_platform(platforms_info, as_git: as_git, additional_config: additional_config, &)
       end

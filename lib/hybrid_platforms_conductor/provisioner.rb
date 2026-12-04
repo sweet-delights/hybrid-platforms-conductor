@@ -8,17 +8,15 @@ module HybridPlatformsConductor
 
     include LoggerHelpers
 
-    # Constructor
     #
-    # Parameters::
-    # * *node* (String): Node for which we provision a running instance
-    # * *environment* (String): Environment for which this running instance is provisioned [default: 'production']
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default: NodesHandler.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used. [default: ActionsExecutor.new]
+    # @param node [String] Node for which we provision a running instance
+    # @param environment [String] Environment for which this running instance is provisioned
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
+    # @param nodes_handler [NodesHandler] Nodes handler to be used.
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used.
     def initialize(
       node,
       environment: 'production',
@@ -39,8 +37,7 @@ module HybridPlatformsConductor
 
     # Return the default timeout to apply when waiting for an instance to be started/stopped...
     #
-    # Result::
-    # * Integer: The timeout in seconds
+    # @return [Integer] The timeout in seconds
     def default_timeout
       300
     end
@@ -51,11 +48,10 @@ module HybridPlatformsConductor
     # Enriches the nodes handler information with the instance metadata as well.
     # Calls client code only when the instance is up and running, and fail otherwise.
     #
-    # Parameters::
-    # * *stop_on_exit* (Boolean): Do we stop the instance when exiting? [default: false]
-    # * *destroy_on_exit* (Boolean): Do we destroy the instance when exiting? Ignored if stop_on_exit is false [default: false]
-    # * *port* (Integer or nil): Port to wait to be opened, or nil if none [default: nil]
-    # * Proc: Client code called with the instance up and running
+    # @param stop_on_exit [Boolean] Do we stop the instance when exiting?
+    # @param destroy_on_exit [Boolean] Do we destroy the instance when exiting? Ignored if stop_on_exit is false
+    # @param port [Integer, nil] Port to wait to be opened, or nil if none
+    # @yield Client code called with the instance up and running
     def with_running_instance(stop_on_exit: false, destroy_on_exit: false, port: nil)
       log_debug "[ #{@node}/#{@environment} ] - Create instance..."
       create
@@ -105,11 +101,9 @@ module HybridPlatformsConductor
 
     # Wait for an instance to be in a given state.
     #
-    # Parameters::
-    # * *states* (Symbol or Array<Symbol>): States (or single state) the instance should be in
-    # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
-    # Result::
-    # * Boolean: Is the instance in one of the expected states?
+    # @param states [Symbol, Array<Symbol>] States (or single state) the instance should be in
+    # @param timeout [Integer] Timeout before failing, in seconds
+    # @return [Boolean] Is the instance in one of the expected states?
     def wait_for_state(states, timeout = default_timeout)
       states = [states] unless states.is_a?(Array)
       log_debug "[ #{@node}/#{@environment} ] - Wait for instance to be in state #{states.join(', ')} (timeout #{timeout})..."
@@ -128,9 +122,8 @@ module HybridPlatformsConductor
 
     # Wait for an instance to be in a given state, and fail if it can't.
     #
-    # Parameters::
-    # * *states* (Symbol or Array<Symbol>): States (or single state) the instance should be in
-    # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
+    # @param states [Symbol, Array<Symbol>] States (or single state) the instance should be in
+    # @param timeout [Integer] Timeout before failing, in seconds
     def wait_for_state!(states, timeout = default_timeout)
       states = [states] unless states.is_a?(Array)
       raise "[ #{@node}/#{@environment} ] - Instance fails to be in a state among (#{states.join(', ')}) with timeout #{timeout}. Currently in state #{state}" unless wait_for_state(states, timeout)
@@ -138,11 +131,9 @@ module HybridPlatformsConductor
 
     # Wait for a given ip/port to be listening before continuing.
     #
-    # Parameters::
-    # * *port* (Integer): Port to wait for
-    # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
-    # Result::
-    # * Boolean: Is port listening?
+    # @param port [Integer] Port to wait for
+    # @param timeout [Integer] Timeout before failing, in seconds
+    # @return [Boolean] Is port listening?
     def wait_for_port(port, timeout = default_timeout)
       instance_ip = ip
       log_debug "[ #{@node}/#{@environment} ] - Wait for #{instance_ip}:#{port} to be opened (timeout #{timeout})..."
@@ -168,9 +159,8 @@ module HybridPlatformsConductor
     # Wait for a given ip/port to be listening before continuing.
     # Fail if it does not listen.
     #
-    # Parameters::
-    # * *port* (Integer): Port to wait for
-    # * *timeout* (Integer): Timeout before failing, in seconds [default = default_timeout]
+    # @param port [Integer] Port to wait for
+    # @param timeout [Integer] Timeout before failing, in seconds
     def wait_for_port!(port, timeout = default_timeout)
       raise "[ #{@node}/#{@environment} ] - Instance fails to have port #{port} opened with timeout #{timeout}." unless wait_for_port(port, timeout)
     end
@@ -179,8 +169,7 @@ module HybridPlatformsConductor
     # Prerequisite: create has been called before.
     # [API] - This method is optional
     #
-    # Result::
-    # * String or nil: The instance IP address, or nil if this information is not relevant
+    # @return [String, nil] The instance IP address, or nil if this information is not relevant
     def ip
       nil
     end

@@ -12,16 +12,14 @@ module HybridPlatformsConductor
         # Config DSL extension for this test plugin
         module ConfigDslExtension
 
-          # List of mount rules that should be absent. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule
-          # * *mount_rules* (Hash<String or Regexp, String or Regexp>): List of rules to check for absence.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of mount rules that should be absent. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
+          #   - mount_rules [Hash{String => Regexp}] List of rules to check for absence.
           attr_reader :mount_rules_that_should_be_absent
 
-          # List of mount rules that should be present. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule
-          # * *mount_rules* (Hash<String or Regexp, String or Regexp>): List of rules to check for presence.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of mount rules that should be present. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
+          #   - mount_rules [Hash{String => Regexp}] List of rules to check for presence.
           attr_reader :mount_rules_that_should_be_present
 
           # Initialize the DSL
@@ -32,10 +30,9 @@ module HybridPlatformsConductor
 
           # Give a list of mounts rules to check for absence
           #
-          # Parameters::
-          # * *mount_rules* (Hash<String or Regexp, String or Regexp>):
-          #     Set of { source => destination } mounts that should not be present.
-          #     Each source or destination can be a string for exact match, or a regexp to match a pattern on the mounts done on the node.
+          # @param mount_rules [Hash{String => Regexp}]
+          #   Set of { source => destination } mounts that should not be present.
+          #   Each source or destination can be a string for exact match, or a regexp to match a pattern on the mounts done on the node.
           def check_mounts_do_not_include(mount_rules)
             @mount_rules_that_should_be_absent << {
               mount_rules: mount_rules,
@@ -45,10 +42,9 @@ module HybridPlatformsConductor
 
           # Give a list of mounts rules to check for presence
           #
-          # Parameters::
-          # * *mount_rules* (Hash<String or Regexp, String or Regexp>):
-          #     Set of { source => destination } mounts that should be present.
-          #     Each source or destination can be a string for exact match, or a regexp to match a pattern on the mounts done on the node.
+          # @param mount_rules [Hash{String => Regexp}]
+          #   Set of { source => destination } mounts that should be present.
+          #   Each source or destination can be a string for exact match, or a regexp to match a pattern on the mounts done on the node.
           def check_mounts_do_include(mount_rules)
             @mount_rules_that_should_be_present << {
               mount_rules: mount_rules,
@@ -93,16 +89,15 @@ module HybridPlatformsConductor
 
         # Does a given mount info matches a rule source and destination?
         #
-        # Parameters::
-        # * *mount_info* (Hash<Symbol,Object>): The mount info
-        #   * *src* (String): Mount source
-        #   * *dst* (String): Mount destination
-        #   * *type* (String): Mount type
-        #   * *options* (Array<String>): Mount options
-        # * *rule_src* (String or Regexp): Rule source
-        # * *rule_dst* (String or Regexp): Rule destination
-        # Result::
-        # * Boolean: Does a given mount info matches a rule source and destination?
+        # @param mount_info [Hash{Symbol => Object}] The mount info
+        #   - src [String] Mount source
+        #   - dst [String] Mount destination
+        #   - type [String] Mount type
+        #   - options [Array<String>] Mount options
+        #
+        # @param rule_src [String, Regexp] Rule source
+        # @param rule_dst [String, Regexp] Rule destination
+        # @return [Boolean] Does a given mount info matches a rule source and destination?
         def mount_matches?(mount_info, rule_src, rule_dst)
           (
             (rule_src.is_a?(String) && mount_info[:src] == rule_src) ||

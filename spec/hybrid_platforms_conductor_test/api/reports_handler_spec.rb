@@ -2,8 +2,7 @@ describe HybridPlatformsConductor::ReportsHandler do
 
   # Setup a test platform for our reports testing
   #
-  # Parameters::
-  # * Proc: Code called when platform is setup
+  # @yield Code called when platform is setup
   def with_test_platform_for_reports_test
     with_test_platform({ nodes: { 'node1' => {}, 'node2' => {}, 'node3' => {} } }) do
       register_report_plugins(test_reports_handler, report: HybridPlatformsConductorTest::ReportPlugin)

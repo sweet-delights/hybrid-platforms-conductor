@@ -11,8 +11,7 @@ module HybridPlatformsConductor
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           true
         end
@@ -64,13 +63,12 @@ module HybridPlatformsConductor
         # Return the state of an instance
         # [API] - This method is mandatory
         #
-        # Result::
-        # * Symbol: The state the instance is in. Possible values are:
-        #   * *:missing*: The instance does not exist
-        #   * *:created*: The instance has been created but is not running
-        #   * *:running*: The instance is running
-        #   * *:exited*: The instance has run and is now stopped
-        #   * *:error*: The instance is in error
+        # @return [Symbol] The state the instance is in. Possible values are:
+        #   - :missing The instance does not exist
+        #   - :created The instance has been created but is not running
+        #   - :running The instance is running
+        #   - :exited The instance has run and is now stopped
+        #   - :error The instance is in error
         def state
           @vm.state.to_sym
         end
@@ -79,8 +77,7 @@ module HybridPlatformsConductor
         # Prerequisite: create has been called before.
         # [API] - This method is optional
         #
-        # Result::
-        # * String or nil: The instance IP address, or nil if this information is not relevant
+        # @return [String, nil] The instance IP address, or nil if this information is not relevant
         def ip
           @vm.ip_address
         end
@@ -88,8 +85,7 @@ module HybridPlatformsConductor
         # Return the default timeout to apply when waiting for an instance to be started/stopped...
         # [API] - This method is optional
         #
-        # Result::
-        # * Integer: The timeout in seconds
+        # @return [Integer] The timeout in seconds
         def default_timeout
           3600
         end

@@ -16,8 +16,9 @@ module HybridPlatformsConductor
       # Services are defined from policy files in policyfiles/*.rb.
       # Roles are not supported as they are considered made obsolete with the usage of policies by the Chef community.
       # Required Chef versions are taken from a chef_versions.yml file containing the following keys:
-      # * *workstation* (String): The Chef Workstation version to be installed during setup (can be specified as major.minor only)
-      # * *client* (String): The Chef Infra Client version to be installed during nodes deployment (can be specified as major.minor only)
+      #
+      # - workstation [String] The Chef Workstation version to be installed during setup (can be specified as major.minor only)
+      # - client [String] The Chef Infra Client version to be installed during nodes deployment (can be specified as major.minor only)
       class ServerlessChef < HybridPlatformsConductor::PlatformHandler
 
         # Add a Mixin to the DSL parsing the platforms configuration file.
@@ -28,7 +29,8 @@ module HybridPlatformsConductor
 
           # The list of library helpers we know include some recipes.
           # This is used when parsing some recipe code: if such a helper is encountered then we assume a dependency on a given recipe.
-          # Hash< Symbol, Array<String> >: List of recipes definitions per helper name.
+          #
+          # @return [Hash{Symbol => Array<String>}] List of recipes definitions per helper name.
           attr_reader :known_helpers_including_recipes
 
           # Initialize the DSL
@@ -38,8 +40,7 @@ module HybridPlatformsConductor
 
           # Define helpers including recipes
           #
-          # Parameters::
-          # * *included_recipes* (Hash< Symbol, Array<String> >): List of recipes definitions per helper name.
+          # @param included_recipes [Hash{Symbol => Array<String>}] List of recipes definitions per helper name.
           def helpers_including_recipes(included_recipes)
             @known_helpers_including_recipes.merge!(included_recipes)
           end
@@ -75,8 +76,7 @@ module HybridPlatformsConductor
         # Get the list of known nodes.
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<String>: List of node names
+        # @return [Array<String>] List of node names
         def known_nodes
           Dir.glob("#{@repository_path}/nodes/*.json").map { |file| File.basename(file, '.json') }
         end
@@ -84,10 +84,8 @@ module HybridPlatformsConductor
         # Get the metadata of a given node.
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *node* (String): Node to read metadata from
-        # Result::
-        # * Hash<Symbol,Object>: The corresponding metadata
+        # @param node [String] Node to read metadata from
+        # @return [Hash{Symbol => Object}] The corresponding metadata
         def metadata_for(node)
           (json_for(node)['normal'] || {}).transform_keys(&:to_sym)
         end
@@ -95,10 +93,8 @@ module HybridPlatformsConductor
         # Return the services for a given node
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *node* (String): node to read configuration from
-        # Result::
-        # * Array<String>: The corresponding services
+        # @param node [String] node to read configuration from
+        # @return [Array<String>] The corresponding services
         def services_for(node)
           [json_for(node)['policy_name']]
         end
@@ -106,8 +102,7 @@ module HybridPlatformsConductor
         # Get the list of services we can deploy
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<String>: The corresponding services
+        # @return [Array<String>] The corresponding services
         def deployable_services
           Dir.glob("#{@repository_path}/policyfiles/*.rb").map { |file| File.basename(file, '.rb') }
         end
@@ -117,10 +112,9 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-        # * *secrets* (Hash): Secrets to be used for deployment
-        # * *local_environment* (Boolean): Are we deploying to a local environment?
+        # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+        # @param secrets [Hash] Secrets to be used for deployment
+        # @param local_environment [Boolean] Are we deploying to a local environment?
         def package(services:, secrets:, local_environment:)
           # Make a stamp of the info that has been packaged, so that we don't package it again if useless
           package_info = {
@@ -197,11 +191,10 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-        # * *secrets* (Hash): Secrets to be used for deployment
-        # * *local_environment* (Boolean): Are we deploying to a local environment?
-        # * *why_run* (Boolean): Are we deploying in why-run mode?
+        # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+        # @param secrets [Hash] Secrets to be used for deployment
+        # @param local_environment [Boolean] Are we deploying to a local environment?
+        # @param why_run [Boolean] Are we deploying in why-run mode?
         def prepare_for_deploy(services:, secrets:, local_environment:, why_run:)
           @local_env = local_environment
         end
@@ -213,12 +206,10 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *node* (String): Node to deploy on
-        # * *service* (String): Service to be deployed
-        # * *use_why_run* (Boolean): Do we use a why-run mode? [default = true]
-        # Result::
-        # * Array< Hash<Symbol,Object> >: List of actions to be done
+        # @param node [String] Node to deploy on
+        # @param service [String] Service to be deployed
+        # @param use_why_run [Boolean] Do we use a why-run mode?
+        # @return [Array<Hash{Symbol => Object}>] List of actions to be done
         def actions_to_deploy_on(node, service, use_why_run: true)
           package_dir = "#{@repository_path}/dist/#{@local_env ? 'local' : 'prod'}/#{service}"
           gems_to_install = []
@@ -303,16 +294,14 @@ module HybridPlatformsConductor
         # Parse stdout and stderr of a given deploy run and get the list of tasks with their status
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *stdout* (String): stdout to be parsed
-        # * *stderr* (String): stderr to be parsed
-        # Result::
-        # * Array< Hash<Symbol,Object> >: List of task properties. The following properties should be returned, among free ones:
-        #   * *name* (String): Task name
-        #   * *status* (Symbol): Task status. Should be one of:
-        #     * *:changed*: The task has been changed
-        #     * *:identical*: The task has not been changed
-        #   * *diffs* (String): Differences, if any
+        # @param stdout [String] stdout to be parsed
+        # @param _stderr [String] stderr to be parsed
+        # @return [Array<Hash{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
+        #   - name [String] Task name
+        #   - status [Symbol] Task status. Should be one of:
+        #     - :changed The task has been changed
+        #     - :identical The task has not been changed
+        #   - diffs [String] Differences, if any
         def parse_deploy_output(stdout, _stderr)
           tasks = []
           current_task = nil
@@ -345,19 +334,16 @@ module HybridPlatformsConductor
         # Get the list of impacted nodes and services from a files diff.
         # [API] - This method is optional
         #
-        # Parameters::
-        # * *files_diffs* (Hash< String, Hash< Symbol, Object > >): List of diffs info, per file name having a diff. Diffs info have the following properties:
-        #   * *moved_to* (String): The new file path, in case it has been moved [optional]
-        #   * *diff* (String): The diff content
-        # Result::
-        # * Array<String>: The list of nodes impacted by this diff
-        # * Array<String>: The list of services impacted by this diff
-        # * Boolean: Are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+        # @param files_diffs [Hash{String => Hash{Symbol => Object}}] List of diffs info, per file name having a diff. Diffs info have the following properties:
+        #   - moved_to [String] The new file path, in case it has been moved [optional]
+        #   - diff [String] The diff content
+        #
+        # @return [Array<(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
         def impacts_from(files_diffs)
           impacted_nodes = []
           impacted_services = []
           # List of impacted [cookbook, recipe]
-          # Array< [Symbol, Symbol] >
+          # Array<(Symbol, Symbol)>
           impacted_recipes = []
           impacted_global = false
           files_diffs.keys.sort.each do |impacted_file|
@@ -461,8 +447,7 @@ module HybridPlatformsConductor
         # Return the list of possible cookbook paths from this repository only.
         # Returned paths are relative to the repository path.
         #
-        # Result::
-        # * Array<String>: Known cookbook paths
+        # @return [Array<String>] Known cookbook paths
         def known_cookbook_paths
           # Keep a cache of it for performance.
           unless defined?(@cookbook_paths)
@@ -493,10 +478,8 @@ module HybridPlatformsConductor
 
         # Get the run list of a given policy
         #
-        # Parameters::
-        # * *policy* (String): Policy to get the run list from
-        # Result::
-        # * Array<[String or nil, Symbol, Symbol]>: Run list of the given policy, as [cookbook_dir, cookbook, recipe]
+        # @param policy [String] Policy to get the run list from
+        # @return [Array<(String, Symbol, Symbol)>] Run list of the given policy, as [cookbook_dir, cookbook, recipe]
         def policy_run_list(policy)
           # Read the policy file
           dsl_parser = DslParser.new
@@ -510,17 +493,14 @@ module HybridPlatformsConductor
 
         # Return the cookbook directory, cookbook name and recipe name from which a recipe definition is found.
         # The following forms are handled:
-        # * cookbook
-        # * cookbook::recipe
-        # * recipe[cookbook]
-        # * recipe[cookbook::recipe]
         #
-        # Parameters::
-        # * *recipe_def* (String): Recipe definition (cookbook or cookbook::recipe).
-        # Result::
-        # * String: The cookbook directory, or nil if unknown
-        # * Symbol: The cookbook name
-        # * Symbol: The recipe name
+        # - cookbook
+        # - cookbook::recipe
+        # - recipe[cookbook]
+        # - recipe[cookbook::recipe]
+        #
+        # @param recipe_def [String] Recipe definition (cookbook or cookbook::recipe).
+        # @return [Array<(String, Symbol, Symbol)>] The cookbook directory, or nil if unknown, the cookbook name, then the recipe name
         def decode_recipe(recipe_def)
           recipe_def = Regexp.last_match(1) if recipe_def =~ /^recipe\[(.+)\]$/
           cookbook, recipe = recipe_def.split('::').map(&:to_sym)
@@ -536,10 +516,8 @@ module HybridPlatformsConductor
 
         # Return the JSON associated to a node
         #
-        # Parameters::
-        # * *node* (String): The node to search for
-        # Result::
-        # * Hash: JSON object of this node
+        # @param node [String] The node to search for
+        # @return [Hash] JSON object of this node
         def json_for(node)
           JSON.parse(File.read("#{@repository_path}/nodes/#{node}.json"))
         end
@@ -547,8 +525,7 @@ module HybridPlatformsConductor
         # Get the full recipes tree.
         # Keep it in a cache for performance.
         #
-        # Result::
-        # * Hash: The recipes tree. See RecipesTreeBuilder#full_recipes_tree for the detailed signature
+        # @return [Hash] The recipes tree. See RecipesTreeBuilder#full_recipes_tree for the detailed signature
         def full_recipes_tree
           @recipes_tree_mutex.synchronize do
             @recipes_tree = RecipesTreeBuilder.new(@config, self).full_recipes_tree unless defined?(@recipes_tree)

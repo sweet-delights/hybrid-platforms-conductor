@@ -13,8 +13,7 @@ module HybridPlatformsConductor
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           docker_ok = false
           begin
@@ -103,13 +102,12 @@ module HybridPlatformsConductor
         # Return the state of an instance
         # [API] - This method is mandatory
         #
-        # Result::
-        # * Symbol: The state the instance is in. Possible values are:
-        #   * *:missing*: The instance does not exist
-        #   * *:created*: The instance has been created but is not running
-        #   * *:running*: The instance is running
-        #   * *:exited*: The instance has run and is now stopped
-        #   * *:error*: The instance is in error
+        # @return [Symbol] The state the instance is in. Possible values are:
+        #   - :missing The instance does not exist
+        #   - :created The instance has been created but is not running
+        #   - :running The instance is running
+        #   - :exited The instance has run and is now stopped
+        #   - :error The instance is in error
         def state
           if !defined?(@container) || @container.nil?
             :missing
@@ -127,8 +125,7 @@ module HybridPlatformsConductor
         # Prerequisite: create has been called before.
         # [API] - This method is optional
         #
-        # Result::
-        # * String or nil: The instance IP address, or nil if this information is not relevant
+        # @return [String, nil] The instance IP address, or nil if this information is not relevant
         def ip
           # Get its IP that could have changed upon restart
           # cf https://github.com/moby/moby/issues/2801

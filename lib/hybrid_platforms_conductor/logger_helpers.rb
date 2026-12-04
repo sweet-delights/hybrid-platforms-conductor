@@ -12,11 +12,9 @@ module HybridPlatformsConductor
     # Small custom log device that can use a progress bar currently in use.
     class ProgressBarLogDevice
 
-      # Constructor
       #
-      # Parameters::
-      # * *progress_bar* (ProgressBar): The progress bar to be used for logging
-      # * *stream* (IO): Stream to be used for logging (like $stdout...)
+      # @param progress_bar [ProgressBar] The progress bar to be used for logging
+      # @param stream [IO] Stream to be used for logging (like $stdout...)
       def initialize(progress_bar, stream)
         @progress_bar = progress_bar
         @stream = stream
@@ -26,8 +24,7 @@ module HybridPlatformsConductor
 
       # Write a message
       #
-      # Parameters::
-      # * *msg* (String): Message to log
+      # @param msg [String] Message to log
       def write(msg)
         if msg.end_with?("\n")
           @progress_bar.clear
@@ -102,9 +99,8 @@ module HybridPlatformsConductor
 
     # Initialize loggers
     #
-    # Parameters::
-    # * *logger* (Logger): Logger used for stdout
-    # * *logger_stderr* (Logger): Logger used for stderr
+    # @param logger [Logger] Logger used for stdout
+    # @param logger_stderr [Logger] Logger used for stderr
     def init_loggers(logger, logger_stderr)
       @logger = logger
       @logger_stderr = logger_stderr
@@ -130,16 +126,14 @@ module HybridPlatformsConductor
 
     # Set log level
     #
-    # Parameters::
-    # * *level* (Symbol): Log level (used directly with the logger)
+    # @param level [Symbol] Log level (used directly with the logger)
     def log_level=(level)
       @logger.level = level
     end
 
     # Are we in debug level?
     #
-    # Result::
-    # * Boolean: Are we in debug level?
+    # @return [Boolean] Are we in debug level?
     def log_debug?
       @logger.debug?
     end
@@ -147,8 +141,7 @@ module HybridPlatformsConductor
     # Set the logging component name, to be prepend in any log message, or nil if none.
     # By default the component is the class name.
     #
-    # Parameters::
-    # * *component* (String or nil): Logging component, or nil for none
+    # @param component [String, nil] Logging component, or nil for none
     def log_component=(component)
       @log_component = component
     end
@@ -157,8 +150,7 @@ module HybridPlatformsConductor
     # This is different from logging because this is the UI of the CLI.
     # Use sections indentation for better clarity.
     #
-    # Parameters::
-    # * *message* (String): Message to be printed out [default = '']
+    # @param message [String] Message to be printed out
     def out(message = '')
       @out_sections = [] unless defined?(@out_sections)
       message = "#{'  ' * @out_sections.size}#{message}"
@@ -171,8 +163,7 @@ module HybridPlatformsConductor
     # This is different from logging because this is the UI of the CLI.
     # Use sections indentation for better clarity.
     #
-    # Parameters::
-    # * *message* (String): Message to be printed out [default = '']
+    # @param message [String] Message to be printed out
     def err(message = '')
       @out_sections = [] unless defined?(@out_sections)
       message = "#{'  ' * @out_sections.size}#{message}"
@@ -183,9 +174,8 @@ module HybridPlatformsConductor
 
     # Display a new section in the UI, used to group a set of operations
     #
-    # Parameters::
-    # * *name* (String): Section name
-    # * Proc: Code called in the section
+    # @param name [String] Section name
+    # @yield Code called in the section
     def section(name)
       out "===== #{name} ==== Begin..."
       @out_sections = [] unless defined?(@out_sections)
@@ -201,8 +191,7 @@ module HybridPlatformsConductor
 
     # Get the stdout device
     #
-    # Result::
-    # * Object: The stdout log device
+    # @return [Object] The stdout log device
     def stdout_device
       # TODO: Find a more elegant way to access the internal log device
       @logger.instance_variable_get(:@logdev)&.dev
@@ -210,8 +199,7 @@ module HybridPlatformsConductor
 
     # Set the stdout device
     #
-    # Parameters::
-    # * *log_device* (Object): The stdout log device to set
+    # @param log_device [Object] The stdout log device to set
     def stdout_device=(log_device)
       # TODO: Find a more elegant way to access the internal log device
       @logger.instance_variable_get(:@logdev)&.send(:set_dev, log_device)
@@ -219,8 +207,7 @@ module HybridPlatformsConductor
 
     # Get the stderr device
     #
-    # Result::
-    # * IO or String: The stdout IO or file name
+    # @return [IO, String] The stdout IO or file name
     def stderr_device
       # TODO: Find a more elegant way to access the internal log device
       @logger_stderr.instance_variable_get(:@logdev)&.dev
@@ -228,8 +215,7 @@ module HybridPlatformsConductor
 
     # Set the stderr device
     #
-    # Parameters::
-    # * *log_device* (Object): The stdout log device to set
+    # @param log_device [Object] The stdout log device to set
     def stderr_device=(log_device)
       # TODO: Find a more elegant way to access the internal log device
       @logger_stderr.instance_variable_get(:@logdev)&.send(:set_dev, log_device)
@@ -237,8 +223,7 @@ module HybridPlatformsConductor
 
     # Is stdout really getting to the terminal display?
     #
-    # Result::
-    # * Boolean: Is stdout really getting to the terminal stdout?
+    # @return [Boolean] Is stdout really getting to the terminal stdout?
     def stdout_displayed?
       log_device = stdout_device
       log_device == $stdout || log_device == $stderr || log_device.is_a?(ProgressBarLogDevice)
@@ -246,8 +231,7 @@ module HybridPlatformsConductor
 
     # Is stderr really getting to the terminal display?
     #
-    # Result::
-    # * Boolean: Is stderr really getting to the terminal stdout?
+    # @return [Boolean] Is stderr really getting to the terminal stdout?
     def stderr_displayed?
       log_device = stderr_device
       log_device == $stderr || log_device == $stdout || log_device.is_a?(ProgressBarLogDevice)
@@ -256,12 +240,10 @@ module HybridPlatformsConductor
     # Create a UI progress bar and call some code with it.
     # Ensure logging done with the progress bar does not conflict in stdout.
     #
-    # Parameters::
-    # * *nbr_total* (Integer): Total value of the progress bar
-    # * *name* (String or nil): Name to put on the progress bar, or nil for no name [default: nil]
-    # * Proc: Code block called with the progress bar
-    #   * Parameters::
-    #     * *progress_bar* (ProgressBar): The progress bar
+    # @param nbr_total [Integer] Total value of the progress bar
+    # @param name [String, nil] Name to put on the progress bar, or nil for no name
+    # @yield [progress_bar] Code block called with the progress bar
+    # @yieldparam progress_bar [ProgressBar] The progress bar
     def with_progress_bar(nbr_total, name: nil)
       previous_stdout_device = nil
       previous_stderr_device = nil
@@ -302,8 +284,7 @@ module HybridPlatformsConductor
     # Return a string describing the stdout and stderr if they were logged into files or StringIO.
     # Useful for debugging.
     #
-    # Result::
-    # * String: The corresponding stdout and stderr info, or nil if none
+    # @return [String] The corresponding stdout and stderr info, or nil if none
     def stdouts_to_s
       messages = []
       {

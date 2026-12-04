@@ -2,17 +2,16 @@
 
 # Parsed information, per file name.
 # Information is:
-# * *anchors* (Array<String>): List of anchors
-# * *links* (Array<String>): List of links
+#
+# - anchors [Array<String>] List of anchors
+# - links [Array<String>] List of links
 @info = {}
 
 # Get a file name from a link
 #
-# Parameters::
-# * *link* (String): The link to find the file from
-# * *file* (String): The file from which the link is taken
-# Result::
-# * String: Resulting file
+# @param link [String] The link to find the file from
+# @param file [String] The file from which the link is taken
+# @return [String] Resulting file
 def link_to_file(link, file)
   link_file = link.split('#').first
   if link_file == ''
@@ -26,8 +25,7 @@ end
 
 # Parse a Markdown file
 #
-# Parameters::
-# * *file* (String): Markdown file to be parsed
+# @param file [String] Markdown file to be parsed
 def parse_md(file)
   return if @info.key?(file)
 

@@ -11,11 +11,9 @@ module HybridPlatformsConductor
         # Build the recipes tree from a ServerlessChef platform
         class RecipesTreeBuilder
 
-          # Constructor
           #
-          # Parameters::
-          # * *config* (Config): Configuration that can be used to tune tree building
-          # * *platform* (ServerlessChef): Platform for which we build the recipes tree
+          # @param config [Config] Configuration that can be used to tune tree building
+          # @param platform [ServerlessChef] Platform for which we build the recipes tree
           def initialize(config, platform)
             @config = config
             @platform = platform
@@ -23,16 +21,13 @@ module HybridPlatformsConductor
 
           # Get the whole tree of recipes
           #
-          # Result::
-          # * The tree of recipes:
-          #   Hash< Symbol,   Hash< Symbol, Hash<Symbol,Object> >
-          #   Hash< cookbook, Hash< recipe, recipe_info         >
+          # @return [The tree of recipes]
           #   Each recipe info has the following attributes:
-          #   * *included_recipes* (Array< [String or nil, Symbol, Symbol] >): List of [cookbook_dir, cookbook, recipe] included by this recipe
-          #   * *used_by_policies* (Array<String>): List of policies that include (recursively) this recipe
-          #   * *used_templates* (Array<String>): List of template sources used by this recipe
-          #   * *used_files* (Array<String>): List of cookbook files used by this recipe
-          #   * *used_cookbooks* (Array<Symbol>): List of additional used cookbooks (for example for resources)
+          #   - included_recipes [Array<(String, Symbol, Symbol)>] List of [cookbook_dir, cookbook, recipe] included by this recipe
+          #   - used_by_policies [Array<String>] List of policies that include (recursively) this recipe
+          #   - used_templates [Array<String>] List of template sources used by this recipe
+          #   - used_files [Array<String>] List of cookbook files used by this recipe
+          #   - used_cookbooks [Array<Symbol>] List of additional used cookbooks (for example for resources)
           def full_recipes_tree
             @recipes_tree = {}
             @platform.deployable_services.each do |service|
@@ -54,10 +49,9 @@ module HybridPlatformsConductor
 
           # Fill the tree with a recipe and all its dependencies
           #
-          # Parameters::
-          # * *cookbook_dir* (String): The cookbook directory, or nil if unknown
-          # * *cookbook* (Symbol): The cookbook name
-          # * *recipe* (Symbol): The recipe name
+          # @param cookbook_dir [String] The cookbook directory, or nil if unknown
+          # @param cookbook [Symbol] The cookbook name
+          # @param recipe [Symbol] The recipe name
           def add_recipe_in_tree(cookbook_dir, cookbook, recipe)
             @recipes_tree[cookbook] = {} unless @recipes_tree.key?(cookbook)
             return if @recipes_tree[cookbook].key?(recipe)
@@ -84,22 +78,21 @@ module HybridPlatformsConductor
 
           # Get some info on a given recipe.
           # Parses for:
-          # * include_recipe.
-          # * source of template and cookbook_file.
-          # * Any library helper we know use some recipes.
-          # * Any resource we have defined in other cookbooks.
-          # * Any library method we have defined in other cookbooks.
           #
-          # Parameters::
-          # * *cookbook_dir* (String): The cookbook directory
-          # * *cookbook* (Symbol): The cookbook name
-          # * *recipe* (Symbol): The recipe name
-          # Result::
-          # * Hash<Symbol,Object>: A structure describing the recipe:
-          #   * *included_recipes* (Array< [String, Symbol, Symbol] >): List of tuples [cookbook_dir, cookbook, recipe] used by this recipe
-          #   * *used_templates* (Array<String>): List of template sources used by this recipe
-          #   * *used_files* (Array<String>): List of cookbook files used by this recipe
-          #   * *used_cookbooks* (Array<String>): List of additional cookbooks used by this recipe
+          # - include_recipe.
+          # - source of template and cookbook_file.
+          # - Any library helper we know use some recipes.
+          # - Any resource we have defined in other cookbooks.
+          # - Any library method we have defined in other cookbooks.
+          #
+          # @param cookbook_dir [String] The cookbook directory
+          # @param cookbook [Symbol] The cookbook name
+          # @param recipe [Symbol] The recipe name
+          # @return [Hash{Symbol => Object}] A structure describing the recipe:
+          #   - included_recipes [Array<(String, Symbol, Symbol)>] List of tuples [cookbook_dir, cookbook, recipe] used by this recipe
+          #   - used_templates [Array<String>] List of template sources used by this recipe
+          #   - used_files [Array<String>] List of cookbook files used by this recipe
+          #   - used_cookbooks [Array<String>] List of additional cookbooks used by this recipe
           def recipe_usage(cookbook_dir, cookbook, recipe)
             recipe_content = File.read("#{@platform.repository_path}/#{cookbook_dir}/#{cookbook}/recipes/#{recipe}.rb")
             # Check for include_recipe
@@ -192,8 +185,7 @@ module HybridPlatformsConductor
           # Get the user defined resources, per cookbook.
           # Keep a memory cache of it.
           #
-          # Result::
-          # * Hash< Symbol, Array<String> >: List of resource names (as useable methods), per cookbook
+          # @return [Hash{Symbol => Array<String>}] List of resource names (as useable methods), per cookbook
           def known_resources
             unless defined?(@known_resources)
               @known_resources = {}
@@ -218,8 +210,7 @@ module HybridPlatformsConductor
           # Get the user defined library methods, per cookbook.
           # Keep a memory cache of it.
           #
-          # Result::
-          # * Hash< Symbol, Array<String> >: List of library method names, per cookbook
+          # @return [Hash{Symbol => Array<String>}] List of library method names, per cookbook
           def known_library_methods
             unless defined?(@known_library_methods)
               @known_library_methods = {}
@@ -237,11 +228,9 @@ module HybridPlatformsConductor
 
           # Iterate over all cookbooks
           #
-          # Parameters::
-          # * *block* (Proc): Code called for each cookbook:
-          #   * Parameters::
-          #     * *cookbook* (Symbol): Cookbook name
-          #     * *cookbook_dir* (String): Cookbook directory
+          # @yield [cookbook, cookbook_dir] Code called for each cookbook:
+          # @yieldparam cookbook [Symbol] Cookbook name
+          # @yieldparam cookbook_dir [String] Cookbook directory
           def for_each_cookbook(&)
             @platform.known_cookbook_paths.each do |cookbook_path|
               cookbooks_in(cookbook_path).each(&)
@@ -250,20 +239,17 @@ module HybridPlatformsConductor
 
           # Get the list of cookbooks of a given cookbook type
           #
-          # Parameters::
-          # * *cookbook_type* (String): The cookbook type (like site-cookbook)
-          # Result::
-          # * Hash<Symbol, String>: List of cookbook directories, per cookbook name
+          # @param cookbook_type [String] The cookbook type (like site-cookbook)
+          # @return [Hash{Symbol => String}] List of cookbook directories, per cookbook name
           def cookbooks_in(cookbook_type)
             Dir.glob("#{@platform.repository_path}/#{cookbook_type}/*").map { |dir| [File.basename(dir).to_sym, dir] }.sort.to_h
           end
 
           # Mark a recipe (and its included recipes) as used by a policy
           #
-          # Parameters::
-          # * *cookbook* (Symbol): The cookbook
-          # * *recipe* (Symbol): The recipe
-          # * *used_by_policy* (String): The policy using this recipe
+          # @param cookbook [Symbol] The cookbook
+          # @param recipe [Symbol] The recipe
+          # @param used_by_policy [String] The policy using this recipe
           def mark_recipe_used_by_policy(cookbook, recipe, used_by_policy)
             return if @recipes_tree[cookbook][recipe][:used_by_policies].include?(used_by_policy)
 
@@ -275,11 +261,9 @@ module HybridPlatformsConductor
 
           # Get the list of dependent cookbooks from a cookbook's metadata
           #
-          # Parameters::
-          # * *cookbook_dir* (String): The cookbook directory
-          # * *cookbook* (Symbol): The cookbook name
-          # Result::
-          # * Array<Symbol>: List of dependent cookbooks
+          # @param cookbook_dir [String] The cookbook directory
+          # @param cookbook [Symbol] The cookbook name
+          # @return [Array<Symbol>] List of dependent cookbooks
           def dependent_cookbooks(cookbook_dir, cookbook)
             # Read the metadata file
             dsl_parser = DslParser.new
@@ -292,11 +276,9 @@ module HybridPlatformsConductor
 
           # Get all recipes from all cookbooks that are a metadata dependency from a given cookbook.
           #
-          # Parameters::
-          # * *cookbook_dir* (String): The cookbook directory
-          # * *cookbook* (Symbol): The cookbook name
-          # Result::
-          # * Array< [String, Symbol, Symbol] >: List of tuples [cookbook_dir, cookbook, recipe] used by this recipe
+          # @param cookbook_dir [String] The cookbook directory
+          # @param cookbook [Symbol] The cookbook name
+          # @return [Array<(String, Symbol, Symbol)>] List of tuples [cookbook_dir, cookbook, recipe] used by this recipe
           def all_dependent_recipes(cookbook_dir, cookbook)
             dependent_cookbooks(cookbook_dir, cookbook).map do |dependent_cookbook|
               dependent_cookbook_dir = @platform.known_cookbook_paths.find { |cookbook_path| File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}") }

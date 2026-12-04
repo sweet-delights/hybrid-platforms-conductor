@@ -6,21 +6,19 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       # Return the connector to be tested
       #
-      # Result::
-      # * Connector: Connector to be tested
+      # @return [Connector] Connector to be tested
       def test_connector
         test_actions_executor.connector(:local)
       end
 
       # Get a test platform and the connector prepared the same way Actions Executor does before calling remote_* methods
       #
-      # Parameters::
-      # * *expected_cmds* (Array< [String or Regexp, Proc] >): The expected commands that should be used, and their corresponding mocked code [default: []]
-      # * *expected_stdout* (String): Expected stdout after client code execution [default: '']
-      # * *expected_stderr* (String): Expected stderr after client code execution [default: '']
-      # * *timeout* (Integer or nil): Timeout to prepare the connector for [default: nil]
-      # * *additional_config* (String): Additional config [default: '']
-      # * Proc: Client code to execute testing
+      # @param expected_cmds [Array<(String, Regexp, Proc)>] The expected commands that should be used, and their corresponding mocked code
+      # @param expected_stdout [String] Expected stdout after client code execution
+      # @param expected_stderr [String] Expected stderr after client code execution
+      # @param timeout [Integer, nil] Timeout to prepare the connector for
+      # @param additional_config [String] Additional config
+      # @yield Client code to execute testing
       def with_test_platform_for_remote_testing(
         expected_cmds: [],
         expected_stdout: '',

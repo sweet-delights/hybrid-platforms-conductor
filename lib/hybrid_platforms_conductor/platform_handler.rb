@@ -11,8 +11,7 @@ module HybridPlatformsConductor
 
     # Callback called when a subclass inherits this class.
     #
-    # Parameters::
-    # * *subclass* (Class): The inheriting class
+    # @param subclass [Class] The inheriting class
     def self.inherited(subclass)
       # Make sure we define automatically a helper for such a platform
       mixin = Module.new
@@ -59,16 +58,14 @@ module HybridPlatformsConductor
     # Before deploying, need to set some components in case the plugins need them
     attr_accessor :nodes_handler, :actions_executor
 
-    # Constructor
     #
-    # Parameters::
-    # * *platform_type* (Symbol): Platform type
-    # * *repository_path* (String): Repository path
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
-    # * *name* (String or nil): Platform name, or nil for defaults (based on path or git remote) [default: nil]
+    # @param platform_type [Symbol] Platform type
+    # @param repository_path [String] Repository path
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
+    # @param name [String, nil] Platform name, or nil for defaults (based on path or git remote)
     def initialize(
       platform_type,
       repository_path,
@@ -88,8 +85,7 @@ module HybridPlatformsConductor
 
     # Return the name of the platform
     #
-    # Result::
-    # * String: Name of the platform
+    # @return [String] Name of the platform
     def name
       info[:repo_name]
     end
@@ -97,14 +93,11 @@ module HybridPlatformsConductor
     # Get the list of impacted nodes and services from a files diff.
     # [API] - This is the default implementation, and is meant to be overriden by Platform Handlers.
     #
-    # Parameters::
-    # * *files_diffs* (Hash< String, Hash< Symbol, Object > >): List of diffs info, per file name having a diff. Diffs info have the following properties:
-    #   * *moved_to* (String): The new file path, in case it has been moved [optional]
-    #   * *diff* (String): The diff content
-    # Result::
-    # * Array<String>: The list of nodes impacted by this diff
-    # * Array<String>: The list of services impacted by this diff
-    # * Boolean: Are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+    # @param _files_diffs [Hash{String => Hash{Symbol => Object}}] List of diffs info, per file name having a diff. Diffs info have the following properties:
+    #   - moved_to [String] The new file path, in case it has been moved [optional]
+    #   - diff [String] The diff content
+    #
+    # @return [Array<(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
     def impacts_from(_files_diffs)
       # By default, consider all nodes of the platform are impacted by whatever diff.
       [
@@ -117,22 +110,21 @@ module HybridPlatformsConductor
     # Get some information from this platform.
     # This information identifies the code level that is currently checked out.
     #
-    # Result::
-    # * Hash<Symbol,Object>: Description of this platform:
-    #   * *repo_name* (String): The repository name
-    #   * *commit* (Hash<Symbol,Object>): Information on the checked out Git commit
-    #     * *id* (String): Commit ID
-    #     * *ref* (String): Associated reference
-    #     * *message* (String): Associated message
-    #     * *date* (Time): Commit date in UTC
-    #     * *author* (Hash<Symbol,Object>): Information on the author:
-    #       * *name* (String): Name of the commit author
-    #       * *email* (String): Email of the commit author
-    #  * *status* (Hash<Symbol,Object>): Information on the checked out Git status
-    #    * *changed_files* (Array<String>): List of changed files
-    #    * *added_files* (Array<String>): List of added files
-    #    * *deleted_files* (Array<String>): List of deleted files
-    #    * *untracked_files* (Array<String>): List of untracked files
+    # @return [Hash{Symbol => Object}] Description of this platform:
+    #   - repo_name [String] The repository name
+    #   - commit [Hash{Symbol => Object}] Information on the checked out Git commit
+    #     - id [String] Commit ID
+    #     - ref [String] Associated reference
+    #     - message [String] Associated message
+    #     - date [Time] Commit date in UTC
+    #     - author [Hash{Symbol => Object}] Information on the author:
+    #       - name [String] Name of the commit author
+    #       - email [String] Email of the commit author
+    #   - status [Hash{Symbol => Object}] Information on the checked out Git status
+    #     - changed_files [Array<String>] List of changed files
+    #     - added_files [Array<String>] List of added files
+    #     - deleted_files [Array<String>] List of deleted files
+    #     - untracked_files [Array<String>] List of untracked files
     def info
       # Keep info in a memory cache, so that we don't query git for nothing
       unless defined?(@info)
@@ -185,10 +177,8 @@ module HybridPlatformsConductor
 
     # Order relation
     #
-    # Parameters::
-    # * *other* (Object): Other object to compare to
-    # Result::
-    # * Integer: -1, 0, or +1 depending on whether the receiver is less than, equal to, or greater than the other object
+    # @param other [Object] Other object to compare to
+    # @return [Integer] -1, 0, or +1 depending on whether the receiver is less than, equal to, or greater than the other object
     def <=>(other)
       if other.is_a?(PlatformHandler)
         name <=> other.name

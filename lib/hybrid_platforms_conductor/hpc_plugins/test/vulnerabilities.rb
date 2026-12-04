@@ -11,13 +11,14 @@ module HybridPlatformsConductor
       # Check this by using OVAL files published by vendors.
       # For example, RedHat publishes them here: https://www.redhat.com/security/data/oval/v2/RHEL7/
       # This test uses an oval.json file stored in the OS images folder, having the following structure:
-      # * *urls* (Array<String>): List of URLs pointing to OVAL files [default: []]
-      #     Each URL can be directly an XML file, either raw or compressed with .gz or .bz2.
-      # * *repo_urls* (Array<String>): List of URLs pointing to repositories of OVAL files [default: []]
-      #     The last HTML link of each repo URL is followed until an OVAL file is found.
-      #     Each final OVAL URL can be directly an XML file, either raw or compressed with .gz or .bz2.
-      #     This is useful to follow repository links, such as jFrog or web servers serving common file systems structure storing several versions of the OVAL file.
-      # * *reported_severities* (Array<String> or nil): List of severities to report, if any (use Unknown when the severity is not known), or nil for all [default: nil]
+      #
+      # - urls [Array<String>] List of URLs pointing to OVAL files [default: []]
+      #   Each URL can be directly an XML file, either raw or compressed with .gz or .bz2.
+      # - repo_urls [Array<String>] List of URLs pointing to repositories of OVAL files [default: []]
+      #   The last HTML link of each repo URL is followed until an OVAL file is found.
+      #   Each final OVAL URL can be directly an XML file, either raw or compressed with .gz or .bz2.
+      #   This is useful to follow repository links, such as jFrog or web servers serving common file systems structure storing several versions of the OVAL file.
+      # - reported_severities [Array<String>, nil] List of severities to report, if any (use Unknown when the severity is not known), or nil for all [default: nil]
       class Vulnerabilities < TestOnlyRemoteNode
 
         # Known compression methods, per file extension, and their corresponding uncompress bash script

@@ -6,13 +6,9 @@ module HybridPlatformsConductorTest
 
       # Run an executable and get its output
       #
-      # Parameters::
-      # * *executable* (String): Executable name
-      # * *args* (Array<String>): Arguments to give the executable
-      # Result::
-      # * Integer: Exit code
-      # * String: stdout
-      # * String: stderr
+      # @param executable [String] Executable name
+      # @param args [Array<String>] Arguments to give the executable
+      # @return [Array<(Integer, String, String)>] Exit code, stdout, then stderr
       def run(executable, *args)
         stdout_file = "#{Dir.tmpdir}/hpc_test/run.stdout"
         stderr_file = "#{Dir.tmpdir}/hpc_test/run.stderr"

@@ -6,10 +6,8 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       # Setup a platform for tests
       #
-      # Parameters::
-      # * Proc: Code called when the platform is setup
-      #   * Parameters::
-      #     * *repository* (String): Platform's repository
+      # @yield [repository] Code called when the platform is setup
+      # @yieldparam repository [String] Platform's repository
       def with_test_platform_for_cli
         with_test_platform(
           { nodes: { 'node' => {} } },
@@ -25,8 +23,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       # Return the connector to be tested
       #
-      # Result::
-      # * Connector: Connector to be tested
+      # @return [Connector] Connector to be tested
       def test_connector
         test_actions_executor.connector(:ssh)
       end

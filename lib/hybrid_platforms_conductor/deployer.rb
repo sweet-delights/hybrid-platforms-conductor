@@ -19,34 +19,33 @@ module HybridPlatformsConductor
     # Extend the Config DSL
     module ConfigDSLExtension
 
-      # List of retriable errors. Each info has the following properties:
-      # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by those errors
-      # * *errors_on_stdout* (Array<String or Regexp>): List of errors match (as exact string match or using a regexp) to check against stdout
-      # * *errors_on_stderr* (Array<String or Regexp>): List of errors match (as exact string match or using a regexp) to check against stderr
+      # @return [Array<Hash{Symbol => Object}>] List of retriable errors. Each info has the following properties:
+      #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by those errors
+      #   - errors_on_stdout [Array<String, Regexp>] List of errors match (as exact string match or using a regexp) to check against stdout
+      #   - errors_on_stderr [Array<String, Regexp>] List of errors match (as exact string match or using a regexp) to check against stderr
       attr_reader :retriable_errors
 
-      # List of log plugins. Each info has the following properties:
-      # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule.
-      # * *log_plugins* (Array<Symbol>): List of log plugins to be used to store deployment logs.
-      # Array< Hash<Symbol, Object> >
+      # @return [Array<Hash{Symbol => Object}>] List of log plugins. Each info has the following properties:
+      #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
+      #   - log_plugins [Array<Symbol>] List of log plugins to be used to store deployment logs.
       attr_reader :deployment_logs
 
-      # List of secrets reader plugins. Each info has the following properties:
-      # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule.
-      # * *secrets_readers* (Array<Symbol>): List of log plugins to be used to store deployment logs.
-      # Array< Hash<Symbol, Object> >
+      # @return [Array<Hash{Symbol => Object}>] List of secrets reader plugins. Each info has the following properties:
+      #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
+      #   - secrets_readers [Array<Symbol>] List of log plugins to be used to store deployment logs.
       attr_reader :secrets_readers
 
-      # Integer: Timeout (in seconds) for packaging repositories
+      # @return [Integer] Timeout (in seconds) for packaging repositories
       attr_reader :packaging_timeout_secs
 
       # Mixin initializer
       def init_deployer_config
         @packaging_timeout_secs = 60
         # List of retriable errors. Each info has the following properties:
-        # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by those errors
-        # * *errors_on_stdout* (Array<String or Regexp>): List of errors match (as exact string match or using a regexp) to check against stdout
-        # * *errors_on_stderr* (Array<String or Regexp>): List of errors match (as exact string match or using a regexp) to check against stderr
+        #
+        # - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by those errors
+        # - errors_on_stdout [Array<String, Regexp>] List of errors match (as exact string match or using a regexp) to check against stdout
+        # - errors_on_stderr [Array<String, Regexp>] List of errors match (as exact string match or using a regexp) to check against stderr
         @retriable_errors = []
         @deployment_logs = []
         @secrets_readers = []
@@ -54,16 +53,14 @@ module HybridPlatformsConductor
 
       # Set the packaging timeout
       #
-      # Parameters::
-      # * *packaging_timeout_secs* (Integer): The packaging timeout, in seconds
+      # @param packaging_timeout_secs [Integer] The packaging timeout, in seconds
       def packaging_timeout(packaging_timeout_secs)
         @packaging_timeout_secs = packaging_timeout_secs
       end
 
       # Mark some errors on stdout to be retriable during a deploy
       #
-      # Parameters::
-      # * *errors* (String, Regexp or Array<String or Regexp>): Single (or list of) errors matching pattern (either as exact string match or using a regexp).
+      # @param errors [String, Regexp, Array<String, Regexp>] Single (or list of) errors matching pattern (either as exact string match or using a regexp).
       def retry_deploy_for_errors_on_stdout(errors)
         @retriable_errors << {
           errors_on_stdout: errors.is_a?(Array) ? errors : [errors],
@@ -73,8 +70,7 @@ module HybridPlatformsConductor
 
       # Mark some errors on stderr to be retriable during a deploy
       #
-      # Parameters::
-      # * *errors* (String, Regexp or Array<String or Regexp>): Single (or list of) errors matching pattern (either as exact string match or using a regexp).
+      # @param errors [String, Regexp, Array<String, Regexp>] Single (or list of) errors matching pattern (either as exact string match or using a regexp).
       def retry_deploy_for_errors_on_stderr(errors)
         @retriable_errors << {
           errors_on_stderr: errors.is_a?(Array) ? errors : [errors],
@@ -84,8 +80,7 @@ module HybridPlatformsConductor
 
       # Set the deployment log plugins to be used
       #
-      # Parameters::
-      # * *log_plugins* (Symbol or Array<Symbol>): The list of (or single) log plugins to be used
+      # @param log_plugins [Symbol, Array<Symbol>] The list of (or single) log plugins to be used
       def send_logs_to(*log_plugins)
         @deployment_logs << {
           nodes_selectors_stack: current_nodes_selectors_stack,
@@ -95,8 +90,7 @@ module HybridPlatformsConductor
 
       # Set the secrets readers
       #
-      # Parameters::
-      # * *secrets_readers* (Symbol or Array<Symbol>): The list of (or single) secrets readers plugins to be used
+      # @param secrets_readers [Symbol, Array<Symbol>] The list of (or single) secrets readers plugins to be used
       def read_secrets_from(*secrets_readers)
         @secrets_readers << {
           nodes_selectors_stack: current_nodes_selectors_stack,
@@ -115,7 +109,7 @@ module HybridPlatformsConductor
     attr_accessor :use_why_run
 
     # Timeout (in seconds) to be used for each deployment, or nil for no timeout [default = nil]
-    #   Integer or nil
+    #   Integer, nil
     attr_accessor :timeout
 
     # Concurrent execution of the deployment? [default = false]
@@ -130,16 +124,14 @@ module HybridPlatformsConductor
     #   Integer
     attr_accessor :nbr_retries_on_error
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default: NodesHandler.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used. [default: ActionsExecutor.new]
-    # * *services_handler* (ServicesHandler): Services Handler to be used. [default: ServicesHandler.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
+    # @param nodes_handler [NodesHandler] Nodes handler to be used.
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used.
+    # @param services_handler [ServicesHandler] Services Handler to be used.
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -196,11 +188,10 @@ module HybridPlatformsConductor
 
     # Complete an option parser with options meant to control this Deployer
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
-    # * *parallel_switch* (Boolean): Do we allow parallel execution to be switched? [default = true]
-    # * *why_run_switch* (Boolean): Do we allow the why-run mode to be switched? [default = false]
-    # * *timeout_options* (Boolean): Do we allow timeout options? [default = true]
+    # @param options_parser [OptionParser] The option parser to complete
+    # @param parallel_switch [Boolean] Do we allow parallel execution to be switched?
+    # @param why_run_switch [Boolean] Do we allow the why-run mode to be switched?
+    # @param timeout_options [Boolean] Do we allow timeout options?
     def options_parse(options_parser, parallel_switch: true, why_run_switch: false, timeout_options: true)
       options_parser.separator ''
       options_parser.separator 'Deployer options:'
@@ -244,8 +235,7 @@ module HybridPlatformsConductor
     # When using this method with a secrets Hash, further deployments will not query secrets readers, but will use those secrets directly.
     # Useful to override secrets in test conditions when using dummy secrets for example.
     #
-    # Parameters::
-    # * *secrets* (Hash or nil): Secrets to take into account in place of secrets readers, or nil to cancel a previous overriding and use secrets readers instead.
+    # @param secrets [Hash, nil] Secrets to take into account in place of secrets readers, or nil to cancel a previous overriding and use secrets readers instead.
     def override_secrets(secrets)
       @override_secrets = secrets
     end
@@ -256,13 +246,11 @@ module HybridPlatformsConductor
     # 2. Deploy on the nodes (once per node to be deployed)
     # 3. Save deployment logs (in case of real deployment)
     #
-    # Parameters::
-    # * *nodes_selectors* (Array<Object>): The list of nodes selectors we will deploy to.
-    # Result::
-    # * Hash<String, [Integer or Symbol, String, String]>: Exit status code (or Symbol in case of error or dry run), standard output and error for each node that has been deployed.
+    # @param nodes_selectors [Array<Object>] The list of nodes selectors we will deploy to.
+    # @return [Hash{String => (Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node that has been deployed.
     def deploy_on(*nodes_selectors)
       # Get the sorted list of services to be deployed, per node
-      # Hash<String, Array<String> >
+      # Hash{String => Array<String>}
       services_to_deploy = @nodes_handler.select_nodes(nodes_selectors.flatten).to_h do |node|
         [node, @nodes_handler.get_services_of(node)]
       end
@@ -383,15 +371,13 @@ module HybridPlatformsConductor
 
     # Provision a test instance for a given node.
     #
-    # Parameters::
-    # * *provisioner_id* (Symbol): The provisioner ID to be used
-    # * *node* (String): The node for which we want the image
-    # * *environment* (String): An ID to differentiate different running instances for the same node
-    # * *reuse_instance* (Boolean): Do we reuse an eventual existing instance? [default: false]
-    # * Proc: Code called when the container is ready. The container will be stopped at the end of execution.
-    #   * Parameters::
-    #     * *deployer* (Deployer): A new Deployer configured to override access to the node through the Docker container
-    #     * *instance* (Provisioner): The provisioned instance
+    # @param provisioner_id [Symbol] The provisioner ID to be used
+    # @param node [String] The node for which we want the image
+    # @param environment [String] An ID to differentiate different running instances for the same node
+    # @param reuse_instance [Boolean] Do we reuse an eventual existing instance?
+    # @yield [deployer, instance] Code called when the container is ready. The container will be stopped at the end of execution.
+    # @yieldparam deployer [Deployer] A new Deployer configured to override access to the node through the Docker container
+    # @yieldparam instance [Provisioner] The provisioned instance
     def with_test_provisioned_instance(provisioner_id, node, environment:, reuse_instance: false)
       # Add the user to the environment to better track belongings on shared provisioners
       environment = "#{@cmd_runner.whoami}_#{environment}"
@@ -451,16 +437,14 @@ module HybridPlatformsConductor
 
     # Get deployment info from a list of nodes selectors
     #
-    # Parameters::
-    # * *nodes* (Array<String>): Nodes to get info from
-    # Result::
-    # * Hash<String, Hash<Symbol,Object>: The deployed info, per node name.
-    #   * *error* (String): Error string in case deployment logs could not be retrieved. If set then further properties will be ignored. [optional]
-    #   * *services* (Array<String>): List of services deployed on the node
-    #   * *deployment_info* (Hash<Symbol,Object>): Deployment metadata
-    #   * *exit_status* (Integer or Symbol): Deployment exit status
-    #   * *stdout* (String): Deployment stdout
-    #   * *stderr* (String): Deployment stderr
+    # @param nodes [Array<String>] Nodes to get info from
+    # @return [Hash{String => Hash{Symbol => Object}}] The deployed info, per node name.
+    #   - error [String] Error string in case deployment logs could not be retrieved. If set then further properties will be ignored. [optional]
+    #   - services [Array<String>] List of services deployed on the node
+    #   - deployment_info [Hash{Symbol => Object}] Deployment metadata
+    #   - exit_status [Integer, Symbol] Deployment exit status
+    #   - stdout [String] Deployment stdout
+    #   - stderr [String] Deployment stderr
     def deployment_info_from(*nodes)
       nodes = nodes.flatten
       @actions_executor.max_threads = 64
@@ -490,17 +474,15 @@ module HybridPlatformsConductor
 
     # Parse stdout and stderr of a given deploy run and get the list of tasks with their status
     #
-    # Parameters::
-    # * *node* (String): Node for which this deploy run has been done.
-    # * *stdout* (String): stdout to be parsed.
-    # * *stderr* (String): stderr to be parsed.
-    # Result::
-    # * Array< Hash<Symbol,Object> >: List of task properties. The following properties should be returned, among free ones:
-    #   * *name* (String): Task name
-    #   * *status* (Symbol): Task status. Should be on of:
-    #     * *:changed*: The task has been changed
-    #     * *:identical*: The task has not been changed
-    #   * *diffs* (String): Differences, if any
+    # @param _node [String] Node for which this deploy run has been done.
+    # @param stdout [String] stdout to be parsed.
+    # @param stderr [String] stderr to be parsed.
+    # @return [Array<Hash{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
+    #   - name [String] Task name
+    #   - status [Symbol] Task status. Should be on of:
+    #     - :changed The task has been changed
+    #     - :identical The task has not been changed
+    #   - diffs [String] Differences, if any
     def parse_deploy_output(_node, stdout, stderr)
       @services_handler.parse_deploy_output(stdout, stderr).map { |deploy_info| deploy_info[:tasks] }.flatten
     end
@@ -512,16 +494,14 @@ module HybridPlatformsConductor
     # Get the list of retriable errors a node got from deployment logs.
     # Useful to know if an error is non-deterministic (due to external and temporary factors).
     #
-    # Parameters::
-    # * *node* (String): Node having the error
-    # * *exit_status* (Integer or Symbol): The deployment exit status
-    # * *stdout* (String): Deployment stdout
-    # * *stderr* (String): Deployment stderr
-    # Result::
-    # * Array<String>: List of retriable errors that have been matched
+    # @param node [String] Node having the error
+    # @param _exit_status [Integer, Symbol] The deployment exit status
+    # @param stdout [String] Deployment stdout
+    # @param stderr [String] Deployment stderr
+    # @return [Array<String>] List of retriable errors that have been matched
     def retriable_errors_from(node, _exit_status, stdout, stderr)
       # List of retriable errors for this node, as exact string match or regexps.
-      # Array<String or Regexp>
+      # Array<String, Regexp>
       retriable_errors_on_stdout = []
       retriable_errors_on_stderr = []
       @nodes_handler.select_confs_for_node(node, @config.retriable_errors).each do |retriable_error_info|
@@ -545,10 +525,8 @@ module HybridPlatformsConductor
 
     # Deploy on all the nodes.
     #
-    # Parameters::
-    # * *services* (Hash<String, Array<String>>): List of services to be deployed, per node
-    # Result::
-    # * Hash<String, [Integer or Symbol, String, String]>: Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @param services [Hash{String => Array<String>}] List of services to be deployed, per node
+    # @return [Hash{String => (Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
     def deploy(services)
       # Deploy for real
       @nodes_handler.prefetch_metadata_of services.keys, :image
@@ -640,9 +618,8 @@ module HybridPlatformsConductor
     # Save some deployment logs.
     # It uploads them on the nodes that have been deployed.
     #
-    # Parameters::
-    # * *logs* (Hash<String, [Integer or Symbol, String, String]>): Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
-    # * *services* (Hash<String, Array<String>>): List of services that have been deployed, per node
+    # @param logs [Hash{String => (Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @param services [Hash{String => Array<String>}] List of services that have been deployed, per node
     def save_logs(logs, services)
       section "Saving deployment logs for #{logs.size} nodes" do
         ssh_user = @actions_executor.connector(:ssh).ssh_user
@@ -677,10 +654,8 @@ module HybridPlatformsConductor
 
     # Get the list of log plugins to be used for a given node
     #
-    # Parameters::
-    # * *node* (String): The node for which log plugins are queried
-    # Result::
-    # * Array<Symbol>: The list of log plugins
+    # @param node [String] The node for which log plugins are queried
+    # @return [Array<Symbol>] The list of log plugins
     def log_plugins_for(node)
       node_log_plugins = @nodes_handler.select_confs_for_node(node, @config.deployment_logs).inject([]) do |log_plugins, deployment_logs_info|
         log_plugins + deployment_logs_info[:log_plugins]

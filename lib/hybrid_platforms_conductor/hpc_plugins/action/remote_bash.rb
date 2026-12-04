@@ -13,18 +13,18 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # Parameters::
-        # * *remote_bash* (Array or Object): List of commands (or single command) to be executed. Each command can be the following:
-        #   * String or SecretString: Simple bash command.
-        #   * Hash<Symbol, Object>: Information about the commands to execute. Can have the following properties:
-        #     * *commands* (Array<String or SecretString> or String or SecretString): List of bash commands to execute (can be a single one) [default: ''].
-        #     * *file* (String): Name of file from which commands should be taken [optional].
-        #     * *env* (Hash<String, String or SecretString>): Environment variables to be set before executing those commands [default: {}].
+        # @param remote_bash [Array, Object] List of commands (or single command) to be executed. Each command can be the following:
+        #   - String, SecretString: Simple bash command.
+        #   - Hash{Symbol => Object}: Information about the commands to execute. Can have the following properties:
+        #     - commands [Array<String, SecretString>, String, SecretString] List of bash commands to execute (can be a single one) [default: ''].
+        #     - file [String] Name of file from which commands should be taken [optional].
+        #     - env [Hash{String => String}] Environment variables to be set before executing those commands [default: {}].
         def setup(remote_bash)
           # Normalize the parameters.
-          # Array< Hash<Symbol,Object> >: Simple array of info:
-          # * *commands* (Array<String or SecretString>): List of bash commands to execute.
-          # * *env* (Hash<String, String or SecretString>): Environment variables to be set before executing those commands.
+          # Array<Hash{Symbol => Object}>: Simple array of info:
+          #
+          # - commands [Array<String, SecretString>] List of bash commands to execute.
+          # - env [Hash{String => String}] Environment variables to be set before executing those commands.
           @remote_bash = (remote_bash.is_a?(Array) ? remote_bash : [remote_bash]).map do |cmd_info|
             if cmd_info.is_a?(Hash)
               commands = []
@@ -45,8 +45,7 @@ module HybridPlatformsConductor
 
         # Do we need a connector to execute this action on a node?
         #
-        # Result::
-        # * Boolean: Do we need a connector to execute this action on a node?
+        # @return [Boolean] Do we need a connector to execute this action on a node?
         def need_connector?
           true
         end

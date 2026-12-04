@@ -13,26 +13,22 @@ module HybridPlatformsConductor
           # Array
           attr_reader :calls
 
-          # Constructor
           #
-          # Parameters::
-          # * *calls* (Array): List of calls to complement [default = []]
+          # @param calls [Array] List of calls to complement
           def initialize(calls = [])
             @calls = calls
           end
 
           # Parse a file and get all its DSL calls
           #
-          # Parameters::
-          # * *source* (String): File to parse
+          # @param source [String] File to parse
           def parse(source)
             instance_eval(File.read(source), source)
           end
 
           # Intercept all missing methods
           #
-          # Parameters::
-          # * *method_name* (Symbol): The missing method being called
+          # @param method_name [Symbol] The missing method being called
           def method_missing(method_name, *args, &block)
             sub_calls = []
             @calls << {
@@ -46,9 +42,8 @@ module HybridPlatformsConductor
 
           # Make sure we register the methods we handle in method_missing
           #
-          # Parameters::
-          # * *name* (Symbol): The missing method name
-          # * *include_private* (Boolean): Should we include private methods in the search?
+          # @param _name [Symbol] The missing method name
+          # @param _include_private [Boolean] Should we include private methods in the search?
           def respond_to_missing?(_name, _include_private)
             true
           end

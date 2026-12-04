@@ -11,28 +11,27 @@ module HybridPlatformsConductor
       # It should always inherit from Tests::Test.
       #
       # A test plugin can define 1 or several test methods, whose name will drive the way the test is run:
-      # * test: Global test run once.
-      # * test_for_platform: Platform-specific test run once per platform.
-      # * test_for_node: Node-specific test run once per node.
-      # * test_on_node: Node-specific test that test some SSH command execution directly on the node.
-      # * test_on_check_node: Node-specific test that test the result of a why-run deployment on the node.
-      # * self.only_on_platforms: Give a list of the platform types this test is supposed to run on. If nil, it means all.
-      # * self.only_on_nodes: Give a list of the node names this test is supposed to run on. If nil, it means all.
       #
-      # In all instance methods of a test plugin, the following variables are accessible:
-      # * @nodes_handler (NodesHandler): Nodes handler used to access information about the platforms
-      # * @deployer (Deployer): Deployer used to deploy or check on the platforms
-      # In all instance methods of a test plugin, the following methods can be used for assertions (see their description in the file test.rb):
-      # * assert_equal(tested_object, expected_object, error_msg): Check equality between 2 objects and logs an error in case of mismatch.
-      # * assert_match(tested_object, expected_object, error_msg): Check string Regexp matching and logs an error in case of mismatch.
-      # * error(message): Log an error.
+      # - test: Global test run once.
+      # - test_for_platform: Platform-specific test run once per platform.
+      # - test_for_node: Node-specific test run once per node.
+      # - test_on_node: Node-specific test that test some SSH command execution directly on the node.
+      # - test_on_check_node: Node-specific test that test the result of a why-run deployment on the node.
+      # - self.only_on_platforms: Give a list of the platform types this test is supposed to run on. If nil, it means all.
+      # - self.only_on_nodes: Give a list of the node names this test is supposed to run on. If nil, it means all.
+      #   In all instance methods of a test plugin, the following variables are accessible:
+      # - @nodes_handler [NodesHandler] Nodes handler used to access information about the platforms
+      # - @deployer [Deployer] Deployer used to deploy or check on the platforms
+      #   In all instance methods of a test plugin, the following methods can be used for assertions (see their description in the file test.rb):
+      # - assert_equal(tested_object, expected_object, error_msg): Check equality between 2 objects and logs an error in case of mismatch.
+      # - assert_match(tested_object, expected_object, error_msg): Check string Regexp matching and logs an error in case of mismatch.
+      # - error(message): Log an error.
       class MyTestPlugin < HybridPlatformsConductor::Test
 
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           true
         end
@@ -78,17 +77,15 @@ module HybridPlatformsConductor
         # Instead of executing the SSH commands directly on each node for each test, this method returns the list of commands to run and the test framework then groups them in 1 SSH connection.
         # [API] - @node can be used to adapt the command with the node.
         #
-        # Result::
-        # * Hash<String,Object>: For each command to execute, information regarding the assertion.
-        #   * Values can be:
-        #     * Proc: The code block making the test given the stdout of the command. Here is the Proc description:
-        #       * Parameters::
-        #         * *stdout* (Array<String>): List of lines of the stdout of the command.
-        #         * *stderr* (Array<String>): List of lines of the stderr of the command.
-        #         * *return_code* (Integer): The return code of the command.
-        #     * Hash<Symbol,Object>: More complete information, that can contain the following keys:
-        #       * *validator* (Proc): The proc containing the assertions to perform (as described above). This key is mandatory.
-        #       * *timeout* (Integer): Timeout to wait for this command to execute.
+        # @return [Hash{String => Object}] For each command to execute, information regarding the assertion.
+        #   - Values can be:
+        #     - Proc: The code block making the test given the stdout of the command. Here is the Proc description (see its `#call` signature):
+        #       - Param stdout [Array<String>] List of lines of the stdout of the command.
+        #       - Param stderr [Array<String>] List of lines of the stderr of the command.
+        #       - Param return_code [Integer] The return code of the command.
+        #     - Hash{Symbol => Object}: More complete information, that can contain the following keys:
+        #       - validator [Proc] The proc containing the assertions to perform (as described above). This key is mandatory. (see its `#call` signature):
+        #       - timeout [Integer] Timeout to wait for this command to execute.
         def test_on_node
           # If this method is defined, it will be used to execute SSH commands on each node that is being tested.
           # For each SSH command, a validator code block will be called with the stdout of the command run remotely on the node.
@@ -109,10 +106,9 @@ module HybridPlatformsConductor
         # Perform some testing on the check-node output.
         # [API] - @node can be used to know for which node the test is being run.
         #
-        # Parameters::
-        # * *stdout* (String): The check-node output
-        # * *stderr* (String): The check-node standard error
-        # * *exit_status* (Integer): The check-node exit status
+        # @param stdout [String] The check-node output
+        # @param stderr [String] The check-node standard error
+        # @param exit_status [Integer] The check-node exit status
         def test_on_check_node(stdout, stderr, exit_status)
           # If this method is defined, the tests runner will execute a why-run deploy on the node and call this method to have assertions on the stdout of the why-run deploy.
           assert_match stdout.split("\n").last, /Success/, 'check-node did not end correctly'
@@ -120,16 +116,14 @@ module HybridPlatformsConductor
 
         # Limit the list of platform types for these tests.
         #
-        # Result::
-        # * Array<Symbol> or nil: List of platform types allowed for this test, or nil for all
+        # @return [Array<Symbol>, nil] List of platform types allowed for this test, or nil for all
         def self.only_on_platforms
           [:chef]
         end
 
         # Limit the list of nodes for these tests.
         #
-        # Result::
-        # * Array<String or Regex> or nil: List of nodes allowed for this test, or nil for all. Regular expressions matching node names can also be used.
+        # @return [Array<String, Regex>, nil] List of nodes allowed for this test, or nil for all. Regular expressions matching node names can also be used.
         def self.only_on_nodes
           [/^xaehpc.+/, 'project-pinger']
         end

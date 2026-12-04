@@ -11,38 +11,38 @@ class ProxmoxWaiter
 
   # Integer: Timeout in seconds to get the futex
   # Take into account that some processes can be lengthy while the futex is taken:
-  # * POST/DELETE operations in the Proxmox API requires tasks to be performed which can take a few seconds, depending on the load.
-  # * Proxmox API sometimes fails to respond when containers are being locked temporarily (we have a 30 secs timeout for each one).
+  #
+  # - POST/DELETE operations in the Proxmox API requires tasks to be performed which can take a few seconds, depending on the load.
+  # - Proxmox API sometimes fails to respond when containers are being locked temporarily (we have a 30 secs timeout for each one).
   FUTEX_TIMEOUT = 600
 
   # Integer: Maximum timeout in seconds before retrying getting the Futex when we are not first in the queue (a rand will be applied to it)
   RETRY_QUEUE_WAIT = 30
 
-  # Constructor
   #
-  # Parameters::
-  # * *config_file* (String): Path to a JSON file containing a configuration for ProxmoxWaiter.
+  # @param config_file [String] Path to a JSON file containing a configuration for ProxmoxWaiter.
   #   Here is the file structure:
-  #   * *proxmox_api_url* (String): Proxmox API URL.
-  #   * *futex_file* (String): Path to the file serving as a futex.
-  #   * *logs_dir* (String): Path to the directory containing logs [default: '.']
-  #   * *api_max_retries* (Integer): Max number of API retries
-  #   * *api_wait_between_retries_secs* (Integer): Number of seconds to wait between API retries
-  #   * *pve_nodes* (Array<String>): List of PVE nodes allowed to spawn new containers [default: all]
-  #   * *vm_ips_list* (Array<String>): The list of IPs that are available for the Proxomx containers.
-  #   * *vm_ids_range* ([Integer, Integer]): Minimum and maximum reservable VM ID
-  #   * *coeff_ram_consumption* (Integer): Importance coefficient to assign to the RAM consumption when selecting available PVE nodes
-  #   * *coeff_disk_consumption* (Integer): Importance coefficient to assign to the disk consumption when selecting available PVE nodes
-  #   * *expiration_period_secs* (Integer): Number of seconds defining the expiration period
-  #   * *expire_stopped_vm_timeout_secs* (Integer): Number of seconds before defining stopped VMs as expired
-  #   * *limits* (Hash): Limits to be taken into account while reserving resources. Each property is optional and no property means no limit.
-  #     * *nbr_vms_max* (Integer): Max number of VMs we can reserve.
-  #     * *cpu_loads_thresholds* ([Float, Float, Float]): CPU load thresholds from which a PVE node should not be used (as soon as 1 of the value is greater than 1 of those thresholds, discard the node).
-  #     * *ram_percent_used_max* (Float): Max percentage (between 0 and 1) of RAM that can be reserved on a PVE node.
-  #     * *disk_percent_used_max* (Float): Max percentage (between 0 and 1) of disk that can be reserved on a PVE node.
-  # * *proxmox_user* (String): Proxmox user to be used to connect to the API.
-  # * *proxmox_password* (String): Proxmox password to be used to connect to the API.
-  # * *proxmox_realm* (String): Proxmox realm to be used to connect to the API.
+  #   - proxmox_api_url [String] Proxmox API URL.
+  #   - futex_file [String] Path to the file serving as a futex.
+  #   - logs_dir [String] Path to the directory containing logs [default: '.']
+  #   - api_max_retries [Integer] Max number of API retries
+  #   - api_wait_between_retries_secs [Integer] Number of seconds to wait between API retries
+  #   - pve_nodes [Array<String>] List of PVE nodes allowed to spawn new containers [default: all]
+  #   - vm_ips_list [Array<String>] The list of IPs that are available for the Proxomx containers.
+  #   - vm_ids_range [(Integer, Integer)] Minimum and maximum reservable VM ID
+  #   - coeff_ram_consumption [Integer] Importance coefficient to assign to the RAM consumption when selecting available PVE nodes
+  #   - coeff_disk_consumption [Integer] Importance coefficient to assign to the disk consumption when selecting available PVE nodes
+  #   - expiration_period_secs [Integer] Number of seconds defining the expiration period
+  #   - expire_stopped_vm_timeout_secs [Integer] Number of seconds before defining stopped VMs as expired
+  #   - limits [Hash] Limits to be taken into account while reserving resources. Each property is optional and no property means no limit.
+  #     - nbr_vms_max [Integer] Max number of VMs we can reserve.
+  #     - cpu_loads_thresholds [(Float, Float, Float)] CPU load thresholds from which a PVE node should not be used (as soon as 1 of the value is greater than 1 of those thresholds, discard the node).
+  #     - ram_percent_used_max [Float] Max percentage (between 0 and 1) of RAM that can be reserved on a PVE node.
+  #     - disk_percent_used_max [Float] Max percentage (between 0 and 1) of disk that can be reserved on a PVE node.
+  #
+  # @param proxmox_user [String] Proxmox user to be used to connect to the API.
+  # @param proxmox_password [String] Proxmox password to be used to connect to the API.
+  # @param proxmox_realm [String] Proxmox realm to be used to connect to the API.
   def initialize(config_file, proxmox_user, proxmox_password, proxmox_realm)
     @config = JSON.parse(File.read(config_file))
     @proxmox_user = proxmox_user
@@ -51,8 +51,7 @@ class ProxmoxWaiter
     # Keep a memory of non-debug stopped containers, so that we can guess if they are expired or not after some time.
     # Time when we noticed a given container is stopped, per creation date, per VM ID, per PVE node
     # We add the creation date as a VM ID can be reused (with a different creation date) and we want to make sure we don't think a newly created VM is here for longer that it should.
-    # Hash< String,   Hash< Integer, Hash< String,        Time                 > > >
-    # Hash< pve_node, Hash< vm_id,   Hash< creation_date, time_seen_as_stopped > > >
+    # Hash{String => Hash{Integer => Hash{String => Time}}}
     @non_debug_stopped_containers = {}
     @log_file = "#{@config['logs_dir'] || '.'}/proxmox_waiter_#{Time.now.utc.strftime('%Y%m%d%H%M%S')}_pid_#{Process.pid}_#{File.basename(config_file, '.json')}.log"
     FileUtils.mkdir_p File.dirname(@log_file)
@@ -61,19 +60,17 @@ class ProxmoxWaiter
   # Reserve resources for a new container.
   # Check resources availability.
   #
-  # Parameters::
-  # * *vm_info* (Hash<String,Object>): The VM info to be created, using the same properties as LXC container creation through Proxmox API.
-  # Result::
-  # * Hash<Symbol, Object> or Symbol: Reserved resource info, or Symbol in case of error.
+  # @param vm_info [Hash{String => Object}] The VM info to be created, using the same properties as LXC container creation through Proxmox API.
+  # @return [Hash{Symbol => Object}, Symbol] Reserved resource info, or Symbol in case of error.
   #   The following properties are set as resource info:
-  #   * *pve_node* (String): Node on which the container has been created.
-  #   * *vm_id* (Integer): The VM ID
-  #   * *vm_ip* (String): The VM IP
-  #   Possible error codes returned are:
-  #   * *not_enough_resources*: There is no available free resources to be reserved
-  #   * *no_available_ip*: There is no available IP to be reserved
-  #   * *no_available_vm_id*: There is no available VM ID to be reserved
-  #   * *exceeded_number_of_vms*: There is already too many VMs running
+  #   - pve_node [String] Node on which the container has been created.
+  #   - vm_id [Integer] The VM ID
+  #   - vm_ip [String] The VM IP
+  #     Possible error codes returned are:
+  #   - not_enough_resources There is no available free resources to be reserved
+  #   - no_available_ip There is no available IP to be reserved
+  #   - no_available_vm_id There is no available VM ID to be reserved
+  #   - exceeded_number_of_vms There is already too many VMs running
   def create(vm_info)
     log "Ask to create #{vm_info}"
     # Extract the required resources from the desired VM info
@@ -84,10 +81,11 @@ class ProxmoxWaiter
     start do
       pve_node_scores = pve_scores_for(nbr_cpus, ram_mb, disk_gb)
       # Check if we are not exceeding hard-limits:
-      # * the number of vms to be created
-      # * the free IPs
-      # * the free VM IDs
-      # In such case, even when free resources on PVE nodes are enough to host the new container, we still need to clean-up before.
+      #
+      # - the number of vms to be created
+      # - the free IPs
+      # - the free VM IDs
+      #   In such case, even when free resources on PVE nodes are enough to host the new container, we still need to clean-up before.
       nbr_vms = nbr_vms_handled_by_us
       if nbr_vms >= @config['limits']['nbr_vms_max'] || free_ips.empty? || free_vm_ids.empty?
         log 'Hitting at least 1 hard-limit. Check if we can destroy expired containers.'
@@ -183,17 +181,15 @@ class ProxmoxWaiter
 
   # Destroy a VM.
   #
-  # Parameters::
-  # * *vm_info* (Hash<String,Object>): The VM info to be destroyed:
-  #   * *vm_id* (Integer): The VM ID
-  #   * *node* (String): The node for which this VM has been created
-  #   * *environment* (String): The environment for which this VM has been created
-  # Result::
-  # * Hash<Symbol, Object> or Symbol: Released resource info, or Symbol in case of error.
+  # @param vm_info [Hash{String => Object}] The VM info to be destroyed:
+  #   - vm_id [Integer] The VM ID
+  #   - node [String] The node for which this VM has been created
+  #   - environment [String] The environment for which this VM has been created
+  #
+  # @return [Hash{Symbol => Object}, Symbol] Released resource info, or Symbol in case of error.
   #   The following properties are set as resource info:
-  #   * *pve_node* (String): Node on which the container has been released (if found).
-  #   Possible error codes returned are:
-  #   None
+  #   - pve_node [String] Node on which the container has been released (if found).
+  #     Possible error codes returned are:
   def destroy(vm_info)
     log "Ask to destroy #{vm_info}"
     found_pve_node = nil
@@ -230,8 +226,7 @@ class ProxmoxWaiter
 
   # Log a message to stdout and in the log file
   #
-  # Parameters::
-  # * *msg* (String): Message to log
+  # @param msg [String] Message to log
   def log(msg)
     puts msg
     File.open(@log_file, 'a') { |f| f.puts "[ #{Time.now.utc.strftime('%F %T.%L')} ] - [ PID #{Process.pid} ] - #{msg}" }
@@ -240,28 +235,24 @@ class ProxmoxWaiter
   # Get the access queue from a file.
   # Handle the case of missing file.
   #
-  # Parameters::
-  # * *queue_file* (String): The file holding the queue
-  # Result::
-  # * Array<Integer>: PIDs queue
+  # @param queue_file [String] The file holding the queue
+  # @return [Array<Integer>] PIDs queue
   def read_access_queue(queue_file)
     (File.exist?(queue_file) ? File.read(queue_file).split("\n").map { |line| Integer(line) } : [])
   end
 
   # Write the access queue to a file.
   #
-  # Parameters::
-  # * *queue_file* (String): The file holding the queue
-  # * *access_queue* (Array<Integer>): PIDs queue
+  # @param queue_file [String] The file holding the queue
+  # @param access_queue [Array<Integer>] PIDs queue
   def write_access_queue(queue_file, access_queue)
     File.write(queue_file, access_queue.join("\n"))
   end
 
   # Get an exclusive (based on PID) access using a futex-protected queue
   #
-  # Parameters::
-  # * *futex_file* (String): Name of the file to be used as a futex
-  # * Prox: Code called with access authorized
+  # @param futex_file [String] Name of the file to be used as a futex
+  # @yield Code called with access authorized
   def with_futex_queue_access_on(futex_file)
     pid = Process.pid
     queue_futex_file = "#{futex_file}.queue"
@@ -315,11 +306,10 @@ class ProxmoxWaiter
   # Grab the lock to start a new atomic session.
   # Make sure the lock is released at the end of the session.
   #
-  # Parameters::
-  # * Proc: Client code with the session started.
+  # @yield [@expiration_date, @proxmox] Client code with the session started.
   #   The following instance variables are set:
-  #   * *@expiration_date* (Time): The expiration date to be considered when selecting expired VMs
-  #   * *@proxmox* (Proxmox): The Proxmox instance
+  # @yieldparam @expiration_date [Time] The expiration date to be considered when selecting expired VMs
+  # @yieldparam @proxmox [Proxmox] The Proxmox instance
   def start
     with_futex_queue_access_on(@config['futex_file']) do
       # Connect to Proxmox's API
@@ -361,15 +351,13 @@ class ProxmoxWaiter
   # The score uses coefficients as to better weigh some criterias more than others (all configured in the config file).
   # 2 scores are gathered: 1 with the current PVE node's VMs, and 1 with the node having expired VMs removed.
   # If a score is nil, it means the node can't be used (for example when a hard limit has been hit).
-  # Prerequisites:
-  # * This method should be called in a #start block
   #
-  # Parameters::
-  # * *nbr_cpus* (Integer): Wanted CPUs
-  # * *ram_mb* (Integer): Wanted MB of RAM
-  # * *disk_gb* (Integer): Wanted GB of disk
-  # Result::
-  # * Hash<String, [Float or nil, Float or nil]>: The set of 2 scores, per PVE node name
+  # - This method should be called in a #start block
+  #
+  # @param _nbr_cpus [Integer] Wanted CPUs
+  # @param ram_mb [Integer] Wanted MB of RAM
+  # @param disk_gb [Integer] Wanted GB of disk
+  # @return [Hash{String => (Float, Float)}] The set of 2 scores, per PVE node name
   def pve_scores_for(_nbr_cpus, ram_mb, disk_gb)
     @config['pve_nodes'].to_h do |pve_node|
       # Get some resource usages stats from the node directly
@@ -436,11 +424,9 @@ class ProxmoxWaiter
 
   # Is a given VM expired?
   #
-  # Parameters::
-  # * *pve_node* (String): The PVE node hosting this VM
-  # * *vm_id* (Integer): The VM ID
-  # Result::
-  # * Boolean: Is the given VM expired?
+  # @param pve_node [String] The PVE node hosting this VM
+  # @param vm_id [Integer] The VM ID
+  # @return [Boolean] Is the given VM expired?
   def vm_expired?(pve_node, vm_id)
     if vm_id.between?(*@config['vm_ids_range'])
       # Get its reservation date from the notes
@@ -487,11 +473,9 @@ class ProxmoxWaiter
   # Get the metadata we associate to VMs.
   # It can be empty if no metadata found.
   #
-  # Parameters::
-  # * *pve_node* (String): The PVE node hosting this VM
-  # * *vm_id* (Integer): The VM ID
-  # Result::
-  # * Hash<Symbol, String>: The metadata
+  # @param pve_node [String] The PVE node hosting this VM
+  # @param vm_id [Integer] The VM ID
+  # @return [Hash{Symbol => String}] The metadata
   def vm_metadata(pve_node, vm_id)
     lxc_config = api_get("nodes/#{pve_node}/lxc/#{vm_id}/config")
     vm_description_lines = (lxc_config['description'] || '').split("\n")
@@ -508,8 +492,7 @@ class ProxmoxWaiter
 
   # Count the number of VMs handled by us currently existing.
   #
-  # Result::
-  # * Integer: Number of VMs handled by us
+  # @return [Integer] Number of VMs handled by us
   def nbr_vms_handled_by_us
     @config['pve_nodes'].map do |pve_node|
       api_get("nodes/#{pve_node}/lxc").select { |lxc_info| Integer(lxc_info['vmid']).between?(*@config['vm_ids_range']) }.size
@@ -517,19 +500,17 @@ class ProxmoxWaiter
   end
 
   # Reserve resources for a new container on a PVE node, and assign a new VM ID and IP to it.
-  # Prerequisites:
-  # * This method should be called in a #start block
   #
-  # Parameters::
-  # * *pve_node* (String): Node on which we reserve the resources.
-  # * *nbr_cpus* (Integer): Wanted CPUs
-  # * *ram_mb* (Integer): Wanted MB of RAM
-  # * *disk_gb* (Integer): Wanted GB of disk
-  # Result::
-  # * [Integer, String] or Symbol: Reserved resource info ([vm_id, ip]), or Symbol in case of error.
+  # - This method should be called in a #start block
+  #
+  # @param pve_node [String] Node on which we reserve the resources.
+  # @param _nbr_cpus [Integer] Wanted CPUs
+  # @param _ram_mb [Integer] Wanted MB of RAM
+  # @param _disk_gb [Integer] Wanted GB of disk
+  # @return [(Integer, String), Symbol] Reserved resource info ([vm_id, ip]), or Symbol in case of error.
   #   Possible error codes returned are:
-  #   * *no_available_ip*: There is no available IP to be reserved
-  #   * *no_available_vm_id*: There is no available VM ID to be reserved
+  #   - no_available_ip There is no available IP to be reserved
+  #   - no_available_vm_id There is no available VM ID to be reserved
   def reserve_on(pve_node, _nbr_cpus, _ram_mb, _disk_gb)
     # We select a new VM ID and VM IP.
     selected_vm_ip = free_ips.first
@@ -552,8 +533,7 @@ class ProxmoxWaiter
   # Destroy expired VMs on a PVE node.
   # Only consider VMs that fall in the config VM ID range and are expired.
   #
-  # Parameters::
-  # * *pve_node* (String): PVE node to delete expired VMs from.
+  # @param pve_node [String] PVE node to delete expired VMs from.
   def destroy_expired_vms_on(pve_node)
     api_get("nodes/#{pve_node}/lxc").each do |lxc_info|
       vm_id = Integer(lxc_info['vmid'])
@@ -567,9 +547,8 @@ class ProxmoxWaiter
   # Destroy a VM on a PVE node.
   # Stop it if needed before destroy.
   #
-  # Parameters::
-  # * *pve_node* (String): PVE node hosting the VM
-  # * *vm_id* (Integer): The VM ID to destroy
+  # @param pve_node [String] PVE node hosting the VM
+  # @param vm_id [Integer] The VM ID to destroy
   def destroy_vm_on(pve_node, vm_id)
     if vm_state(pve_node, vm_id) == 'running'
       log "[ #{pve_node}/#{vm_id} ] - Stop LXC container"
@@ -581,8 +560,7 @@ class ProxmoxWaiter
 
   # Return the list of available IPs
   #
-  # Result::
-  # * Array<String>: List of available IPs
+  # @return [Array<String>] List of available IPs
   def free_ips
     # Consider all nodes and all IPs to ensure we won't create any conflict, even outside our allowed range
     @config['vm_ips_list'] -
@@ -596,8 +574,7 @@ class ProxmoxWaiter
 
   # Return the list of available VM IDs
   #
-  # Result::
-  # * Array<Integer>: List of available VM IDs
+  # @return [Array<Integer>] List of available VM IDs
   def free_vm_ids
     vm_ids = Range.new(*@config['vm_ids_range']).to_a -
       api_get('nodes').map do |pve_node_info|
@@ -621,8 +598,7 @@ class ProxmoxWaiter
 
   # Return the list of VM IDs present in cgroups
   #
-  # Result::
-  # * Array<String>: List of VM IDs as strings (as some are not Integers like '1010-1')
+  # @return [Array<String>] List of VM IDs as strings (as some are not Integers like '1010-1')
   def vm_ids_in_cgroups
     Dir.glob('/sys/fs/cgroup/*/lxc/*').map do |file|
       basename = File.basename(file)
@@ -632,9 +608,8 @@ class ProxmoxWaiter
 
   # Wait for a given Proxmox task completion
   #
-  # Parameters::
-  # * *pve_node* (String): The PVE node on which the task is run
-  # * *task* (String): The task ID
+  # @param pve_node [String] The PVE node on which the task is run
+  # @param task [String] The task ID
   def wait_for_proxmox_task(pve_node, task)
     raise "Invalid task: #{task}" if task[0..3] == 'NOK:'
 
@@ -647,11 +622,9 @@ class ProxmoxWaiter
 
   # Get task status
   #
-  # Parameters::
-  # * *pve_node* (String): Node on which the task status is to be queried
-  # * *task* (String): Task ID to query
-  # Result::
-  # * String: The task status
+  # @param pve_node [String] Node on which the task status is to be queried
+  # @param task [String] Task ID to query
+  # @return [String] The task status
   def task_status(pve_node, task)
     status_info = @proxmox.get("nodes/#{pve_node}/tasks/#{task}/status")
     "#{status_info['status']}#{":#{status_info['exitstatus']}" if status_info['exitstatus']}"
@@ -661,10 +634,8 @@ class ProxmoxWaiter
   # Keep a cache of it, whose lifespan is this ProxmoxWaiter instance.
   # Have a retry mechanism to make sure eventual non-deterministic 5xx errors are not an issue.
   #
-  # Parameters::
-  # * *path* (String): API path to query
-  # Result::
-  # * Object: The API response
+  # @param path [String] API path to query
+  # @return [Object] The API response
   def api_get(path)
     unless @gets_cache.key?(path)
       idx_try = 0
@@ -685,11 +656,9 @@ class ProxmoxWaiter
 
   # Get the state of a VM
   #
-  # Parameters::
-  # * *pve_node* (String): The PVE node having the container
-  # * *vm_id* (Integer): The VM ID
-  # Result::
-  # * String: The state
+  # @param pve_node [String] The PVE node having the container
+  # @param vm_id [Integer] The VM ID
+  # @return [String] The state
   def vm_state(pve_node, vm_id)
     api_get("nodes/#{pve_node}/lxc/#{vm_id}/status/current")['status']
   end
@@ -700,11 +669,9 @@ class ProxmoxWaiter
 
   # Get the IP address of a given LXC container
   #
-  # Parameters::
-  # * *pve_node* (String): The PVE node having the container
-  # * *vm_id* (Integer): The VM ID
-  # Result::
-  # * String or nil: The corresponding IP address, or nil if not found (could be that the container has disappeared, as this method is used also for containers not part of our sync node)
+  # @param pve_node [String] The PVE node having the container
+  # @param vm_id [Integer] The VM ID
+  # @return [String, nil] The corresponding IP address, or nil if not found (could be that the container has disappeared, as this method is used also for containers not part of our sync node)
   def ip_of(pve_node, vm_id)
     ip_found = nil
     config_path = "nodes/#{pve_node}/lxc/#{vm_id}/config"

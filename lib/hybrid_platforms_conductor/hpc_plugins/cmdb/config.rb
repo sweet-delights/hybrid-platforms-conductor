@@ -10,10 +10,9 @@ module HybridPlatformsConductor
         # Extend the Config DSL
         module ConfigDSLExtension
 
-          # List of metadata to be set. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule.
-          # * *metadata* (Hash<Symbol,Object>): Metadata to associate to the nodes.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of metadata to be set. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
+          #   - metadata [Hash{Symbol => Object}] Metadata to associate to the nodes.
           attr_reader :nodes_metadata
 
           # Mixin initializer
@@ -25,8 +24,7 @@ module HybridPlatformsConductor
           # rubocop:disable Naming/AccessorMethodName
           # Set metadata associated to the nodes
           #
-          # Parameters::
-          # * *metadata* (Hash<Symbol,Object>): Metadata to associate to the nodes.
+          # @param metadata [Hash{Symbol => Object}] Metadata to associate to the nodes.
           def set_metadata(metadata)
             @nodes_metadata << {
               metadata: metadata,
@@ -52,12 +50,10 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Hash<Symbol,Object> >: The corresponding properties, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param nodes [Array<String>] The nodes to lookup the property for.
+        # @param _metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Hash{Symbol => Object}}] The corresponding properties, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_others(nodes, _metadata)
           # Keep metadata values in a cache, per node
           @cached_metadata = {} unless defined?(@cached_metadata)

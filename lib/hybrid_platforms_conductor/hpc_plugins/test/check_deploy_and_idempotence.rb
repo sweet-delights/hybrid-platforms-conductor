@@ -9,13 +9,14 @@ module HybridPlatformsConductor
     module Test
 
       # Test that combines the following tests in just 1 test to avoid spawning several Docker containers:
-      # * check_from_scratch
-      # * deploy_from_scratch
-      # * deploy_removes_root_access
-      # * idempotence
-      # Especially useful if your tests run in an environment having limited Docker resources.
-      # This tests uses the testadmin user access once deployed.
-      # Don't forget to add the testadmin private key in your SSH agent if you run this test locally.
+      #
+      # - check_from_scratch
+      # - deploy_from_scratch
+      # - deploy_removes_root_access
+      # - idempotence
+      #   Especially useful if your tests run in an environment having limited Docker resources.
+      #   This tests uses the testadmin user access once deployed.
+      #   Don't forget to add the testadmin private key in your SSH agent if you run this test locally.
       class CheckDeployAndIdempotence < TestByService
 
         extend_config_dsl_with CommonConfigDsl::IdempotenceTests, :init_idempotence_tests

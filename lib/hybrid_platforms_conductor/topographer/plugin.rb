@@ -5,10 +5,8 @@ module HybridPlatformsConductor
     # Base class of any topographer plugin
     class Plugin
 
-      # Constructor
       #
-      # Parameters::
-      # * *topographer* (Topographer): Topographer instance containing the graph to be output
+      # @param topographer [Topographer] Topographer instance containing the graph to be output
       def initialize(topographer)
         @topographer = topographer
       end

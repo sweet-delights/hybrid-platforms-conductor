@@ -9,14 +9,12 @@ module HybridPlatformsConductor
       # Get secrets from the command-line
       class Cli < HybridPlatformsConductor::SecretsReader
 
-        # Constructor
         #
-        # Parameters::
-        # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-        # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-        # * *config* (Config): Config to be used. [default: Config.new]
-        # * *cmd_runner* (CmdRunner): CmdRunner to be used. [default: CmdRunner.new]
-        # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default: NodesHandler.new]
+        # @param logger [Logger] Logger to be used
+        # @param logger_stderr [Logger] Logger to be used for stderr
+        # @param config [Config] Config to be used.
+        # @param cmd_runner [CmdRunner] CmdRunner to be used.
+        # @param nodes_handler [NodesHandler] Nodes handler to be used.
         def initialize(
           logger: Logger.new($stdout),
           logger_stderr: Logger.new($stderr),
@@ -31,8 +29,7 @@ module HybridPlatformsConductor
         # Complete an option parser with options meant to control this secrets reader
         # [API] - This method is optional
         #
-        # Parameters::
-        # * *options_parser* (OptionParser): The option parser to complete
+        # @param options_parser [OptionParser] The option parser to complete
         def options_parse(options_parser)
           options_parser.on('-e', '--secrets JSON_FILE', 'Specify a secrets location from a local JSON file. Can be specified several times.') do |file|
             @secrets_files << file
@@ -42,15 +39,14 @@ module HybridPlatformsConductor
         # Return secrets for a given service to be deployed on a node.
         # [API] - This method is mandatory
         # [API] - The following API components are accessible:
-        # * *@config* (Config): Main configuration API.
-        # * *@cmd_runner* (CmdRunner): Command Runner API.
-        # * *@nodes_handler* (NodesHandler): Nodes handler API.
         #
-        # Parameters::
-        # * *node* (String): Node to be deployed
-        # * *service* (String): Service to be deployed
-        # Result::
-        # * Hash: The secrets
+        # - @config [Config] Main configuration API.
+        # - @cmd_runner [CmdRunner] Command Runner API.
+        # - @nodes_handler [NodesHandler] Nodes handler API.
+        #
+        # @param _node [String] Node to be deployed
+        # @param _service [String] Service to be deployed
+        # @return [Hash] The secrets
         def secrets_for(_node, _service)
           # As we are dealing with global secrets, cache the reading for performance between nodes and services.
           unless defined?(@secrets)

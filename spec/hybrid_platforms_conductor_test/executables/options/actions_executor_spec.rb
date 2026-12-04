@@ -2,10 +2,8 @@ describe 'executables\' Actions Executor options' do
 
   # Setup a platform for tests
   #
-  # Parameters::
-  # * *block* (Proc): Code called when the platform is setup
-  #   * Parameters::
-  #     * *repository* (String): Platform's repository
+  # @yield [repository] Code called when the platform is setup
+  # @yieldparam repository [String] Platform's repository
   def with_test_platform_for_actions_executor_options(&)
     with_test_platform({ nodes: { 'node' => {} } }, &)
   end

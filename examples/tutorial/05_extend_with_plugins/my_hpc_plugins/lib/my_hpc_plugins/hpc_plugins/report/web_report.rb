@@ -12,8 +12,7 @@ module MyHpcPlugins
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<Symbol>: List of supported locales
+        # @return [Array<Symbol>] List of supported locales
         def self.supported_locales
           # This method has to publish the list of translations it accepts.
           [:en]
@@ -22,9 +21,8 @@ module MyHpcPlugins
         # Create a report for a list of nodes, in a given locale
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of nodes
-        # * *locale_code* (Symbol): The locale code
+        # @param _nodes [Array<String>] List of nodes
+        # @param _locale_code [Symbol] The locale code
         def report_for(_nodes, _locale_code)
           # This method simply provides a report for a given list of nodes in the desired locale.
           # The locale will be one of the supported ones.

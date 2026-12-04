@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::TestsRunner do
 
     # Setup a tests platform for the reports testing
     #
-    # Parameters::
-    # * Proc: Code called with the platform setup
+    # @yield Code called with the platform setup
     def with_test_platforms_for_reports_test
       with_test_platforms(
         {

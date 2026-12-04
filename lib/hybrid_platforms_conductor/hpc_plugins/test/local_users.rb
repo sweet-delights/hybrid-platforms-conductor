@@ -12,16 +12,14 @@ module HybridPlatformsConductor
         # Config DSL extension for this test plugin
         module ConfigDslExtension
 
-          # List of users that should be absent from local users. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule
-          # * *users* (Array<String>): List of users.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of users that should be absent from local users. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
+          #   - users [Array<String>] List of users.
           attr_reader :users_that_should_be_absent
 
-          # List of users that should be present from local users. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule
-          # * *users* (Array<String>): List of users.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of users that should be present from local users. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
+          #   - users [Array<String>] List of users.
           attr_reader :users_that_should_be_present
 
           # Initialize the DSL
@@ -32,8 +30,7 @@ module HybridPlatformsConductor
 
           # Set a list of local users that should be absent.
           #
-          # Parameters::
-          # * *users* (String or Array<String>): List of (or single) users
+          # @param users [String, Array<String>] List of (or single) users
           def check_local_users_do_not_exist(users)
             @users_that_should_be_absent << {
               nodes_selectors_stack: current_nodes_selectors_stack,
@@ -43,8 +40,7 @@ module HybridPlatformsConductor
 
           # Set a list of local users that should be present.
           #
-          # Parameters::
-          # * *users* (String or Array<String>): List of (or single) users
+          # @param users [String, Array<String>] List of (or single) users
           def check_local_users_do_exist(users)
             @users_that_should_be_present << {
               nodes_selectors_stack: current_nodes_selectors_stack,

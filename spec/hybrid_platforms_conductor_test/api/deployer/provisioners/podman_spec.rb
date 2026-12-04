@@ -4,12 +4,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
 
   # Setup a test platform with a test Podman image
   #
-  # Parameters::
-  # * *environment* (String): Environment to use [default = 'test']
-  # * Proc: Code called when everything is setup
-  #   * Parameters::
-  #     * *instance* (Provisioner): A new Provisioner instance targeting the Podman container
-  #     * *repository* (String): The platforms' repository
+  # @param environment [String] Environment to use
+  # @yield [instance, repository] Code called when everything is setup
+  # @yieldparam instance [Provisioner] A new Provisioner instance targeting the Podman container
+  # @yieldparam repository [String] The platforms' repository
   def with_test_podman_platform(environment = 'test')
     with_repository('platform') do |repository|
       docker_image_path = "#{repository}/docker_image"

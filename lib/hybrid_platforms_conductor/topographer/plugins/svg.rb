@@ -12,8 +12,7 @@ module HybridPlatformsConductor
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *file_name* (String): The file name for output
+        # @param file_name [String] The file name for output
         def write_graph(file_name)
           gv_file_name = "#{file_name}.gv"
           super(gv_file_name)

@@ -22,8 +22,7 @@ module HybridPlatformsConductor
 
     # Return the executables prefix to use to execute commands
     #
-    # Result::
-    # * String: The executable prefix
+    # @return [String] The executable prefix
     def self.executables_prefix
       $PROGRAM_NAME.include?('/') ? "#{File.dirname($PROGRAM_NAME)}/" : ''
     end
@@ -32,11 +31,9 @@ module HybridPlatformsConductor
     #   Boolean
     attr_accessor :dry_run
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default = Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default = Logger.new(STDERR)]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
     def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr))
       init_loggers(logger, logger_stderr)
       @dry_run = false
@@ -44,8 +41,7 @@ module HybridPlatformsConductor
 
     # Complete an option parser with options meant to control this Actions Executor
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
+    # @param options_parser [OptionParser] The option parser to complete
     def options_parse(options_parser)
       options_parser.separator ''
       options_parser.separator 'Command runner options:'
@@ -58,23 +54,20 @@ module HybridPlatformsConductor
     # Handle dry-run mode, timeout, and check for an expected return code.
     # Raise an exception if the exit status is not the expected one.
     #
-    # Parameters::
-    # * *cmd* (String or SecretString): Command to be run
-    # * *log_to_file* (String or nil): Log file capturing stdout or stderr (or nil for none). [default: nil]
-    # * *log_to_stdout* (Boolean): Do we send the output to stdout? [default: true]
-    # * *log_stdout_to_io* (IO or nil): IO to send command's stdout to, or nil for none. [default: nil]
-    # * *log_stderr_to_io* (IO or nil): IO to send command's stderr to, or nil for none. [default: nil]
-    # * *expected_code* (Integer, Symbol or Array<Integer or Symbol>): Return codes (or single one) that is expected [default: 0]
+    # @param cmd [String, SecretString] Command to be run
+    # @param log_to_file [String, nil] Log file capturing stdout or stderr (or nil for none).
+    # @param log_to_stdout [Boolean] Do we send the output to stdout?
+    # @param log_stdout_to_io [IO, nil] IO to send command's stdout to, or nil for none.
+    # @param log_stderr_to_io [IO, nil] IO to send command's stderr to, or nil for none.
+    # @param expected_code [Integer, Symbol, Array<Integer, Symbol>] Return codes (or single one) that is expected
     #   Symbol error codes can be used:
-    #   * *command_error*: The command could not be executed
-    #   * *timeout*: The command ended in timeout
-    # * *timeout* (Integer or nil): Timeout to apply for the command to be run, or nil for no timeout [default: nil]
-    # * *no_exception* (Boolean): If true, don't throw exception in case of error [default: false]
-    # * *force_bash* (Boolean): If true, then make sure command is invoked with bash instead of sh [default: false]
-    # Result::
-    # * Integer or Symbol: Exit status of the command, or Symbol in case of error. In case of dry-run mode the expected code is returned without executing anything.
-    # * String: Standard output of the command
-    # * String: Standard error output of the command (can be a descriptive message of the error in case of error)
+    #   - command_error The command could not be executed
+    #   - timeout The command ended in timeout
+    #
+    # @param timeout [Integer, nil] Timeout to apply for the command to be run, or nil for no timeout
+    # @param no_exception [Boolean] If true, don't throw exception in case of error
+    # @param force_bash [Boolean] If true, then make sure command is invoked with bash instead of sh
+    # @return [Array<(Integer, Symbol, String, String)>] Exit status of the command, or Symbol in case of error. In case of dry-run mode the expected code is returned without executing anything, standard output of the command, then standard error output of the command (can be a descriptive message of the error in case of error)
     def run_cmd(
       cmd,
       log_to_file: nil,
@@ -179,8 +172,7 @@ module HybridPlatformsConductor
     # Is the current user root?
     # Look into the environment to decide.
     #
-    # Result::
-    # Boolean: Is the current user root?
+    # @return [Boolean] Is the current user root?
     def root?
       whoami == 'root'
     end
@@ -188,8 +180,7 @@ module HybridPlatformsConductor
     # Who is the local user?
     # Keep a cache of it.
     #
-    # Result::
-    # String: Name of the local user
+    # @return [String] Name of the local user
     def whoami
       unless defined?(@whoami)
         _exit_status, stdout, _stderr = run_cmd 'whoami', log_to_stdout: log_debug?

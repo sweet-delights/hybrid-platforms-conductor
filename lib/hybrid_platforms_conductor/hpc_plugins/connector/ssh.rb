@@ -17,35 +17,31 @@ module HybridPlatformsConductor
         # Config DSL extension
         module PlatformsDslSsh
 
-          # List of SSH connection transformations:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule
-          # * *transform* (Proc): Code called to transform SSH connection info:
-          #   Parameters::
-          #   * *node* (String): Node for which we transform the SSH connection
-          #   * *connection* (String or nil): The connection host or IP, or nil if none
-          #   * *connection_user* (String): The connection user
-          #   * *gateway* (String or nil): The gateway name, or nil if none
-          #   * *gateway_user* (String or nil): The gateway user, or nil if none
-          #   Result::
-          #   * String: The transformed connection host or IP, or nil if none
-          #   * String: The transformed connection user
-          #   * String or nil: The transformed gateway name, or nil if none
-          #   * String or nil: The transformed gateway user, or nil if none
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of SSH connection transformations:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule
+          #   - transform [Proc] Code called to transform SSH connection info (see its `#call` signature):
+          #     - Param node [String] Node for which we transform the SSH connection
+          #     - Param connection [String, nil] The connection host or IP, or nil if none
+          #     - Param connection_user [String] The connection user
+          #     - Param gateway [String, nil] The gateway name, or nil if none
+          #     - Param gateway_user [String, nil] The gateway user, or nil if none
+          #     - Return [String] The transformed connection host or IP, or nil if none
+          #     - Return [String] The transformed connection user
+          #     - Return [String, nil] The transformed gateway name, or nil if none
+          #     - Return [String, nil] The transformed gateway user, or nil if none
           attr_reader :ssh_connection_transforms
 
           # Initialize the DSL
           def init_ssh
             # List of gateway configurations, per gateway config name
-            # Hash<Symbol, String>
+            # Hash{Symbol => String}
             @gateways = {}
             @ssh_connection_transforms = []
           end
 
           # Define a transformation of SSH connection.
           #
-          # Parameters::
-          # * *transform* (Proc): Code to be called to transform an SSH connection (see ssh_connection_transforms signature for details)
+          # @param transform [Proc] Code to be called to transform an SSH connection (see ssh_connection_transforms signature for details)
           def transform_ssh_connection(&transform)
             @ssh_connection_transforms << {
               nodes_selectors_stack: current_nodes_selectors_stack,
@@ -55,9 +51,8 @@ module HybridPlatformsConductor
 
           # Register a new gateway configuration
           #
-          # Parameters::
-          # * *gateway_conf* (Symbol): Name of the gateway configuration
-          # * *ssh_def_erb* (String): Corresponding SSH ERB configuration
+          # @param gateway_conf [Symbol] Name of the gateway configuration
+          # @param ssh_def_erb [String] Corresponding SSH ERB configuration
           def gateway(gateway_conf, ssh_def_erb)
             raise "Gateway #{gateway_conf} already defined to #{@gateways[gateway_conf]}" if @gateways.key?(gateway_conf)
 
@@ -66,19 +61,16 @@ module HybridPlatformsConductor
 
           # Get the list of known gateway configurations
           #
-          # Result::
-          # * Array<Symbol>: List of known gateway configuration names
+          # @return [Array<Symbol>] List of known gateway configuration names
           def known_gateways
             @gateways.keys
           end
 
           # Get the SSH configuration for a given gateway configuration name and a list of variables that could be used in the gateway template.
           #
-          # Parameters::
-          # * *gateway_conf* (Symbol): Name of the gateway configuration.
-          # * *variables* (Hash<Symbol,Object>): The possible variables to interpolate in the ERB gateway template [default = {}].
-          # Result::
-          # * String: The corresponding SSH configuration
+          # @param gateway_conf [Symbol] Name of the gateway configuration.
+          # @param variables [Hash{Symbol => Object}] The possible variables to interpolate in the ERB gateway template.
+          # @return [String] The corresponding SSH configuration
           def ssh_for_gateway(gateway_conf, variables = {})
             erb_context = clone
             def erb_context.private_binding
@@ -98,7 +90,7 @@ module HybridPlatformsConductor
         attr_accessor :ssh_gateway_user
 
         # Name of the gateways configuration, or nil if no gateway. [default: ENV['hpc_ssh_gateways_conf'] or nil]
-        #   Symbol or nil
+        #   Symbol, nil
         attr_accessor :ssh_gateways_conf
 
         # User name used in SSH connections. [default: ENV['hpc_ssh_user'] or ENV['USER']]
@@ -114,7 +106,7 @@ module HybridPlatformsConductor
         attr_accessor :ssh_use_control_master
 
         # Passwords to be used, per node [default: {}]
-        # Hash<String, String>
+        # Hash{String => String}
         attr_accessor :passwords
 
         # Do we expect some connections to require password authentication? [default: false]
@@ -144,7 +136,7 @@ module HybridPlatformsConductor
           @ssh_gateways_conf = ENV['hpc_ssh_gateways_conf']&.to_sym
           @ssh_gateway_user = ENV['hpc_ssh_gateway_user'].nil? ? 'ubradm' : ENV['hpc_ssh_gateway_user']
           # The map of existing ssh directories that have been created, per node that can access them
-          # Array< String, Array<String> >
+          # Array<String, Array<String>>
           @ssh_dirs = {}
           # Mutex protecting the map to make sure it's thread-safe
           @ssh_dirs_mutex = Mutex.new
@@ -158,8 +150,7 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner can be used
         # [API] - @nodes_handler can be used
         #
-        # Parameters::
-        # * *options_parser* (OptionParser): The option parser to complete
+        # @param options_parser [OptionParser] The option parser to complete
         def options_parse(options_parser)
           options_parser.on('-g', '--ssh-gateway-user USER', "Name of the gateway user to be used by the gateways. Can also be set from environment variable hpc_ssh_gateway_user. Defaults to #{@ssh_gateway_user}.") do |user|
             @ssh_gateway_user = user
@@ -197,10 +188,8 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner can be used
         # [API] - @nodes_handler can be used
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of candidate nodes
-        # Result::
-        # * Array<String>: List of nodes we can connect to from the candidates
+        # @param nodes [Array<String>] List of candidate nodes
+        # @return [Array<String>] List of nodes we can connect to from the candidates
         def connectable_nodes_from(nodes)
           @nodes_handler.prefetch_metadata_of nodes, :host_ip
           nodes.select { |node| @nodes_handler.get_host_ip_of(node) }
@@ -212,12 +201,10 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner can be used
         # [API] - @nodes_handler can be used
         #
-        # Parameters::
-        # * *nodes* (Array<String>): Nodes to prepare the connection to
-        # * *no_exception* (Boolean): Should we still continue if some nodes have connection errors? [default: false]
-        # * *block* (Proc): Code called with the connections prepared.
-        #   * Parameters::
-        #     * *connected_nodes* (Array<String>): The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+        # @param nodes [Array<String>] Nodes to prepare the connection to
+        # @param no_exception [Boolean] Should we still continue if some nodes have connection errors?
+        # @yield [connected_nodes] Code called with the connections prepared.
+        # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
         def with_connection_to(nodes, no_exception: false, &)
           with_ssh_master_to(nodes, no_exception: no_exception, &)
         end
@@ -235,8 +222,7 @@ module HybridPlatformsConductor
         # [API] - @stdout_io can be used to send stdout output
         # [API] - @stderr_io can be used to send stderr output
         #
-        # Parameters::
-        # * *bash_cmds* (String or SecretString): Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
+        # @param bash_cmds [String, SecretString] Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
         def remote_bash(bash_cmds)
           SecretString.protect(
             if @nodes_handler.get_ssh_session_exec_of(@node) == false
@@ -303,12 +289,11 @@ module HybridPlatformsConductor
         # [API] - @stdout_io can be used to send stdout output
         # [API] - @stderr_io can be used to send stderr output
         #
-        # Parameters::
-        # * *from* (String): Local file to copy
-        # * *to* (String): Remote directory to copy to
-        # * *sudo* (Boolean): Do we use sudo on the remote to copy? [default: false]
-        # * *owner* (String or nil): Owner to be used when copying the files, or nil for current one [default: nil]
-        # * *group* (String or nil): Group to be used when copying the files, or nil for current one [default: nil]
+        # @param from [String] Local file to copy
+        # @param to [String] Remote directory to copy to
+        # @param sudo [Boolean] Do we use sudo on the remote to copy?
+        # @param owner [String, nil] Owner to be used when copying the files, or nil for current one
+        # @param group [String, nil] Group to be used when copying the files, or nil for current one
         def remote_copy(from, to, sudo: false, owner: nil, group: nil)
           need_sudo = sudo && !@actions_executor.privileged_access?(@node)
           if @nodes_handler.get_ssh_session_exec_of(@node) == false
@@ -346,28 +331,24 @@ module HybridPlatformsConductor
 
         # Get the ssh executable to be used when connecting to the current node
         #
-        # Result::
-        # * String: The ssh executable
+        # @return [String] The ssh executable
         def ssh_exec
           ssh_exec_for @node
         end
 
         # Get the ssh URL to be used to connect to the current node
         #
-        # Result::
-        # * String: The ssh URL connecting to the current node
+        # @return [String] The ssh URL connecting to the current node
         def ssh_url
           "hpc.#{@node}"
         end
 
         # Get an SSH configuration content giving access to nodes of the platforms with the current configuration
         #
-        # Parameters::
-        # * *ssh_exec* (String): SSH command to be used [default: 'ssh']
-        # * *known_hosts_file* (String or nil): Path to the known hosts file, or nil for default [default: nil]
-        # * *nodes* (Array<String>): List of nodes to generate the config for [default: @nodes_handler.known_nodes]
-        # Result::
-        # * String: The SSH config
+        # @param ssh_exec [String] SSH command to be used
+        # @param known_hosts_file [String, nil] Path to the known hosts file, or nil for default
+        # @param nodes [Array<String>] List of nodes to generate the config for
+        # @return [String] The SSH config
         def ssh_config(ssh_exec: 'ssh', known_hosts_file: nil, nodes: @nodes_handler.known_nodes)
           config_content = <<~EO_SSH_CONFIG
             ############
@@ -428,8 +409,7 @@ module HybridPlatformsConductor
         # Is sshpass installed?
         # Keep a cache of it.
         #
-        # Result::
-        # * Boolean: Is sshpass installed?
+        # @return [Boolean] Is sshpass installed?
         def ssh_pass_installed?
           cache_filled = defined?(@ssh_pass_installed)
           unless cache_filled
@@ -442,8 +422,7 @@ module HybridPlatformsConductor
         # Get the env system path
         # Keep a cache of it.
         #
-        # Result::
-        # * String: The env system path
+        # @return [String] The env system path
         def env_system_path
           cache_filled = defined?(@env_system_path)
           unless cache_filled
@@ -457,8 +436,7 @@ module HybridPlatformsConductor
         # Mock it in case of dry run.
         # Keep a cache of it.
         #
-        # Result::
-        # * Integer: The installed SSH major version
+        # @return [Integer] The installed SSH major version
         def open_ssh_major_version
           cache_filled = defined?(@open_ssh_major_version)
           unless cache_filled
@@ -475,10 +453,8 @@ module HybridPlatformsConductor
 
         # Return the ssh executable that can be used for a given node
         #
-        # Parameters::
-        # * *node* (String): The node wanting to access its SSH executable
-        # Result::
-        # * String: The path to the ssh executable that contains the node's config
+        # @param node [String] The node wanting to access its SSH executable
+        # @return [String] The path to the ssh executable that contains the node's config
         def ssh_exec_for(node)
           "#{@ssh_dirs[node].last}/ssh"
         end
@@ -497,16 +473,15 @@ module HybridPlatformsConductor
         # Open an SSH control master to multiplex connections to a given list of nodes.
         # This method is re-entrant and reuses the same control masters.
         # It is multi-processes:
-        # * A file-mutex is used to keep track of all processes connecting to a user@node.
-        # * When the last process has finished using the control master, it closes it.
         #
-        # Parameters::
-        # * *nodes* (String or Array<String>): The nodes (or single node) for which we open the Control Master.
-        # * *timeout* (Integer or nil): Timeout in seconds, or nil if none. [default: nil]
-        # * *no_exception* (Boolean): If true, then don't raise any exception in case of impossible connection to the ControlMaster. [default: false]
-        # * Proc: Code called while the ControlMaster exists.
-        #   * Parameters::
-        #     * *connected_nodes* (Array<String>): The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+        # - A file-mutex is used to keep track of all processes connecting to a user@node.
+        # - When the last process has finished using the control master, it closes it.
+        #
+        # @param nodes [String, Array<String>] The nodes (or single node) for which we open the Control Master.
+        # @param timeout [Integer, nil] Timeout in seconds, or nil if none.
+        # @param no_exception [Boolean] If true, then don't raise any exception in case of impossible connection to the ControlMaster.
+        # @yield [connected_nodes] Code called while the ControlMaster exists.
+        # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
         def with_ssh_master_to(nodes, timeout: nil, no_exception: false)
           nodes = [nodes] if nodes.is_a?(String)
           with_platforms_ssh(nodes: nodes) do
@@ -643,15 +618,12 @@ module HybridPlatformsConductor
         # Make sure the lock is released when exiting client code.
         # Handle stalled ControlMaster files as well.
         #
-        # Parameters::
-        # * *node* (String): Node to access
-        # * *user_id* (String or nil): User ID that wants to access the lock, or nil to get a new generated one. [default: nil]
-        # * Proc: The code to be called with lock taken
-        #   * Parameters::
-        #     * *current_users* (Array<String>): Current user IDs having the lock
-        #     * *user_id* (String): The user ID
-        #   * Result::
-        #     * Boolean: Should we stay as users of the lock?
+        # @param node [String] Node to access
+        # @param user_id [String, nil] User ID that wants to access the lock, or nil to get a new generated one.
+        # @yield [current_users, user_id] The code to be called with lock taken
+        # @yieldparam current_users [Array<String>] Current user IDs having the lock
+        # @yieldparam user_id [String] The user ID
+        # @yieldreturn [Boolean] Should we stay as users of the lock?
         def with_lock_on_control_master_for(node, user_id: nil)
           user_id = "#{Process.pid}.#{Thread.current.object_id}.#{SecureRandom.uuid}" if user_id.nil?
           control_master_users_file = "#{@tmp_dir}/#{@ssh_user}.#{node}.users"
@@ -689,19 +661,17 @@ module HybridPlatformsConductor
 
         # Return the name of a ControlMaster file used for a given host, port and user
         #
-        # Parameters::
-        # * *host* (String): The host
-        # * *port* (String): The port. Can be a string as ssh config uses wildchars.
-        # * *user* (String): The user
+        # @param host [String] The host
+        # @param port [String] The port. Can be a string as ssh config uses wildchars.
+        # @param user [String] The user
         def control_master_file(host, port, user)
           "#{@tmp_dir}/hpc_ssh_mux_#{host}_#{port}_#{user}"
         end
 
         # Provide a bootstrapped ssh executable that includes an SSH config allowing access to nodes.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of nodes for which we need the config to be created [default: @nodes_handler.known_nodes ]
-        # * Proc: Code called with the given ssh executable to be used to get TI config
+        # @param nodes [Array<String>] List of nodes for which we need the config to be created
+        # @yield Code called with the given ssh executable to be used to get TI config
         def with_platforms_ssh(nodes: @nodes_handler.known_nodes)
           platforms_ssh_dir = Dir.mktmpdir("platforms_ssh_#{object_id}", @tmp_dir)
           log_debug "Generate temporary SSH configuration in #{platforms_ssh_dir} for #{nodes.size} nodes..."
@@ -758,14 +728,9 @@ module HybridPlatformsConductor
 
         # Get the connection information for a given node.
         #
-        # Parameters::
-        # * *node* (String): The node to access
-        # * *no_exception* (Boolean): Should we skip exceptions in case of no connection possible? [default: false]
-        # Result::
-        # * String: The real hostname or IP to be used to connect, or nil if none and no_exception is true
-        # * String: The real user to be used to connect, or nil if none and no_exception is true
-        # * String or nil: The gateway name to be used (should be defined by the gateways configurations), or nil if no gateway to be used.
-        # * String or nil: The gateway user to be used, or nil if none.
+        # @param node [String] The node to access
+        # @param no_exception [Boolean] Should we skip exceptions in case of no connection possible?
+        # @return [Array<(String, String, String, nil, String, nil)>] The real hostname or IP to be used to connect, or nil if none and no_exception is true, the real user to be used to connect, or nil if none and no_exception is true, the gateway name to be used (should be defined by the gateways configurations), or nil if no gateway to be used, then the gateway user to be used, or nil if none
         def connection_info_for(node, no_exception: false)
           connection =
             if @nodes_handler.get_host_ip_of(node)
@@ -790,10 +755,8 @@ module HybridPlatformsConductor
 
         # Get the possible SSH aliases for a given node.
         #
-        # Parameters::
-        # * *node* (String): The node to access
-        # Result::
-        # * Array<String>: The list of possible SSH aliases
+        # @param node [String] The node to access
+        # @return [Array<String>] The list of possible SSH aliases
         def ssh_aliases_for(node)
           aliases = ["hpc.#{node}"]
           # Make sure the real hostname that could be used by other processes also route to the real IP.

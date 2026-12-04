@@ -6,10 +6,9 @@ module HybridPlatformsConductorTest
 
       # Expect a given action to be setting up the mutex on a given node
       #
-      # Parameters::
-      # * *action* (Hash<Symbol,Object>): The action to check
-      # * *node* (String): The concerned node
-      # * *sudo* (String or nil): sudo supposed to be used, or nil if none [default: 'sudo -u root']
+      # @param action [Hash{Symbol => Object}] The action to check
+      # @param node [String] The concerned node
+      # @param sudo [String, nil] sudo supposed to be used, or nil if none
       def expect_action_to_lock_node(action, node, sudo: 'sudo -u root')
         expect(action[:scp].size).to eq 1
         expect(action[:scp].first[0]).to match(%r{^.+/mutex_dir$})
@@ -19,25 +18,22 @@ module HybridPlatformsConductorTest
 
       # Expect a given action to be releasing the mutex on a given node
       #
-      # Parameters::
-      # * *action* (Hash<Symbol,Object>): The action to check
-      # * *node* (String): The concerned node
-      # * *sudo* (String or nil): sudo supposed to be used, or nil if none [default: 'sudo -u root']
+      # @param action [Hash{Symbol => Object}] The action to check
+      # @param node [String] The concerned node
+      # @param sudo [String, nil] sudo supposed to be used, or nil if none
       def expect_action_to_unlock_node(action, _node, sudo: 'sudo -u root')
         expect(action).to eq(remote_bash: "#{"#{sudo} " if sudo}./mutex_dir unlock /tmp/hybrid_platforms_conductor_deploy_lock")
       end
 
       # Expect a given set of actions to be a deployment
       #
-      # Parameters::
-      # * *actions* (Object): Actions
-      # * *nodes* (String or Array<String>): Node (or list of nodes) that should be checked
-      # * *check* (Boolean): Is the deploy only a check? [default: false]
-      # * *sudo* (String or nil): sudo supposed to be used, or nil if none [default: 'sudo -u root']
-      # * *expected_actions* (Array<Object>): Additional expected actions [default: []]
-      # * *mocked_result* (Hash<String, [Object, String, String]>): Expected result of the actions, per node, or nil for success [default: nil]
-      # Result::
-      # * Hash<String, [Integer or Symbol, String, String] >: Expected result of those expected actions
+      # @param actions [Object] Actions
+      # @param nodes [String, Array<String>] Node (or list of nodes) that should be checked
+      # @param check [Boolean] Is the deploy only a check?
+      # @param sudo [String, nil] sudo supposed to be used, or nil if none
+      # @param expected_actions [Array<Object>] Additional expected actions
+      # @param mocked_result [Hash{String => (Object, String, String)}] Expected result of the actions, per node, or nil for success
+      # @return [Hash{String => (Integer, Symbol, String, String)}] Expected result of those expected actions
       def expect_actions_to_deploy_on(actions, nodes, check: false, sudo: 'sudo -u root', expected_actions: [], mocked_result: nil)
         nodes = [nodes] if nodes.is_a?(String)
         mocked_result = nodes.to_h { |node| [node, [0, "#{check ? 'Check' : 'Deploy'} successful", '']] } if mocked_result.nil?
@@ -54,10 +50,9 @@ module HybridPlatformsConductorTest
 
       # Expect a given set of actions to be unlock deployments to a list of nodes
       #
-      # Parameters::
-      # * *actions* (Object): Actions
-      # * *nodes* (String or Array<String>): Node (or list of nodes) that should be checked
-      # * *sudo* (String or nil): sudo supposed to be used, or nil if none [default: 'sudo -u root']
+      # @param actions [Object] Actions
+      # @param nodes [String, Array<String>] Node (or list of nodes) that should be checked
+      # @param sudo [String, nil] sudo supposed to be used, or nil if none
       def expect_actions_to_unlock(actions, nodes, sudo: 'sudo -u root')
         nodes = [nodes] if nodes.is_a?(String)
         expect(actions.size).to eq nodes.size
@@ -70,9 +65,8 @@ module HybridPlatformsConductorTest
 
       # Expect a given set of actions to upload log files on a list of nodes (using the test_log log plugin)
       #
-      # Parameters::
-      # * *actions* (Object): Actions
-      # * *nodes* (String or Array<String>): Node (or list of nodes) that should be checked
+      # @param actions [Object] Actions
+      # @param nodes [String, Array<String>] Node (or list of nodes) that should be checked
       def expect_actions_to_upload_logs(actions, nodes)
         nodes = [nodes] if nodes.is_a?(String)
         expect(actions.size).to eq nodes.size
@@ -85,8 +79,7 @@ module HybridPlatformsConductorTest
 
       # Get a test Deployer
       #
-      # Result::
-      # * Deployer: Deployer on which we can do testing
+      # @return [Deployer] Deployer on which we can do testing
       def test_deployer
         @deployer ||= HybridPlatformsConductor::Deployer.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner, nodes_handler: test_nodes_handler, actions_executor: test_actions_executor, services_handler: test_services_handler
         @deployer
@@ -94,8 +87,7 @@ module HybridPlatformsConductorTest
 
       # Expect the test services handler to be called to deploy a given list of services
       #
-      # Parameters::
-      # * *services* (Hash<String, Array<String> >): List of services to be expected, per node name
+      # @param services [Hash{String => Array<String>}] List of services to be expected, per node name
       def expect_services_handler_to_deploy(services)
         expect(test_services_handler).to receive(:barrier_to_deploy).with(
           services: services,
@@ -128,14 +120,13 @@ module HybridPlatformsConductorTest
 
       # Get expected actions for a deployment
       #
-      # Parameters::
-      # * *services* (Hash<String, Array<String> >): Expected nodes that should be deployed, with their corresponding services [default: { 'node' => %w[service] }]
-      # * *sudo* (String or nil): sudo supposed to be used, or nil if none [default: 'sudo -u root']
-      # * *check_mode* (Boolean): Are we testing in check mode? [default: @check_mode]
-      # * *mocked_deploy_result* (Hash or nil): Mocked result of the deployment actions, or nil to use the helper's default [default: nil]
-      # * *additional_expected_actions* (Array): Additional expected actions [default: []]
-      # * *expect_concurrent_actions* (Boolean): Are actions expected to be run in parallel? [default: false]
-      # * *expect_actions_timeout* (Integer or nil): Expected timeout in actions, or nil for none [default: nil]
+      # @param services [Hash{String => Array<String>}] Expected nodes that should be deployed, with their corresponding services
+      # @param sudo [String, nil] sudo supposed to be used, or nil if none
+      # @param check_mode [Boolean] Are we testing in check mode?
+      # @param mocked_deploy_result [Hash, nil] Mocked result of the deployment actions, or nil to use the helper's default
+      # @param additional_expected_actions [Array] Additional expected actions
+      # @param expect_concurrent_actions [Boolean] Are actions expected to be run in parallel?
+      # @param expect_actions_timeout [Integer, nil] Expected timeout in actions, or nil for none
       def expected_actions_for_deploy_on(
         services: { 'node' => %w[service] },
         sudo: 'sudo -u root',
@@ -184,25 +175,23 @@ module HybridPlatformsConductorTest
 
       # Prepare a platform ready to test deployments on.
       #
-      # Parameters::
-      # * *nodes_info* (Hash): Node info to give the platform [default: 1 node having 1 service]
-      # * *expect_services_to_deploy* (Hash<String,Array<String>>): Expected services to be deployed [default: all services from nodes_info]
-      # * *expect_deploy_allowed* (Boolean): Should we expect the call to barrier_to_deploy [default: true]
-      # * *expect_package* (Boolean): Should we expect packaging? [default: true]
-      # * *expect_prepare_for_deploy* (Boolean): Should we expect calls to prepare for deploy? [default: true]
-      # * *expect_connections_to_nodes* (Boolean): Should we expect connections to nodes? [default: true]
-      # * *expect_default_actions* (Boolean): Should we expect default actions? [default: true]
-      # * *expect_sudo* (String or nil): Expected sudo command, or nil if none [default: 'sudo -u root']
-      # * *expect_secrets* (Hash): Secrets to be expected during deployment [default: {}]
-      # * *expect_local_environment* (Boolean): Expected local environment flag [default: false]
-      # * *expect_additional_actions* (Array): Additional expected actions [default: []]
-      # * *expect_concurrent_actions* (Boolean): Are actions expected to be run in parallel? [default: false]
-      # * *expect_actions_timeout* (Integer or nil): Expected timeout in actions, or nil for none [default: nil]
-      # * *check_mode* (Boolean): Are we testing in check mode? [default: @check_mode]
-      # * *additional_config* (String): Additional configuration to set [default: '']
-      # * Proc: Code called once the platform is ready for testing the deployer
-      #   * Parameters::
-      #     * *repository* (String): Path to the repository
+      # @param nodes_info [Hash] Node info to give the platform
+      # @param expect_services_to_deploy [Hash{String => Array<String>}] Expected services to be deployed
+      # @param expect_deploy_allowed [Boolean] Should we expect the call to barrier_to_deploy
+      # @param expect_package [Boolean] Should we expect packaging?
+      # @param expect_prepare_for_deploy [Boolean] Should we expect calls to prepare for deploy?
+      # @param expect_connections_to_nodes [Boolean] Should we expect connections to nodes?
+      # @param expect_default_actions [Boolean] Should we expect default actions?
+      # @param expect_sudo [String, nil] Expected sudo command, or nil if none
+      # @param expect_secrets [Hash] Secrets to be expected during deployment
+      # @param expect_local_environment [Boolean] Expected local environment flag
+      # @param expect_additional_actions [Array] Additional expected actions
+      # @param expect_concurrent_actions [Boolean] Are actions expected to be run in parallel?
+      # @param expect_actions_timeout [Integer, nil] Expected timeout in actions, or nil for none
+      # @param check_mode [Boolean] Are we testing in check mode?
+      # @param additional_config [String] Additional configuration to set
+      # @yield [repository] Code called once the platform is ready for testing the deployer
+      # @yieldparam repository [String] Path to the repository
       def with_platform_to_deploy(
         nodes_info: { nodes: { 'node' => { services: %w[service] } } },
         expect_services_to_deploy: nodes_info[:nodes].transform_values { |node_info| node_info[:services] },
@@ -272,10 +261,8 @@ module HybridPlatformsConductorTest
 
       # Prepare a directory with certificates
       #
-      # Parameters::
-      # * Proc: Code called with the directory created with a mocked certificate
-      #   * Parameters::
-      #     * *certs_dir* (String): Directory containing certificates
+      # @yield [certs_dir] Code called with the directory created with a mocked certificate
+      # @yieldparam certs_dir [String] Directory containing certificates
       def with_certs_dir
         with_repository do |repository|
           certs_dir = "#{repository}/certificates"
@@ -287,11 +274,9 @@ module HybridPlatformsConductorTest
 
       # Prepare a platform ready to test deployments' retries on.
       #
-      # Parameters::
-      # * *nodes_info* (Hash): Node info to give the platform [default: { nodes: { 'node' => {} } }]
-      # * *block* (Proc): Code called once the platform is ready for testing the deployer
-      #   * Parameters::
-      #     * *repository* (String): Path to the repository
+      # @param nodes_info [Hash] Node info to give the platform
+      # @yield [repository] Code called once the platform is ready for testing the deployer
+      # @yieldparam repository [String] Path to the repository
       def with_platform_to_retry_deploy(nodes_info: { nodes: { 'node' => { services: %w[service] } } }, &)
         with_platform_to_deploy(
           nodes_info: nodes_info,
@@ -318,8 +303,7 @@ module HybridPlatformsConductorTest
 
       # Mock a sequential list of deployments
       #
-      # Parameters::
-      # * *statuses* (Array<Hash<String,Status> or Status>)>): List of mocked deployment statuses per node name, or just the status for the default node.
+      # @param statuses [Array<Hash{String => Status}, Status>] List of mocked deployment statuses per node name, or just the status for the default node.
       #   A status is a triplet [Integer or Symbol, String, String]: exit status, stdout and stderr.
       def mock_deploys_with(statuses)
         expect_actions_executor_runs(statuses.map do |status|

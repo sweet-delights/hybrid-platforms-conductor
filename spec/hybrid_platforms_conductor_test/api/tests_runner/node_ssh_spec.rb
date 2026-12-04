@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::TestsRunner do
 
     # Prepare the test platform with test plugins
     #
-    # Parameters::
-    # * Proc: Code called with the platform setup
+    # @yield Code called with the platform setup
     def with_test_platform_for_node_connection_tests
       with_test_platforms(
         {
@@ -24,12 +23,10 @@ describe HybridPlatformsConductor::TestsRunner do
 
     # Expect a given set of actions to execute test commands on a given set of nodes
     #
-    # Parameters::
-    # * *actions* (Object): Actions
-    # * *node_suffixes* (Array<String>): The node suffixes
-    # * *fails_on* (Array<String>): The node suffixes on which we expect to fail [default: []]
-    # Result::
-    # * Hash<String, [Integer or Symbol, String, String] >: Expected result of those expected actions
+    # @param actions [Object] Actions
+    # @param node_suffixes [Array<String>] The node suffixes
+    # @param fails_on [Array<String>] The node suffixes on which we expect to fail
+    # @return [Hash{String => (Integer, Symbol, String, String)}] Expected result of those expected actions
     def expect_actions_to_test_nodes(actions, node_suffixes, fails_on: [])
       expect(actions.size).to eq node_suffixes.size
       node_suffixes.each do |node_suffix|

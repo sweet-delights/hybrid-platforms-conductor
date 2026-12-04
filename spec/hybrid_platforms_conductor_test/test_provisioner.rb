@@ -6,24 +6,24 @@ module HybridPlatformsConductorTest
 
     class << self
 
-      # Array<Symbol>: Mocked states to be returned
+      # @return [Array<Symbol>] Mocked states to be returned
       attr_accessor :mocked_states
 
-      # String: Mocked IP to be returned
+      # @return [String] Mocked IP to be returned
       attr_accessor :mocked_ip
 
-      # Integer: Mocked default_timeout to be returned
+      # @return [Integer] Mocked default_timeout to be returned
       attr_accessor :mocked_default_timeout
 
     end
 
-    # Array<Symbol>: Actions that have been performed on a provisioner
+    # @return [Array<Symbol>] Actions that have been performed on a provisioner
     attr_reader :actions
 
-    # String: Node being provisioned
+    # @return [String] Node being provisioned
     attr_reader :node
 
-    # String: Environment for which the node is being provisioned
+    # @return [String] Environment for which the node is being provisioned
     attr_reader :environment
 
     # Create an instance.
@@ -58,13 +58,12 @@ module HybridPlatformsConductorTest
     # Return the state of an instance
     # [API] - This method is mandatory
     #
-    # Result::
-    # * Symbol: The state the instance is in. Possible values are:
-    #   * *:missing*: The instance does not exist
-    #   * *:created*: The instance has been created but is not running
-    #   * *:running*: The instance is running
-    #   * *:exited*: The instance has run and is now stopped
-    #   * *:error*: The instance is in error
+    # @return [Symbol] The state the instance is in. Possible values are:
+    #   - :missing The instance does not exist
+    #   - :created The instance has been created but is not running
+    #   - :running The instance is running
+    #   - :exited The instance has run and is now stopped
+    #   - :error The instance is in error
     def state
       @actions << :state
       self.class.mocked_states.shift
@@ -74,8 +73,7 @@ module HybridPlatformsConductorTest
     # Prerequisite: create has been called before.
     # [API] - This method is optional
     #
-    # Result::
-    # * String or nil: The instance IP address, or nil if this information is not relevant
+    # @return [String, nil] The instance IP address, or nil if this information is not relevant
     def ip
       @actions << :ip
       self.class.mocked_ip
@@ -84,8 +82,7 @@ module HybridPlatformsConductorTest
     # Return the default timeout to apply when waiting for an instance to be started/stopped...
     # [API] - This method is optional
     #
-    # Result::
-    # * Integer: The timeout in seconds
+    # @return [Integer] The timeout in seconds
     def default_timeout
       self.class.mocked_default_timeout
     end

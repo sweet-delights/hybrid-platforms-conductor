@@ -58,8 +58,7 @@ module HybridPlatformsConductor
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<Symbol>: List of supported locales
+        # @return [Array<Symbol>] List of supported locales
         def self.supported_locales
           TRANSLATIONS.keys
         end
@@ -67,9 +66,8 @@ module HybridPlatformsConductor
         # Create a report for a list of nodes, in a given locale
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of nodes
-        # * *locale_code* (Symbol): The locale code
+        # @param nodes [Array<String>] List of nodes
+        # @param locale_code [Symbol] The locale code
         def report_for(nodes, locale_code)
           output = ''
           locale = TRANSLATIONS[locale_code]
