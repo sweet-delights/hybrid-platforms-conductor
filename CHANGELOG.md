@@ -1,3 +1,16 @@
+# [v34.0.4](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.3...v34.0.4) (2026-12-04 16:44:32)
+
+## Global changes
+### Patches
+
+* [style: enforce stricter RuboCop layout rules and make the codebase lint-clean](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/192cc3f95a0c4e5476534062a31f43615501afbf)
+* [docs: reach 100% YARD coverage and enforce documentation + lint in the test suite](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/71071e9dd4ab8bc6bce6c8741172e38a8831405b)
+
+## Changes for rubocop
+### Patches
+
+* [docs: reach 100% YARD coverage and enforce documentation + lint in the test suite](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/71071e9dd4ab8bc6bce6c8741172e38a8831405b)
+
 # [v34.0.3](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.2...v34.0.3) (2026-12-04 13:35:01)
 
 ### Patches
