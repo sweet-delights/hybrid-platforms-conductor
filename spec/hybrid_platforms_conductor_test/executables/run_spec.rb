@@ -2,10 +2,8 @@ describe 'run executable' do
 
   # Setup a platform for run tests
   #
-  # Parameters::
-  # * *block* (Proc): Code called when the platform is setup
-  #   * Parameters::
-  #     * *repository* (String): Platform's repository
+  # @yield [repository] Code called when the platform is setup
+  # @yieldparam repository [String] Platform's repository
   def with_test_platform_for_run(&)
     with_test_platform({ nodes: { 'node1' => {}, 'node2' => {} } }, &)
   end

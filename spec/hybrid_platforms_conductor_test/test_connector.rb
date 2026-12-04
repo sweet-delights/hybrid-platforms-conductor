@@ -3,27 +3,25 @@ module HybridPlatformsConductorTest
   # Test connector
   class TestConnector < HybridPlatformsConductor::Connector
 
-    # Array<Object<: Access calls made to the test connector
+    # @return [Array<Object>] Access calls made to the test connector
     attr_reader :calls
 
-    # Array<String>: List of nodes accepted by this connector
+    # @return [Array<String>] List of nodes accepted by this connector
     attr_accessor :accept_nodes
 
-    # Array<String> or nil: List of nodes that will be connected, or nil for all
+    # @return [Array<String>, nil] List of nodes that will be connected, or nil for all
     attr_accessor :connected_nodes
 
-    # Proc: Code executed when remote_bash is called
-    # Parameters::
-    # * *stdout* (IO): stdout to return
-    # * *stderr* (IO): stderr to return
-    # * *connector* (TestConnector): The current connector
+    # @return [Proc] Code executed when remote_bash is called (see its `#call` signature):
+    #   - Param stdout [IO] stdout to return
+    #   - Param stderr [IO] stderr to return
+    #   - Param connector [TestConnector] The current connector
     attr_accessor :remote_bash_code
 
-    # Proc: Code executed when remote_copy is called
-    # Parameters::
-    # * *stdout* (IO): stdout to return
-    # * *stderr* (IO): stderr to return
-    # * *connector* (TestConnector): The current connector
+    # @return [Proc] Code executed when remote_copy is called (see its `#call` signature):
+    #   - Param stdout [IO] stdout to return
+    #   - Param stderr [IO] stderr to return
+    #   - Param connector [TestConnector] The current connector
     attr_accessor :remote_copy_code
 
     # Initialize the connector.
@@ -44,8 +42,7 @@ module HybridPlatformsConductorTest
     # [API] - @cmd_runner can be used
     # [API] - @nodes_handler can be used
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
+    # @param options_parser [OptionParser] The option parser to complete
     def options_parse(_options_parser)
       @calls << [:options_parse]
     end
@@ -63,10 +60,8 @@ module HybridPlatformsConductorTest
     # [API] - @cmd_runner can be used
     # [API] - @nodes_handler can be used
     #
-    # Parameters::
-    # * *nodes* (Array<String>): List of candidate nodes
-    # Result::
-    # * Array<String>: List of nodes we can connect to from the candidates
+    # @param nodes [Array<String>] List of candidate nodes
+    # @return [Array<String>] List of nodes we can connect to from the candidates
     def connectable_nodes_from(nodes)
       @calls << [:connectable_nodes_from, nodes]
       nodes & @accept_nodes
@@ -78,12 +73,10 @@ module HybridPlatformsConductorTest
     # [API] - @cmd_runner can be used
     # [API] - @nodes_handler can be used
     #
-    # Parameters::
-    # * *nodes* (Array<String>): Nodes to prepare the connection to
-    # * *no_exception* (Boolean): Should we still continue if some nodes have connection errors? [default: false]
-    # * Proc: Code called with the connections prepared.
-    #   * Parameters::
-    #     * *connected_nodes* (Array<String>): The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+    # @param nodes [Array<String>] Nodes to prepare the connection to
+    # @param no_exception [Boolean] Should we still continue if some nodes have connection errors?
+    # @yield [connected_nodes] Code called with the connections prepared.
+    # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
     def with_connection_to(nodes, no_exception: false)
       @calls << [:with_connection_to, nodes, { no_exception: no_exception }]
       yield @connected_nodes.nil? ? nodes : @connected_nodes
@@ -99,8 +92,7 @@ module HybridPlatformsConductorTest
     # [API] - @stdout_io can be used to send stdout output
     # [API] - @stderr_io can be used to send stderr output
     #
-    # Parameters::
-    # * *bash_cmds* (String or SecretString): Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
+    # @param bash_cmds [String, SecretString] Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
     def remote_bash(bash_cmds)
       @calls << [:remote_bash, bash_cmds.to_unprotected.clone]
       @remote_bash_code&.call(@stdout_io, @stderr_io, self)
@@ -129,12 +121,11 @@ module HybridPlatformsConductorTest
     # [API] - @stdout_io can be used to send stdout output
     # [API] - @stderr_io can be used to send stderr output
     #
-    # Parameters::
-    # * *from* (String): Local file to copy
-    # * *to* (String): Remote directory to copy to
-    # * *sudo* (Boolean): Do we use sudo to copy? [default: false]
-    # * *owner* (String or nil): Owner to be used when copying the files, or nil for current one [default: nil]
-    # * *group* (String or nil): Group to be used when copying the files, or nil for current one [default: nil]
+    # @param from [String] Local file to copy
+    # @param to [String] Remote directory to copy to
+    # @param sudo [Boolean] Do we use sudo to copy?
+    # @param owner [String, nil] Owner to be used when copying the files, or nil for current one
+    # @param group [String, nil] Group to be used when copying the files, or nil for current one
     def remote_copy(from, to, sudo: false, owner: nil, group: nil)
       extra_opts = {}
       extra_opts[:sudo] = sudo if sudo
@@ -144,7 +135,7 @@ module HybridPlatformsConductorTest
       @remote_copy_code&.call(@stdout_io, @stderr_io, self)
     end
 
-    # Integer: The current desired timeout
+    # @return [Integer] The current desired timeout
     attr_reader :timeout
 
   end

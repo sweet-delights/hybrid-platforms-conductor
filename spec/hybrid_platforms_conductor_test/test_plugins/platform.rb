@@ -8,8 +8,8 @@ module HybridPlatformsConductorTest
       class << self
 
         # Sequences of platforms on which this test has been run
-        # Array< [ Symbol,    String   ] >
-        # Array< [ test_name, platform ] >
+        # Array<(Symbol, String)>
+        # Array<(test_name, platform)>
         attr_accessor :runs
 
         # List of platforms for which we fail
@@ -21,7 +21,7 @@ module HybridPlatformsConductorTest
         attr_accessor :only_on_platform_types
 
         # Eventual sleep time per platform name, per test name
-        # Hash<Symbol, Hash<String, Integer> >
+        # Hash{Symbol => Hash{String => Integer}}
         attr_accessor :sleeps
 
       end
@@ -38,8 +38,7 @@ module HybridPlatformsConductorTest
 
       # Limit the list of platform types for these tests.
       #
-      # Result::
-      # * Array<Symbol> or nil: List of platform types allowed for this test, or nil for all
+      # @return [Array<Symbol>, nil] List of platform types allowed for this test, or nil for all
       def self.only_on_platforms
         Platform.only_on_platform_types
       end

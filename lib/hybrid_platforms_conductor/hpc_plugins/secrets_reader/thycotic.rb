@@ -13,11 +13,10 @@ module HybridPlatformsConductor
         # Extend the Config DSL
         module ConfigDSLExtension
 
-          # List of defined Thycotic secrets. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule.
-          # * *thycotic_url* (String): Thycotic URL.
-          # * *secret_id* (Integer): Thycotic secret ID.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of defined Thycotic secrets. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
+          #   - thycotic_url [String] Thycotic URL.
+          #   - secret_id [Integer] Thycotic secret ID.
           attr_reader :thycotic_secrets
 
           # Mixin initializer
@@ -27,9 +26,8 @@ module HybridPlatformsConductor
 
           # Set a Thycotic secret server configuration
           #
-          # Parameters::
-          # * *thycotic_url* (String): The Thycotic server URL.
-          # * *secret_id* (Integer): The Thycotic secret ID containing the secrets file to be used as secrets.
+          # @param thycotic_url [String] The Thycotic server URL.
+          # @param secret_id [Integer] The Thycotic secret ID containing the secrets file to be used as secrets.
           def secrets_from_thycotic(thycotic_url:, secret_id:)
             @thycotic_secrets << {
               nodes_selectors_stack: current_nodes_selectors_stack,
@@ -47,15 +45,14 @@ module HybridPlatformsConductor
         # Return secrets for a given service to be deployed on a node.
         # [API] - This method is mandatory
         # [API] - The following API components are accessible:
-        # * *@config* (Config): Main configuration API.
-        # * *@cmd_runner* (CmdRunner): Command Runner API.
-        # * *@nodes_handler* (NodesHandler): Nodes handler API.
         #
-        # Parameters::
-        # * *node* (String): Node to be deployed
-        # * *service* (String): Service to be deployed
-        # Result::
-        # * Hash: The secrets
+        # - @config [Config] Main configuration API.
+        # - @cmd_runner [CmdRunner] Command Runner API.
+        # - @nodes_handler [NodesHandler] Nodes handler API.
+        #
+        # @param node [String] Node to be deployed
+        # @param _service [String] Service to be deployed
+        # @return [Hash] The secrets
         def secrets_for(node, _service)
           secrets = {}
           # As we are dealing with global secrets, cache the reading for performance between nodes and services.

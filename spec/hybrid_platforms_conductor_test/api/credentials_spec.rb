@@ -9,10 +9,9 @@ describe HybridPlatformsConductor::Credentials do
 
   # Expect credentials to be as a given user and password
   #
-  # Parameters::
-  # * *expected_user* (String or nil): The expected user
-  # * *expected_password* (String or nil): The expected password
-  # * *resource* (String or nil): The resource for which we query the credentials, or nil if none [default: nil]
+  # @param expected_user [String, nil] The expected user
+  # @param expected_password [String, nil] The expected password
+  # @param resource [String, nil] The resource for which we query the credentials, or nil if none
   def expect_credentials_to_be(expected_user, expected_password, resource: nil)
     creds = {}
     password_class = nil

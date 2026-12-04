@@ -60,21 +60,17 @@ module HybridPlatformsConductor
 
         # Render a given ERB template into a String
         #
-        # Parameters::
-        # * *template* (String): Template name
-        # Result::
-        # * String: Rendered template
+        # @param template [String] Template name
+        # @return [String] Rendered template
         def render(template)
           Erubis::Eruby.new(File.read("#{TEMPLATES_PATH}/#{template}.html.erb")).result(binding)
         end
 
         # Render a status to be integrated in a Confluence page for a given test
         #
-        # Parameters::
-        # * *test_name* (String): Test name
-        # * *test_criteria* (Hash<Symbol,Object>): Test criteria
-        # Result::
-        # * String: Rendered status
+        # @param test_name [String] Test name
+        # @param test_criteria [Hash{Symbol => Object}] Test criteria
+        # @return [String] Rendered status
         def render_status(test_name, test_criteria)
           @status_test_name = test_name
           @status_test_criteria = test_criteria
@@ -85,8 +81,7 @@ module HybridPlatformsConductor
 
         # Render a gauge displaying statuses of tests.
         #
-        # Parameters::
-        # * *info* (Hash<Symbol,Object>): The info about tests to render gauge for (check classify_tests to know about info)
+        # @param info [Hash{Symbol => Object}] The info about tests to render gauge for (check classify_tests to know about info)
         def render_gauge(info)
           @gauge_success = info[:success].size
           @gauge_unexpected_error = info[:unexpected_error].size
@@ -97,10 +92,8 @@ module HybridPlatformsConductor
 
         # Return the color linked to a status
         #
-        # Parameters::
-        # * *status* (Symbol): Status (check classify_tests to know about possible statuses)
-        # Result::
-        # * String: Corresponding color
+        # @param status [Symbol] Status (check classify_tests to know about possible statuses)
+        # @return [String] Corresponding color
         def status_color(status)
           case status
           when :success

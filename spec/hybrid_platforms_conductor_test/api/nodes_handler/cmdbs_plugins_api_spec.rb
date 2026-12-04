@@ -4,10 +4,9 @@ describe HybridPlatformsConductor::NodesHandler do
 
     # Get a test platform ready to test using the test CMDB
     #
-    # Parameters::
-    # * *cmdbs* (Array<Symbol>): The test CMDBs to register [default: [:test_cmdb]]
-    # * *additional_config* (String): Additional configuration [default: '']
-    # * Proc: The code to be caklled for tests
+    # @param cmdbs [Array<Symbol>] The test CMDBs to register
+    # @param additional_config [String] Additional configuration
+    # @yield The code to be caklled for tests
     def with_cmdb_test_platform(cmdbs: [:test_cmdb], additional_config: '')
       with_test_platform(
         {

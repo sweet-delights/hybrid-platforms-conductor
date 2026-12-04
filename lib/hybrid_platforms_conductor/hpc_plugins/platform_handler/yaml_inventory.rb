@@ -22,8 +22,7 @@ module HybridPlatformsConductor
         # Get the list of known nodes.
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<String>: List of node names
+        # @return [Array<String>] List of node names
         def known_nodes
           @inventory.keys
         end
@@ -31,10 +30,8 @@ module HybridPlatformsConductor
         # Get the metadata of a given node.
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *node* (String): Node to read metadata from
-        # Result::
-        # * Hash<Symbol,Object>: The corresponding metadata
+        # @param node [String] Node to read metadata from
+        # @return [Hash{Symbol => Object}] The corresponding metadata
         def metadata_for(node)
           (@inventory[node]['metadata'] || {}).transform_keys(&:to_sym)
         end
@@ -42,10 +39,8 @@ module HybridPlatformsConductor
         # Return the services for a given node
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *node* (String): node to read configuration from
-        # Result::
-        # * Array<String>: The corresponding services
+        # @param node [String] node to read configuration from
+        # @return [Array<String>] The corresponding services
         def services_for(node)
           @inventory[node]['services'] || []
         end
@@ -53,8 +48,7 @@ module HybridPlatformsConductor
         # Get the list of services we can deploy
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<String>: The corresponding services
+        # @return [Array<String>] The corresponding services
         def deployable_services
           Dir.glob("#{@repository_path}/service_*.rb").map { |file| File.basename(file).match(/^service_(.*)\.rb$/)[1] }
         end
@@ -65,12 +59,10 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *node* (String): Node to deploy on
-        # * *service* (String): Service to be deployed
-        # * *use_why_run* (Boolean): Do we use a why-run mode? [default = true]
-        # Result::
-        # * Array< Hash<Symbol,Object> >: List of actions to be done
+        # @param node [String] Node to deploy on
+        # @param service [String] Service to be deployed
+        # @param use_why_run [Boolean] Do we use a why-run mode?
+        # @return [Array<Hash{Symbol => Object}>] List of actions to be done
         def actions_to_deploy_on(node, service, use_why_run: true)
           # Load the check and deploy methods in a temporary class for encapsulation
           service_file = "#{@repository_path}/service_#{service}.rb"
@@ -78,15 +70,13 @@ module HybridPlatformsConductor
 
             include LoggerHelpers
 
-            # Constructor
             #
-            # Parameters::
-            # * *platform_handler* (PlatformHandler): PlatformHandler needing this service to be deployed
-            # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-            # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-            # * *config* (Config): Config to be used. [default: Config.new]
-            # * *nodes_handler* (NodesHandler): NodesHandler to be used [default: NodesHandler.new]
-            # * *cmd_runner* (CmdRunner): CmdRunner to be used [default: CmdRunner.new]
+            # @param platform_handler [PlatformHandler] PlatformHandler needing this service to be deployed
+            # @param logger [Logger] Logger to be used
+            # @param logger_stderr [Logger] Logger to be used for stderr
+            # @param config [Config] Config to be used.
+            # @param nodes_handler [NodesHandler] NodesHandler to be used
+            # @param cmd_runner [CmdRunner] CmdRunner to be used
             def initialize(
               platform_handler,
               logger: Logger.new($stdout),
@@ -118,16 +108,14 @@ module HybridPlatformsConductor
         # Parse stdout and stderr of a given deploy run and get the list of tasks with their status
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *stdout* (String): stdout to be parsed
-        # * *stderr* (String): stderr to be parsed
-        # Result::
-        # * Array< Hash<Symbol,Object> >: List of task properties. The following properties should be returned, among free ones:
-        #   * *name* (String): Task name
-        #   * *status* (Symbol): Task status. Should be one of:
-        #     * *:changed*: The task has been changed
-        #     * *:identical*: The task has not been changed
-        #   * *diffs* (String): Differences, if any
+        # @param _stdout [String] stdout to be parsed
+        # @param _stderr [String] stderr to be parsed
+        # @return [Array<Hash{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
+        #   - name [String] Task name
+        #   - status [Symbol] Task status. Should be one of:
+        #     - :changed The task has been changed
+        #     - :identical The task has not been changed
+        #   - diffs [String] Differences, if any
         def parse_deploy_output(_stdout, _stderr)
           []
         end

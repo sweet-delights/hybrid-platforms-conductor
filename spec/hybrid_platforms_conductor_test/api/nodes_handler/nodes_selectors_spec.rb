@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::NodesHandler do
 
     # Set the test environment with a given list of nodes for our tests
     #
-    # Parameters::
-    # * *block* (Proc): Code called when environment is ready
+    # @yield Code called when environment is ready
     def with_test_platform_for_nodes(&)
       with_test_platforms(
         {

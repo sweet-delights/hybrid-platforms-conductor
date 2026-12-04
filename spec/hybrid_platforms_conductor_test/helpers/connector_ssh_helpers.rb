@@ -10,8 +10,7 @@ module HybridPlatformsConductorTest
       # Mock the SSH version detection done by the SSH connector, so that tests don't depend on the local SSH installation.
       # Only the 'ssh -V 2>&1' command is mocked: other commands are still run as usual, and can still be fully mocked using with_cmd_runner_mocked.
       #
-      # Parameters::
-      # * *version_output* (String): The output to be mocked for 'ssh -V 2>&1' [default: MOCKED_SSH_VERSION_OUTPUT]
+      # @param version_output [String] The output to be mocked for 'ssh -V 2>&1'
       def with_mocked_ssh_version(version_output = MOCKED_SSH_VERSION_OUTPUT)
         allow(test_cmd_runner).to receive(:run_cmd).and_wrap_original do |original_run_cmd, cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil, expected_code: 0, timeout: nil, no_exception: false, force_bash: false|
           if cmd.to_s == 'ssh -V 2>&1'
@@ -35,24 +34,23 @@ module HybridPlatformsConductorTest
       # Get expected commands for SSH connections established for a given set of nodes.
       # Those expected commands are meant to be directed and mocked by CmdRunner.
       #
-      # Parameters::
-      # * *nodes_connections* (Hash<String, Hash<Symbol,Object> >): Nodes' connections info, per node name:
-      #   * *connection* (String): Connection string (fqdn, IP...) used by SSH
-      #   * *ip* (String): IP used by SSH (can be different from connection in case of transformed SSH) [default: connection]
-      #   * *port* (Integer): SSH port used [default: 22]
-      #   * *user* (String): User used by SSH
-      #   * *times* (Integer): Number of times this connection should be used [default: 1]
-      #   * *control_master_create_error* (String or nil): Error to simulate during the SSH ControlMaster creation, or nil for none [default: nil]
-      # * *with_control_master_create* (Boolean): Do we create the control master? [default: true]
-      # * *with_control_master_create_optional* (Boolean): If true, then consider the ControlMaster creation to be optional [default: false]
-      # * *with_control_master_check* (Boolean): Do we check the control master? [default: false]
-      # * *with_control_master_destroy* (Boolean): Do we destroy the control master? [default: true]
-      # * *with_control_master_destroy_optional* (Boolean): If true, then consider the ControlMaster destruction to be optional [default: false]
-      # * *with_strict_host_key_checking* (Boolean): Do we use strict host key checking? [default: true]
-      # * *with_batch_mode* (Boolean): Do we use BatchMode when creating the control master? [default: true]
-      # * *with_session_exec* (Boolean): Do we use Sessien Exec capabilities when creating the control master? [default: true]
-      # Result::
-      # * Array<Array>: The expected commands that should be used, and their corresponding mocked code and options
+      # @param nodes_connections [Hash{String => Hash{Symbol => Object}}] Nodes' connections info, per node name:
+      #   - connection [String] Connection string (fqdn, IP...) used by SSH
+      #   - ip [String] IP used by SSH (can be different from connection in case of transformed SSH) [default: connection]
+      #   - port [Integer] SSH port used [default: 22]
+      #   - user [String] User used by SSH
+      #   - times [Integer] Number of times this connection should be used [default: 1]
+      #   - control_master_create_error [String, nil] Error to simulate during the SSH ControlMaster creation, or nil for none [default: nil]
+      #
+      # @param with_control_master_create [Boolean] Do we create the control master?
+      # @param with_control_master_create_optional [Boolean] If true, then consider the ControlMaster creation to be optional
+      # @param with_control_master_check [Boolean] Do we check the control master?
+      # @param with_control_master_destroy [Boolean] Do we destroy the control master?
+      # @param with_control_master_destroy_optional [Boolean] If true, then consider the ControlMaster destruction to be optional
+      # @param with_strict_host_key_checking [Boolean] Do we use strict host key checking?
+      # @param with_batch_mode [Boolean] Do we use BatchMode when creating the control master?
+      # @param with_session_exec [Boolean] Do we use Sessien Exec capabilities when creating the control master?
+      # @return [Array<Array>] The expected commands that should be used, and their corresponding mocked code and options
       def ssh_expected_commands_for(
         nodes_connections,
         with_control_master_create: true,
@@ -137,23 +135,21 @@ module HybridPlatformsConductorTest
 
       # Return the connector to be tested
       #
-      # Result::
-      # * Connector: Connector to be tested
+      # @return [Connector] Connector to be tested
       def test_connector
         test_actions_executor.connector(:ssh)
       end
 
       # Get a test platform and the connector prepared the same way Actions Executor does before calling remote_* methods
       #
-      # Parameters::
-      # * *expected_cmds* (Array< [String or Regexp, Proc] >): The expected commands that should be used, and their corresponding mocked code [default: []]
-      # * *expected_stdout* (String): Expected stdout after client code execution [default: '']
-      # * *expected_stderr* (String): Expected stderr after client code execution [default: '']
-      # * *timeout* (Integer or nil): Timeout to prepare the connector for [default: nil]
-      # * *password* (String or nil): Password to set for the node, or nil for none [default: nil]
-      # * *additional_config* (String): Additional config [default: '']
-      # * *session_exec* (Boolean): Do we mock a node having an SSH connection accepting Session Exec? [default: true]
-      # * Proc: Client code to execute testing
+      # @param expected_cmds [Array<(String, Regexp, Proc)>] The expected commands that should be used, and their corresponding mocked code
+      # @param expected_stdout [String] Expected stdout after client code execution
+      # @param expected_stderr [String] Expected stderr after client code execution
+      # @param timeout [Integer, nil] Timeout to prepare the connector for
+      # @param password [String, nil] Password to set for the node, or nil for none
+      # @param additional_config [String] Additional config
+      # @param session_exec [Boolean] Do we mock a node having an SSH connection accepting Session Exec?
+      # @yield Client code to execute testing
       def with_test_platform_for_remote_testing(
         expected_cmds: [],
         expected_stdout: '',

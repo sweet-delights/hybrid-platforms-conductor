@@ -17,14 +17,12 @@ module HybridPlatformsConductor
     # Symbol
     attr_accessor :locale
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *platforms_handler* (PlatformsHandler): Platforms handler to be used. [default = PlatformsHandler.new]
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default = NodesHandler.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param platforms_handler [PlatformsHandler] Platforms handler to be used.
+    # @param nodes_handler [NodesHandler] Nodes handler to be used.
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -38,7 +36,7 @@ module HybridPlatformsConductor
       @nodes_handler = nodes_handler
       @platforms_handler.inject_dependencies(nodes_handler: @nodes_handler, actions_executor: nil)
       # The list of reports plugins, with their associated class
-      # Hash< Symbol, Class >
+      # Hash{Symbol => Class}
       @reports_plugins = Plugins.new(:report, logger: @logger, logger_stderr: @logger_stderr)
       @format = :stdout
       @locale = @reports_plugins[@format].supported_locales.first
@@ -46,8 +44,7 @@ module HybridPlatformsConductor
 
     # Complete an option parser with options meant to control this Reports handler
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
+    # @param options_parser [OptionParser] The option parser to complete
     def options_parse(options_parser)
       options_parser.separator ''
       options_parser.separator 'Reports handler options:'
@@ -66,8 +63,7 @@ module HybridPlatformsConductor
 
     # Produce a report for a given list of nodes selectors
     #
-    # Parameters::
-    # * *nodes_selectors* (Array<Object>): List of nodes selectors to produce report for
+    # @param nodes_selectors [Array<Object>] List of nodes selectors to produce report for
     def produce_report_for(nodes_selectors)
       raise "Unknown locale for format #{@format}: #{@locale}" unless @reports_plugins[@format].supported_locales.include? @locale
 

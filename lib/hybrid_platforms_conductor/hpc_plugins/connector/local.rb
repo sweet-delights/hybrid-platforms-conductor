@@ -15,10 +15,8 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner can be used
         # [API] - @nodes_handler can be used
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of candidate nodes
-        # Result::
-        # * Array<String>: List of nodes we can connect to from the candidates
+        # @param nodes [Array<String>] List of candidate nodes
+        # @return [Array<String>] List of nodes we can connect to from the candidates
         def connectable_nodes_from(nodes)
           @nodes_handler.prefetch_metadata_of nodes, :local_node
           nodes.select { |node| @nodes_handler.get_local_node_of(node) }
@@ -34,8 +32,7 @@ module HybridPlatformsConductor
         # [API] - @stdout_io can be used to send stdout output
         # [API] - @stderr_io can be used to send stderr output
         #
-        # Parameters::
-        # * *bash_cmds* (String or SecretString): Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
+        # @param bash_cmds [String, SecretString] Bash commands to execute. Use #to_unprotected to access the real content (otherwise secrets are obfuscated).
         def remote_bash(bash_cmds)
           SecretString.protect("cd #{workspace_for(@node)} ; #{bash_cmds.to_unprotected}", silenced_str: "cd #{workspace_for(@node)} ; #{bash_cmds}") do |cmd|
             run_cmd cmd, force_bash: true
@@ -68,12 +65,11 @@ module HybridPlatformsConductor
         # [API] - @stdout_io can be used to send stdout output
         # [API] - @stderr_io can be used to send stderr output
         #
-        # Parameters::
-        # * *from* (String): Local file to copy
-        # * *to* (String): Remote directory to copy to
-        # * *sudo* (Boolean): Do we use sudo to copy? [default: false]
-        # * *owner* (String or nil): Owner to be used when copying the files, or nil for current one [default: nil]
-        # * *group* (String or nil): Group to be used when copying the files, or nil for current one [default: nil]
+        # @param from [String] Local file to copy
+        # @param to [String] Remote directory to copy to
+        # @param sudo [Boolean] Do we use sudo to copy?
+        # @param owner [String, nil] Owner to be used when copying the files, or nil for current one
+        # @param group [String, nil] Group to be used when copying the files, or nil for current one
         def remote_copy(from, to, sudo: false, owner: nil, group: nil)
           # If the destination is a relative path, prepend the workspace dir to it.
           to = "#{workspace_for(@node)}/#{to}" unless to.start_with?('/')
@@ -89,10 +85,8 @@ module HybridPlatformsConductor
 
         # Create or reuse a dedicated workspace for a node
         #
-        # Parameters::
-        # * *node* (String): Node for which we want a dedicated workspace
-        # Result::
-        # * String: Dedicated workspace path
+        # @param node [String] Node for which we want a dedicated workspace
+        # @return [String] Dedicated workspace path
         def workspace_for(node)
           workspace = "#{Dir.tmpdir}/hpc_local_workspaces/#{node}"
           FileUtils.mkdir_p workspace

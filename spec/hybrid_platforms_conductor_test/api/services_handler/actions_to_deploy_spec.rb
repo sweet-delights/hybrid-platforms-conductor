@@ -4,15 +4,14 @@ describe HybridPlatformsConductor::ServicesHandler do
 
     # Expect actions for a deployment to match a given list
     #
-    # Parameters::
-    # * *node* (String): Node on which we deploy
-    # * *services* (Array<String>): Services being deployed
-    # * *check* (Boolean): Are we asking for a deployment in check mode?
-    # * expected_deploys* (Array< Hash<Symbol,Object> >): Expected deployment actions:
-    #   * *node* (String): Node on which deployment should occur
-    #   * *service* (String): Service that should be deployed
-    #   * *platform* (String): Platform that should be used to deploy this service [default: 'platform']
-    #   * *check* (Boolean): Should the action be deployed in check mode? [default: false]
+    # @param node [String] Node on which we deploy
+    # @param services [Array<String>] Services being deployed
+    # @param check [Boolean] Are we asking for a deployment in check mode?
+    # @param expected_deploys [Array<Hash{Symbol => Object}>] Expected deployment actions:
+    #   - node [String] Node on which deployment should occur
+    #   - service [String] Service that should be deployed
+    #   - platform [String] Platform that should be used to deploy this service [default: 'platform']
+    #   - check [Boolean] Should the action be deployed in check mode? [default: false]
     def expect_deploy_actions(node, services, check, expected_deploys)
       actions = test_services_handler.actions_to_deploy_on(node, services, check)
       expect(actions.size).to eq expected_deploys.size * 3

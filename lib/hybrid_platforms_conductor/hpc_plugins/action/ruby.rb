@@ -13,16 +13,14 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # Parameters::
-        # * *info* (Hash<Symbol, Object>): Properties for the Ruby action:
-        #   * *code* (Proc): Ruby code to be executed.
+        # @param info [Hash{Symbol => Object}] Properties for the Ruby action:
+        #   - code [Proc] Ruby code to be executed. (see its `#call` signature):
+        #     - Param stdout [IO] Stream in which stdout of this action should be written.
+        #     - Param stderr [IO] Stream in which stderr of this action should be written.
+        #     - Param action [Action] Action we can use to access other context-specific methods, such as run_cmd.
+        #     - Param connector [Connector, nil] The connector to the node, or nil if none.
         #     This is the default property, and can be given directly without using a Hash.
-        #     * Parameters::
-        #       * *stdout* (IO): Stream in which stdout of this action should be written.
-        #       * *stderr* (IO): Stream in which stderr of this action should be written.
-        #       * *action* (Action): Action we can use to access other context-specific methods, such as run_cmd.
-        #       * *connector* (Connector or nil): The connector to the node, or nil if none.
-        #   * *need_remote* (Boolean): Do we need a remote connection to the node for this code to run? [default = false]
+        #   - need_remote [Boolean] Do we need a remote connection to the node for this code to run? [default = false]
         def setup(info)
           info = { code: info } if info.is_a?(Proc)
           @need_remote = info[:need_remote] || false
@@ -31,8 +29,7 @@ module HybridPlatformsConductor
 
         # Do we need a connector to execute this action on a node?
         #
-        # Result::
-        # * Boolean: Do we need a connector to execute this action on a node?
+        # @return [Boolean] Do we need a connector to execute this action on a node?
         def need_connector?
           @need_remote
         end

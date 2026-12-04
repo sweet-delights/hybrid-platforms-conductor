@@ -11,24 +11,21 @@ module HybridPlatformsConductor
     # Make sure we can iterate over plugins like a standard collection
     include Enumerable
 
-    # Constructor
     #
-    # Parameters::
-    # * *plugins_type* (Symbol): Plugins type to look for
-    # * *init_plugin* (Proc or nil): Proc used to initialize the plugin from the plugin class, or nil if no initialization [default: nil]
-    #   * Parameters::
-    #     * *plugin_class* (Class): The plugin class that has been found
-    #   * Result::
-    #     * Object: Corresponding object that will be used as the plugin instance
-    # * *parse_gems* (Boolean): Do we parse plugins from gems? [default: true]
-    # * *logger* (Logger): Logger to be used [default = Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default = Logger.new(STDERR)]
+    # @param plugins_type [Symbol] Plugins type to look for
+    # @param init_plugin [Proc, nil] Proc used to initialize the plugin from the plugin class, or nil if no initialization (see its `#call` signature):
+    #   - Param plugin_class [Class] The plugin class that has been found
+    #   - Return [Object] Corresponding object that will be used as the plugin instance
+    #
+    # @param parse_gems [Boolean] Do we parse plugins from gems?
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
     def initialize(plugins_type, init_plugin: nil, parse_gems: true, logger: Logger.new($stdout), logger_stderr: Logger.new($stderr))
       init_loggers(logger, logger_stderr)
       @plugins_type = plugins_type
       @init_plugin = init_plugin
       # All the plugins classes we know of this type, per plugin ID
-      # Hash<Symbol, Class>
+      # Hash{Symbol => Class}
       @plugins = {}
       register_plugins_from_gems if parse_gems
     end
@@ -52,9 +49,8 @@ module HybridPlatformsConductor
 
     # Register a new plugin
     #
-    # Parameters::
-    # * *plugin_id* (Symbol): The plugin ID to register
-    # * *plugin_class* (Class): The corresponding plugin class
+    # @param plugin_id [Symbol] The plugin ID to register
+    # @param plugin_class [Class] The corresponding plugin class
     def []=(plugin_id, plugin_class)
       if @plugins.key?(plugin_id)
         log_warn "[ #{@plugins_type} ] - A plugin of type #{@plugins_type} named #{plugin_id} is already registered. Can't overwrite #{@plugins[plugin_id]} with #{plugin_class.name}. Will ignore #{plugin_class.name}."
@@ -92,11 +88,12 @@ module HybridPlatformsConductor
       ancestor_class = HybridPlatformsConductor.const_get(@plugins_type.to_s.split('_').collect(&:capitalize).join.to_sym)
       ObjectSpace.each_object(Class).each do |klass|
         # Only select classes that:
-        # * have been defined by the requires (no unnamed class, as those can be created by clones when using concurrency),
-        # * inherit from the base plugin class,
-        # * have no descendants
-        # Careful: !(class_1 < class_2) != (class_1 >= class_2), so disable the cop here for inversions.
-        # rubocop:disable-next Style/InverseMethods
+        #
+        # - have been defined by the requires (no unnamed class, as those can be created by clones when using concurrency),
+        # - inherit from the base plugin class,
+        # - have no descendants
+        #   Careful: !(class_1 < class_2) != (class_1 >= class_2), so disable the cop here for inversions.
+        #   rubocop:disable-next Style/InverseMethods
         if !klass.name.nil? && klass < ancestor_class && ObjectSpace.each_object(Class).all? { |other_klass| other_klass.name.nil? || !(other_klass < klass) }
           plugin_id = klass.name.split('::').last.gsub(/([a-z\d])([A-Z\d])/, '\1_\2').downcase.to_sym
           self[plugin_id] = klass

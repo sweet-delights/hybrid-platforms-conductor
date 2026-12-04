@@ -10,8 +10,7 @@ module HybridPlatformsConductor
     module ConfigDSLExtension
 
       # List of platforms repository directories and their associated info, per platform type
-      #   Hash<Symbol,        Hash<String,          Hash<Symbol,Object> > >
-      #   Hash<platform_type, Hash<repository_path, Hash<Symbol,Object> > >
+      #   Hash{Symbol => Hash{String => Hash{Symbol => Object}}}
       attr_reader :platforms_info
 
       # Mixin initializer
@@ -26,13 +25,11 @@ module HybridPlatformsConductor
 
     include LoggerHelpers
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -44,7 +41,7 @@ module HybridPlatformsConductor
       @cmd_runner = cmd_runner
       @platform_types = Plugins.new(:platform_handler, logger: @logger, logger_stderr: @logger_stderr)
       # Keep a list of instantiated platform handlers per platform type
-      # Hash<Symbol, Array<PlatformHandler> >
+      # Hash{Symbol => Array<PlatformHandler>}
       @platform_handlers = {}
       # Read all platforms from the config
       @config.platforms_info.each do |platform_type, repositories_info|
@@ -69,28 +66,23 @@ module HybridPlatformsConductor
 
     # The list of registered platform handler classes, per platform type.
     #
-    # Result::
-    # * Hash<Symbol,Class>: The list of registered platform handler classes, per platform type.
+    # @return [Hash{Symbol => Class}] The list of registered platform handler classes, per platform type.
     def platform_types
       @platform_types.to_hash
     end
 
     # Get the list of known platforms
     #
-    # Parameters::
-    # * *platform_type* (Symbol or nil): Filter only platforms of a given platform type, or nil for all platforms [default: nil]
-    # Result::
-    # * Array<PlatformHandler>: List of platform handlers
+    # @param platform_type [Symbol, nil] Filter only platforms of a given platform type, or nil for all platforms
+    # @return [Array<PlatformHandler>] List of platform handlers
     def known_platforms(platform_type: nil)
       (platform_type.nil? ? @platform_handlers.keys : [platform_type]).map { |search_platform_type| @platform_handlers[search_platform_type] || [] }.flatten
     end
 
     # Return the platform handler for a given platform name
     #
-    # Parameters::
-    # * *platform_name* (String): The platform name
-    # Result::
-    # * PlatformHandler or nil: Corresponding platform handler, or nil if none
+    # @param platform_name [String] The platform name
+    # @return [PlatformHandler, nil] Corresponding platform handler, or nil if none
     def platform(platform_name)
       @platform_handlers.values.flatten.find { |known_platform| known_platform.name == platform_name }
     end
@@ -102,9 +94,8 @@ module HybridPlatformsConductor
     # The service-type part would use NodesHandler and ActionsExecutor given to its initializer.
     # TODO: Split this plugin type in 2 to avoid this late dependency injection.
     #
-    # Parameters::
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default: NodesHandler.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used. [default: ActionsExecutor.new]
+    # @param nodes_handler [NodesHandler] Nodes handler to be used.
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used.
     def inject_dependencies(
       nodes_handler: NodesHandler.new,
       actions_executor: ActionsExecutor.new

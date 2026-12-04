@@ -10,8 +10,7 @@ module HybridPlatformsConductor
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *file_name* (String): The file name for output
+        # @param file_name [String] The file name for output
         def write_graph(file_name)
           # GraphViz format does not support that nodes belong to more than 1 cluster.
           @topographer.force_cluster_strict_hierarchy
@@ -50,9 +49,8 @@ module HybridPlatformsConductor
 
         # Write a node defintion in a GraphViz file
         #
-        # Parameters::
-        # * *file* (IO): File to write to
-        # * *node_name* (String): Node to write
+        # @param file [IO] File to write to
+        # @param node_name [String] Node to write
         def write_node_def_gv(file, node_name)
           description = @topographer.description_for(node_name)
           dot_name = dot_name_for(node_name)
@@ -81,10 +79,8 @@ module HybridPlatformsConductor
 
         # Get the node color of a given node
         #
-        # Parameters::
-        # * *node_name* (String): Node name
-        # Result::
-        # * String: Color code
+        # @param node_name [String] Node name
+        # @return [String] Color code
         def color_for(node_name)
           case @topographer.nodes_graph[node_name][:type]
           when :node
@@ -102,20 +98,16 @@ module HybridPlatformsConductor
 
         # Get the DOT node name a given node
         #
-        # Parameters::
-        # * *node_name* (String): Node name
-        # Result::
-        # * String: DOT node name
+        # @param node_name [String] Node name
+        # @return [String] DOT node name
         def dot_name_for(node_name)
           @topographer.node_cluster?(node_name) ? "cluster_#{node_name}" : node_name
         end
 
         # Get the DOT node name used in a link for a given node
         #
-        # Parameters::
-        # * *node_name* (String): Node name
-        # Result::
-        # * String: DOT node name used for links
+        # @param node_name [String] Node name
+        # @return [String] DOT node name used for links
         def dot_name_for_link(node_name)
           @topographer.node_cluster?(node_name) ? "cluster_#{node_name}_anchor" : node_name
         end

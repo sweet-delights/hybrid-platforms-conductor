@@ -197,8 +197,7 @@ module HybridPlatformsConductorTest
 
     # Get the logger for tests
     #
-    # Result::
-    # * Logger: The logger to be used
+    # @return [Logger] The logger to be used
     def logger
       if ENV['TEST_DEBUG'] == '1'
         logger = Logger.new($stdout)

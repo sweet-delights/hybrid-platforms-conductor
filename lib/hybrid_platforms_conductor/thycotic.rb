@@ -12,11 +12,10 @@ module HybridPlatformsConductor
 
     # Provide a Thycotic connector, and make sure the password is being cleaned when exiting.
     #
-    # Parameters::
-    # * *thycotic_url* (String): The Thycotic URL
-    # * *domain* (String): Domain to use for authentication to Thycotic [default: ENV['hpc_domain_for_thycotic']]
-    # * Proc: Code called with the Thyctotic instance.
-    #   * *thycotic* (ThyctoticApi): The Thycotic instance to use.
+    # @param thycotic_url [String] The Thycotic URL
+    # @param domain [String] Domain to use for authentication to Thycotic]
+    # @yield [thycotic] Code called with the Thyctotic instance.
+    # @yieldparam thycotic [ThycoticApi] The Thycotic instance to use.
     def with_thycotic(thycotic_url, domain: ENV.fetch('hpc_domain_for_thycotic', nil))
       with_credentials_for(:thycotic, resource: thycotic_url) do |thycotic_user, thycotic_password|
         yield ThycoticApi.new(thycotic_url, thycotic_user, thycotic_password, domain: domain, logger: @logger, logger_stderr: @logger_stderr)
@@ -28,15 +27,13 @@ module HybridPlatformsConductor
 
       include LoggerHelpers
 
-      # Constructor
       #
-      # Parameters::
-      # * *url* (String): URL of the Thycotic Secret Server
-      # * *user* (String): User name to be used to connect to Thycotic
-      # * *password* (SecretString): Password to be used to connect to Thycotic
-      # * *domain* (String): Domain to use for authentication to Thycotic [default: ENV['hpc_domain_for_thycotic']]
-      # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-      # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
+      # @param url [String] URL of the Thycotic Secret Server
+      # @param user [String] User name to be used to connect to Thycotic
+      # @param password [SecretString] Password to be used to connect to Thycotic
+      # @param domain [String] Domain to use for authentication to Thycotic]
+      # @param logger [Logger] Logger to be used
+      # @param logger_stderr [Logger] Logger to be used for stderr
       def initialize(
         url,
         user,
@@ -66,10 +63,8 @@ module HybridPlatformsConductor
 
       # Return secret corresponding to a given secret ID
       #
-      # Parameters::
-      # * *secret_id* (Object): The secret ID
-      # Result::
-      # * Hash: The corresponding API result
+      # @param secret_id [Object] The secret ID
+      # @return [Hash] The corresponding API result
       def get_secret(secret_id)
         @client.call(
           :get_secret,
@@ -82,11 +77,9 @@ module HybridPlatformsConductor
 
       # Get a file attached to a given secret
       #
-      # Parameters::
-      # * *secret_id* (Object): The secret ID
-      # * *secret_item_id* (Object): The secret item id
-      # Result::
-      # * String or nil: The file content, or nil if none
+      # @param secret_id [Object] The secret ID
+      # @param secret_item_id [Object] The secret item id
+      # @return [String, nil] The file content, or nil if none
       def download_file_attachment_by_item_id(secret_id, secret_item_id)
         encoded_file = @client.call(
           :download_file_attachment_by_item_id,

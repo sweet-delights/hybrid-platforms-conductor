@@ -8,8 +8,8 @@ module HybridPlatformsConductorTest
       class << self
 
         # Sequences of nodes on which this test has been run
-        # Array< [ Symbol,    String, String, String, Integer     ] >
-        # Array< [ test_name, node,   stdout, stderr, exit_status ] >
+        # Array<(Symbol, String, String, String, Integer)>
+        # Array<(test_name, node, stdout, stderr, exit_status)>
         attr_accessor :runs
 
         # List of nodes for which we fail
@@ -35,8 +35,7 @@ module HybridPlatformsConductorTest
 
       # Limit the list of platform types for these tests.
       #
-      # Result::
-      # * Array<Symbol> or nil: List of platform types allowed for this test, or nil for all
+      # @return [Array<Symbol>, nil] List of platform types allowed for this test, or nil for all
       def self.only_on_platforms
         NodeCheck.only_on_platform_types
       end

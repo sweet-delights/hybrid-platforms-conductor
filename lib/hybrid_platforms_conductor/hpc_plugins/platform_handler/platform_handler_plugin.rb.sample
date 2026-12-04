@@ -10,16 +10,16 @@ module HybridPlatformsConductor
       # The name should match the file name.
       # It should always inherit from PlatformHandler.
       # In all instance methods of a platform handler, the following variables are accessible:
-      # * @platform_type (Symbol): The platform type. It is the name of the plugin (:platform_handler_plugin)
-      # * @repository_path (String): The repository on which this platform handler instance will perform (/path/to/repository)
-      # * @nodes_handler (NodesHandler): Nodes handler used to access information about the platforms
+      #
+      # - @platform_type [Symbol] The platform type. It is the name of the plugin (:platform_handler_plugin)
+      # - @repository_path [String] The repository on which this platform handler instance will perform (/path/to/repository)
+      # - @nodes_handler [NodesHandler] Nodes handler used to access information about the platforms
       class PlatformHandlerPlugin < HybridPlatformsConductor::PlatformHandler
 
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           true
         end
@@ -44,16 +44,16 @@ module HybridPlatformsConductor
         # This will be called for each platform of this type.
         # [API] - This method is optional
         #
-        # Result::
-        # * Hash<Symbol,Class>: A list of tests classes (that should inherit from Tests::Test), per test name
+        # @return [Hash{Symbol => Class}] A list of tests classes (that should inherit from Tests::Test), per test name
         def tests
           # If this plugin defines some tests that are specific to this platform, then return the test classes here.
           # If no tests are written, then no need to define this method at all.
           # The documentation of those test classes can be found in the file my_test_plugin.rb.sample.
           # Additionnally to generic test classes, the ones that are defined from specific platform handler plugins (like here) have the following differences:
-          # * Global tests (using the test instance method) are run once per platform of the matching kind.
-          # * Node-specific tests (using the test_for_node, test_on_node and test_on_check_node methods) are run only on nodes belonging to a platform of the matching kind.
-          # * All instance methods have access to the variable @repository_path that can be used to reference the specific repository for which tests are being run.
+          #
+          # - Global tests (using the test instance method) are run once per platform of the matching kind.
+          # - Node-specific tests (using the test_for_node, test_on_node and test_on_check_node methods) are run only on nodes belonging to a platform of the matching kind.
+          # - All instance methods have access to the variable @repository_path that can be used to reference the specific repository for which tests are being run.
           {
             "#{name}_my_test1": HybridPlatformsConductor::Tests::MyTestClass1,
             "#{name}_my_test2": HybridPlatformsConductor::Tests::MyTestClass2
@@ -80,8 +80,7 @@ module HybridPlatformsConductor
         # Get the list of known nodes.
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<String>: List of node names
+        # @return [Array<String>] List of node names
         def known_nodes
           # This method is used to get the list of nodes that are handled by the platform
           [
@@ -94,8 +93,7 @@ module HybridPlatformsConductor
         # Get the list of known nodes lists names.
         # [API] - This method is optional.
         #
-        # Result::
-        # * Array<String>: List of nodes lists' names
+        # @return [Array<String>] List of nodes lists' names
         def known_nodes_lists
           # This method is used to get the list of nodes lists that are handled by the platform.
           # A nodes list is just a group of nodes selectors that can then be used to ease command line interfaces.
@@ -108,10 +106,8 @@ module HybridPlatformsConductor
         # Get the list of nodes selectors belonging to a nodes list
         # [API] - This method is optional unless known_nodes_lists has been defined.
         #
-        # Parameters::
-        # * *nodes_list* (String): Name of the nodes list
-        # Result::
-        # * Array<Object>: List of nodes selectors
+        # @param nodes_list [String] Name of the nodes list
+        # @return [Array<Object>] List of nodes selectors
         def nodes_selectors_from_nodes_list(nodes_list)
           # If known_nodes_lists has been defined, then this method should return the list of nodes selectors of a given nodes list.
           case nodes_list
@@ -132,10 +128,8 @@ module HybridPlatformsConductor
         # Get the metadata of a given node.
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *node* (String): Node to read metadata from
-        # Result::
-        # * Hash<Symbol,Object>: The corresponding metadata
+        # @param node [String] Node to read metadata from
+        # @return [Hash{Symbol => Object}] The corresponding metadata
         def metadata_for(node)
           {
             french_name: "Le noeud #{node}"
@@ -145,10 +139,8 @@ module HybridPlatformsConductor
         # Return the services for a given node
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *node* (String): node to read configuration from
-        # Result::
-        # * Array<String>: The corresponding services
+        # @param node [String] node to read configuration from
+        # @return [Array<String>] The corresponding services
         def services_for(node)
           ['hadoop_worker']
         end
@@ -156,8 +148,7 @@ module HybridPlatformsConductor
         # Get the list of services we can deploy
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<String>: The corresponding services
+        # @return [Array<String>] The corresponding services
         def deployable_services
           ['hadoop_worker']
         end
@@ -167,10 +158,9 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-        # * *secrets* (Hash): Secrets to be used for deployment
-        # * *local_environment* (Boolean): Are we deploying to a local environment?
+        # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+        # @param secrets [Hash] Secrets to be used for deployment
+        # @param local_environment [Boolean] Are we deploying to a local environment?
         def package(services:, secrets:, local_environment:)
           # This method should take all actions to prepare the repository to be deployed on nodes later.
           File.write("#{@repository_path}/temporary_secrets_to_be_deployed.json", secrets.to_json)
@@ -185,11 +175,10 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-        # * *secrets* (Hash): Secrets to be used for deployment
-        # * *local_environment* (Boolean): Are we deploying to a local environment?
-        # * *why_run* (Boolean): Are we deploying in why-run mode?
+        # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+        # @param secrets [Hash] Secrets to be used for deployment
+        # @param local_environment [Boolean] Are we deploying to a local environment?
+        # @param why_run [Boolean] Are we deploying in why-run mode?
         def prepare_for_deploy(services:, secrets:, local_environment:, why_run:)
           # This method is used if some actions are needed before deploying for real.
           # The why_run switch is on if the deployment should just be simulated.
@@ -202,12 +191,10 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         # [API] - @actions_executor is accessible.
         #
-        # Parameters::
-        # * *node* (String): Node to deploy on
-        # * *service* (String): Service to be deployed
-        # * *use_why_run* (Boolean): Do we use a why-run mode? [default = true]
-        # Result::
-        # * Array< Hash<Symbol,Object> >: List of actions to be done
+        # @param node [String] Node to deploy on
+        # @param service [String] Service to be deployed
+        # @param use_why_run [Boolean] Do we use a why-run mode?
+        # @return [Array<Hash{Symbol => Object}>] List of actions to be done
         def actions_to_deploy_on(node, service, use_why_run: true)
           # This method returns all the actions to execute to deploy on a node.
           # The use_why_run switch is on if the deployment should just be simulated.
@@ -241,16 +228,14 @@ module HybridPlatformsConductor
         # Parse stdout and stderr of a given deploy run and get the list of tasks with their status
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *stdout* (String): stdout to be parsed
-        # * *stderr* (String): stderr to be parsed
-        # Result::
-        # * Array< Hash<Symbol,Object> >: List of task properties. The following properties should be returned, among free ones:
-        #   * *name* (String): Task name
-        #   * *status* (Symbol): Task status. Should be one of:
-        #     * *:changed*: The task has been changed
-        #     * *:identical*: The task has not been changed
-        #   * *diffs* (String): Differences, if any
+        # @param stdout [String] stdout to be parsed
+        # @param stderr [String] stderr to be parsed
+        # @return [Array<Hash{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
+        #   - name [String] Task name
+        #   - status [Symbol] Task status. Should be one of:
+        #     - :changed The task has been changed
+        #     - :identical The task has not been changed
+        #   - diffs [String] Differences, if any
         def parse_deploy_output(stdout, stderr)
           tasks = []
           stdout.split("\n").each do |line|
@@ -267,14 +252,11 @@ module HybridPlatformsConductor
         # Get the list of impacted nodes and services from a files diff.
         # [API] - This method is optional
         #
-        # Parameters::
-        # * *files_diffs* (Hash< String, Hash< Symbol, Object > >): List of diffs info, per file name having a diff. Diffs info have the following properties:
-        #   * *moved_to* (String): The new file path, in case it has been moved [optional]
-        #   * *diff* (String): The diff content
-        # Result::
-        # * Array<String>: The list of nodes impacted by this diff
-        # * Array<String>: The list of services impacted by this diff
-        # * Boolean: Are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+        # @param files_diffs [Hash{String => Hash{Symbol => Object}}] List of diffs info, per file name having a diff. Diffs info have the following properties:
+        #   - moved_to [String] The new file path, in case it has been moved [optional]
+        #   - diff [String] The diff content
+        #
+        # @return [Array<(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
         def impacts_from(files_diffs)
           [
             files_diffs.keys.select { |file| file.match(/nodes\/(.+)/)[1] }.compact.uniq,

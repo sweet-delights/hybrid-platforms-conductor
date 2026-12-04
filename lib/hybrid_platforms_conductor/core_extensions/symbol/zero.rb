@@ -9,8 +9,7 @@ module HybridPlatformsConductor
 
         # Does the symbol equal zero?
         #
-        # Result::
-        # * false: It does not.
+        # @return [false] It does not.
         def zero?
           false
         end

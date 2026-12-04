@@ -7,14 +7,12 @@ module HybridPlatformsConductor
     # Provide a mechanism to multithread this iteration (in such case the iterating code has to be thread-safe).
     # In case of multithreaded run, a progress bar is being displayed.
     #
-    # Parameters::
-    # * *list* (Array<Object>): List of objects to iterate over
-    # * *parallel* (Boolean): Iterate in a multithreaded way? [default: false]
-    # * *nbr_threads_max* (Integer or nil): Maximum number of threads to be used in case of parallel, or nil for no limit [default: nil]
-    # * *progress* (String or nil): Name of a progress bar to follow the progression, or nil for no progress bar [default: 'Progress']
-    # * *block* (Proc): The code called for each node being iterated on.
-    #   * Parameters::
-    #     * *element* (Object): The object
+    # @param list [Array<Object>] List of objects to iterate over
+    # @param parallel [Boolean] Iterate in a multithreaded way?
+    # @param nbr_threads_max [Integer, nil] Maximum number of threads to be used in case of parallel, or nil for no limit
+    # @param progress [String, nil] Name of a progress bar to follow the progression, or nil for no progress bar
+    # @yield [element] The code called for each node being iterated on.
+    # @yieldparam element [Object] The object
     def for_each_element_in(list, parallel: false, nbr_threads_max: nil, progress: 'Process', &)
       if parallel
         # Threads to wait for

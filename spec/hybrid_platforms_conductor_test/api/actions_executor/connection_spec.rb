@@ -4,10 +4,8 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     # Get a test platform to test connection, using the test_connector
     #
-    # Parameters::
-    # * *block* (Proc): Code called with platform setup
-    #   * Parameters::
-    #     * *repository* (String): Repository where the platform has been setup
+    # @yield [repository] Code called with platform setup
+    # @yieldparam repository [String] Repository where the platform has been setup
     def with_test_platform_for_connections(&)
       with_test_platform_for_executor(
         nodes: {

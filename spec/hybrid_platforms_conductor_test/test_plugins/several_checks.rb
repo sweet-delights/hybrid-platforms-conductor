@@ -8,8 +8,8 @@ module HybridPlatformsConductorTest
       class << self
 
         # Sequences of tests
-        # Array< [ Symbol,    String,   String, String  ] >
-        # Array< [ test_name, platform, node,   comment ] >
+        # Array<(Symbol, String, String, String)>
+        # Array<(test_name, platform, node, comment)>
         attr_accessor :runs
 
       end

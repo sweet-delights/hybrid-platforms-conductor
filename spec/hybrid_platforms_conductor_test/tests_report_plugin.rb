@@ -6,7 +6,7 @@ module HybridPlatformsConductorTest
     class << self
 
       # Reports (that can be compared), per report name
-      # Array< Hash<Symbol, Object> >
+      # Array<Hash{Symbol => Object}>
       attr_accessor :reports
 
     end
@@ -28,10 +28,8 @@ module HybridPlatformsConductorTest
 
     # Get a report from a tests list
     #
-    # Parameters::
-    # * *tests* (Array<Test>): List of tests
-    # Result::
-    # Array<Object>: The report, that can be comparable in a list
+    # @param tests [Array<Test>] List of tests
+    # @return [Array<Object>] The report, that can be comparable in a list
     def report_from(tests)
       tests.map do |test|
         report = [test.name, test.executed?]

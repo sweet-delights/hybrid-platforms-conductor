@@ -5,9 +5,8 @@ module HybridPlatformsConductor
 
     # Create an IO router and make sure it is freed when client code has finished
     #
-    # Parameters::
-    # * *routes* (Hash<IO or Queue, Array<IO> >):  List of destination IOs that should receive content per source IO.
-    # * Proc: Client code
+    # @param routes [Hash{IO => Queue}] List of destination IOs that should receive content per source IO.
+    # @yield Client code
     def self.with_io_router(routes)
       io_router = IoRouter.new(routes)
       begin
@@ -18,10 +17,8 @@ module HybridPlatformsConductor
       end
     end
 
-    # Constructor
     #
-    # Parameters::
-    # * *routes* (Hash<IO or Queue, Array<IO> >):  List of destination IOs that should receive content per source IO.
+    # @param routes [Hash{IO => Queue}] List of destination IOs that should receive content per source IO.
     def initialize(routes)
       @routes = routes
       @reading_thread = nil

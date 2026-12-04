@@ -11,8 +11,7 @@ module HybridPlatformsConductor
         # Are dependencies met before using this plugin?
         # [API] - This method is optional
         #
-        # Result::
-        # * Boolean: Are dependencies met before using this plugin?
+        # @return [Boolean] Are dependencies met before using this plugin?
         def self.valid?
           true
         end

@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     # Get a test platform to test parallel runs
     #
-    # Parameters::
-    # * *block* (Proc): Code called with platform setup
+    # @yield Code called with platform setup
     def with_test_platform_for_parallel_tests(&)
       with_test_platform_for_executor(
         nodes: {
@@ -46,10 +45,11 @@ describe HybridPlatformsConductor::ActionsExecutor do
       with_test_platform_for_parallel_tests do
         actions_executed = []
         # Here is the sequence:
-        # * node1: --1---------2---3
-        # * node2: 1---2-----3
-        # * node3: ------1-2-----3
-        # * Time : 0 1 2 3 4 5 6 7 8
+        #
+        # - node1: --1---------2---3
+        # - node2: 1---2-----3
+        # - node3: ------1-2-----3
+        # - Time: 0 1 2 3 4 5 6 7 8
         expect(
           test_actions_executor.execute_actions(
             {

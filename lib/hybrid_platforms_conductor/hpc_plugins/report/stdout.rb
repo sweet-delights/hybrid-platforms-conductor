@@ -13,8 +13,7 @@ module HybridPlatformsConductor
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<Symbol>: List of supported locales
+        # @return [Array<Symbol>] List of supported locales
         def self.supported_locales
           [:en]
         end
@@ -22,9 +21,8 @@ module HybridPlatformsConductor
         # Create a report for a list of nodes, in a given locale
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of nodes
-        # * *locale_code* (Symbol): The locale code
+        # @param nodes [Array<String>] List of nodes
+        # @param _locale_code [Symbol] The locale code
         def report_for(nodes, _locale_code)
           @nodes_handler.prefetch_metadata_of nodes, %i[hostname host_ip physical image description services]
           out(

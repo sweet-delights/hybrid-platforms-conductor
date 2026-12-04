@@ -20,8 +20,7 @@ module HybridPlatformsConductor
         # For example an IP would need first to have the hostname to be known in order to be looked up.
         # [API] - This method is optional
         #
-        # Result::
-        # * Hash<Symbol, Symbol or Array<Symbol> >: The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
+        # @return [Hash{Symbol => Symbol}] The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
         def property_dependencies
           {
             host_ip: :hostname
@@ -33,16 +32,14 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Object>: The corresponding property, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param _nodes [Array<String>] The nodes to lookup the property for.
+        # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Object}] The corresponding property, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_host_ip(_nodes, metadata)
           updated_metadata = {}
           # Get the list of nodes, per hostname (just in case several nodes share the same hostname)
-          # Hash<String, Array<String> >
+          # Hash{String => Array<String>}
           hostnames = Hash.new { |hash, key| hash[key] = [] }
           metadata.each do |node, node_metadata|
             hostnames[node_metadata[:hostname]] << node if node_metadata[:hostname]
@@ -68,10 +65,8 @@ module HybridPlatformsConductor
 
         # Discover the real IPs associated to a list of hosts.
         #
-        # Parameters::
-        # * *hosts* (Array<String>): The hosts to check for
-        # Result::
-        # * Hash<String, String or nil>: The corresponding IP (or nil if none), per host name
+        # @param hosts [Array<String>] The hosts to check for
+        # @return [Hash{String => String}] The corresponding IP (or nil if none), per host name
         def ip_for(*hosts)
           results = {}
           log_debug "Get IPs of #{hosts.size} hosts..."

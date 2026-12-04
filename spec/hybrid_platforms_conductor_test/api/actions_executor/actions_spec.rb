@@ -4,10 +4,8 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     # Instantiate a test platform, with the test action registered in Actions Executor.
     #
-    # Parameters::
-    # * *block* (Proc): Code called with the environment ready
-    #   * Parameters::
-    #     * *repository* (String): Path to the repository
+    # @yield [repository] Code called with the environment ready
+    # @yieldparam repository [String] Path to the repository
     def with_test_platform_for_actions(&)
       with_test_platform_for_executor(nodes: { 'node1' => {}, 'node2' => {}, 'node3' => {} }, &)
     end

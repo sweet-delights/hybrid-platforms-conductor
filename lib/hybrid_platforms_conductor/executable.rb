@@ -27,19 +27,16 @@ module HybridPlatformsConductor
     #   Array<Object>
     attr_reader :selected_nodes
 
-    # Constructor
     #
-    # Parameters::
-    # * *check_options* (Boolean): Do we offer check/why-run options? [default: true]
-    # * *nodes_selection_options* (Boolean): Do we offer nodes selection options? [default: true]
-    # * *parallel_options* (Boolean): Do we offer parallel options? [default: true]
-    # * *timeout_options* (Boolean): Do we offer timeout options? [default: true]
-    # * *deploy_options* (Boolean): Do we offer deploy options? [default: true]
-    # * *logger* (Logger): The stdout logger to be used [default: Logger.new(STDOUT, level: :info)]
-    # * *logger_stderr* (Logger): The stderr logger to be used [default: Logger.new(STDERR, level: :info)]
-    # * *opts_block* (Proc): Optional code called to register main options
-    #   * Parameters::
-    #     * *opts* (OptionsParser): The options parser to complete
+    # @param check_options [Boolean] Do we offer check/why-run options?
+    # @param nodes_selection_options [Boolean] Do we offer nodes selection options?
+    # @param parallel_options [Boolean] Do we offer parallel options?
+    # @param timeout_options [Boolean] Do we offer timeout options?
+    # @param deploy_options [Boolean] Do we offer deploy options?
+    # @param logger [Logger] The stdout logger to be used
+    # @param logger_stderr [Logger] The stderr logger to be used
+    # @param opts_block [Proc] Optional code called to register main options (see its `#call` signature):
+    #   - Param opts [OptionParser] The options parser to complete
     def initialize(
       check_options: true,
       nodes_selection_options: true,
@@ -84,16 +81,14 @@ module HybridPlatformsConductor
 
       # Has a singleton been instantiated for this component?
       #
-      # Result::
-      # * Boolean: Has a singleton been instantiated for this component?
+      # @return [Boolean] Has a singleton been instantiated for this component?
       define_method(:"#{component}_instantiated?") do
         @instantiated_components.key?(component)
       end
 
       # Get a singleton for this component
       #
-      # Result::
-      # * Object: The corresponding component
+      # @return [Object] The corresponding component
       define_method(component) do
         unless @instantiated_components.key?(component)
           @instantiated_components[component] = HybridPlatformsConductor.const_get(component.to_s.split('_').collect(&:capitalize).join.to_sym).new(

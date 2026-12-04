@@ -2,11 +2,9 @@ describe 'nodes_to_deploy executable' do
 
   # Setup a platform for nodes_to_deploy tests
   #
-  # Parameters::
-  # * *additional_config* (String): Additional platforms content to be added [default: '']
-  # * *block* (Proc): Code called when the platform is setup
-  #   * Parameters::
-  #     * *repository* (String): Platform's repository
+  # @param additional_config [String] Additional platforms content to be added
+  # @yield [repository] Code called when the platform is setup
+  # @yieldparam repository [String] Platform's repository
   def with_test_platform_for_nodes_to_deploy(additional_config: '', &)
     with_test_platform(
       { nodes: { 'node1' => {}, 'node2' => {} } },

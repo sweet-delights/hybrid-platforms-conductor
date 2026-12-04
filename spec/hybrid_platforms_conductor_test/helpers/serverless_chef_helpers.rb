@@ -8,17 +8,15 @@ module HybridPlatformsConductorTest
 
       # Setup a platforms config using test repository names
       #
-      # Parameters::
-      # * *names* (String or Hash<String, String>): The test repository name (taken from the repositories/ folder), or a Hash of names and their corresponding test repository source name
-      # * *additional_config* (String): Additional config to append after the platform declaration [default: '']
-      # * *as_git* (Boolean): Should we initialize the repository as a git repo? [default: false]
-      # * Proc: Code called when repository is setup
-      #   * Parameters::
-      #     If there was only 1 repository:
-      #     * *platform* (PlatformHandler): The platform handler to be tested
-      #     * *repository* (String): Repository path
-      #     If there was multiple repositories:
-      #     * *repositories* (Hash<PlatformHandler,String>): Set of repositories, per platform handler
+      # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder), or a Hash of names and their corresponding test repository source name
+      # @param additional_config [String] Additional config to append after the platform declaration
+      # @param as_git [Boolean] Should we initialize the repository as a git repo?
+      # @yield [platform, repository, repositories] Code called when repository is setup
+      #   If there was only 1 repository:
+      # @yieldparam platform [PlatformHandler] The platform handler to be tested
+      # @yieldparam repository [String] Repository path
+      #   If there was multiple repositories:
+      # @yieldparam repositories [Hash{PlatformHandler => String}] Set of repositories, per platform handler
       def with_serverless_chef_platforms(names, additional_config: '', as_git: false)
         names = { names => names } unless names.is_a?(Hash)
         with_repositories(names.keys, as_git: as_git) do |repositories|

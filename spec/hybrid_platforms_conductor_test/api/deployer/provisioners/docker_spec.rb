@@ -5,12 +5,10 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
 
   # Setup a test platform with a test Docker image
   #
-  # Parameters::
-  # * *environment* (String): Environment to use [default = 'test']
-  # * Proc: Code called when everything is setup
-  #   * Parameters::
-  #     * *docker_instance* (Provisioner): A new Provisioner instance targeting the Docker container
-  #     * *repository* (String): The platforms' repository
+  # @param environment [String] Environment to use
+  # @yield [docker_instance, repository] Code called when everything is setup
+  # @yieldparam docker_instance [Provisioner] A new Provisioner instance targeting the Docker container
+  # @yieldparam repository [String] The platforms' repository
   def with_test_docker_platform(environment = 'test')
     with_repository('platform') do |repository|
       docker_image_path = "#{repository}/docker_image"

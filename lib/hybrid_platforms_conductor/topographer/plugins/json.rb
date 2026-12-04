@@ -12,8 +12,7 @@ module HybridPlatformsConductor
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *file_name* (String): The file name for output
+        # @param file_name [String] The file name for output
         def write_graph(file_name)
           # Build the JSON
           json = {
@@ -44,10 +43,8 @@ module HybridPlatformsConductor
 
         # Get the group of a given node
         #
-        # Parameters::
-        # * *node_name* (String): Node name
-        # Result::
-        # * String: Group
+        # @param node_name [String] Node name
+        # @return [String] Group
         def group_for(node_name)
           case @topographer.nodes_graph[node_name][:type]
           when :node

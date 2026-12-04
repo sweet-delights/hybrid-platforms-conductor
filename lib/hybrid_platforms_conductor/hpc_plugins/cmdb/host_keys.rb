@@ -20,8 +20,7 @@ module HybridPlatformsConductor
         # For example an IP would need first to have the hostname to be known in order to be looked up.
         # [API] - This method is optional
         #
-        # Result::
-        # * Hash<Symbol, Symbol or Array<Symbol> >: The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
+        # @return [Hash{Symbol => Symbol}] The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
         def property_dependencies
           {
             host_keys: %i[hostname host_ip ssh_port]
@@ -33,16 +32,14 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Object>: The corresponding property, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param _nodes [Array<String>] The nodes to lookup the property for.
+        # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Object}] The corresponding property, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_host_keys(_nodes, metadata)
           updated_metadata = {}
           # Get the list of nodes, per [hostname, port] (just in case several nodes share the same hostname and port)
-          # Hash<[String, Integer], Array<String> >
+          # Hash{(String, Integer) => Array<String>}
           hostnames = Hash.new { |hash, key| hash[key] = [] }
           metadata.each do |node, node_metadata|
             ssh_port = node_metadata[:ssh_port] || 22
@@ -73,10 +70,8 @@ module HybridPlatformsConductor
 
         # Discover the host keys associated to a list of hosts.
         #
-        # Parameters::
-        # * *hosts* (Array<[String, Integer]>): The hosts to check for ([hostname, port])
-        # Result::
-        # * Hash<String, Array<String> >: The corresponding host keys, per host name
+        # @param hosts [Array<(String, Integer)>] The hosts to check for ([hostname, port])
+        # @return [Hash{String => Array<String>}] The corresponding host keys, per host name
         def host_keys_for(*hosts)
           results = {}
           log_debug "Get host keys of #{hosts.size} hosts..."

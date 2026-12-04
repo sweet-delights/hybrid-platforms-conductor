@@ -24,16 +24,14 @@ module HybridPlatformsConductor
     include ParallelThreads
     include LoggerHelpers
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
-    # * *platforms_handler* (PlatformsHandler): Platforms Handler to be used. [default: PlatformsHandler.new]
-    # * *nodes_handler* (NodesHandler): Nodes Handler to be used. [default: NodesHandler.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used. [default: ActionsExecutor.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
+    # @param platforms_handler [PlatformsHandler] Platforms Handler to be used.
+    # @param nodes_handler [NodesHandler] Nodes Handler to be used.
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used.
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -55,11 +53,9 @@ module HybridPlatformsConductor
     # Get a potential reason that would prevent deployment.
     # This checks eventual restrictions on deployments, considering environments, options, secrets...
     #
-    # Parameters::
-    # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-    # * *local_environment* (Boolean): Are we deploying to a local environment?
-    # Result::
-    # * String or nil: Reason for which we are not allowed to deploy, or nil if deployment is authorized
+    # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+    # @param local_environment [Boolean] Are we deploying to a local environment?
+    # @return [String, nil] Reason for which we are not allowed to deploy, or nil if deployment is authorized
     def barrier_to_deploy(
       services:,
       local_environment:
@@ -97,10 +93,9 @@ module HybridPlatformsConductor
 
     # Package a configuration for a given deployment
     #
-    # Parameters::
-    # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-    # * *secrets* (Hash): Secrets to be used for deployment
-    # * *local_environment* (Boolean): Are we deploying to a local environment?
+    # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+    # @param secrets [Hash] Secrets to be used for deployment
+    # @param local_environment [Boolean] Are we deploying to a local environment?
     def package(
       services:,
       secrets:,
@@ -132,11 +127,10 @@ module HybridPlatformsConductor
 
     # Prepare the deployment to be performed
     #
-    # Parameters::
-    # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-    # * *secrets* (Hash): Secrets to be used for deployment
-    # * *local_environment* (Boolean): Are we deploying to a local environment?
-    # * *why_run* (Boolean): Are we deploying in why-run mode?
+    # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+    # @param secrets [Hash] Secrets to be used for deployment
+    # @param local_environment [Boolean] Are we deploying to a local environment?
+    # @param why_run [Boolean] Are we deploying in why-run mode?
     def prepare_for_deploy(
       services:,
       secrets:,
@@ -157,12 +151,10 @@ module HybridPlatformsConductor
 
     # Get actions to be executed to deploy services to a node
     #
-    # Parameters::
-    # * *node* (String): The node to be deployed
-    # * *services* (Array<String>): List of services to deploy on this node
-    # * *why_run* (Boolean): Are we in why-run mode?
-    # Result::
-    # * Array< Hash<Symbol,Object> >: List of actions to be done
+    # @param node [String] The node to be deployed
+    # @param services [Array<String>] List of services to deploy on this node
+    # @param why_run [Boolean] Are we in why-run mode?
+    # @return [Array<Hash{Symbol => Object}>] List of actions to be done
     def actions_to_deploy_on(node, services, why_run)
       services.map do |service|
         platform = @platforms_handler.known_platforms.find { |search_platform| search_platform.deployable_services.include?(service) }
@@ -188,11 +180,9 @@ module HybridPlatformsConductor
 
     # Get some information to be logged regarding a deployment of services on a node
     #
-    # Parameters::
-    # * *node* (String): The node for which we get the info
-    # * *services* (Array<String>): Services that have been deployed on this node
-    # Result::
-    # * Hash<Symbol,Object>: Information to be added to the deployment logs
+    # @param node [String] The node for which we get the info
+    # @param services [Array<String>] Services that have been deployed on this node
+    # @return [Hash{Symbol => Object}] Information to be added to the deployment logs
     def log_info_for(node, services)
       log_info = {}
       # Get all platforms involved in the deployment of those services on this node
@@ -216,20 +206,18 @@ module HybridPlatformsConductor
 
     # Parse stdout and stderr of a given deploy run and get the list of tasks with their status, organized per service and node deployed.
     #
-    # Parameters::
-    # * *stdout* (String): stdout to be parsed.
-    # * *stderr* (String): stderr to be parsed.
-    # Result::
-    # * Array< Hash<Symbol,Object> >: List of deployed services (in the order of the logs). Here are the returned properties:
-    #   * *node* (String): Node that has been deployed
-    #   * *service* (String): Service that has been deployed
-    #   * *check* (Boolean): Has the service been deployed in check-mode?
-    #   * *tasks* (Array< Hash<Symbol,Object> >): List of task properties. The following properties should be returned, among free ones:
-    #     * *name* (String): Task name
-    #     * *status* (Symbol): Task status. Should be on of:
-    #       * *:changed*: The task has been changed
-    #       * *:identical*: The task has not been changed
-    #     * *diffs* (String): Differences, if any
+    # @param stdout [String] stdout to be parsed.
+    # @param stderr [String] stderr to be parsed.
+    # @return [Array<Hash{Symbol => Object}>] List of deployed services (in the order of the logs). Here are the returned properties:
+    #   - node [String] Node that has been deployed
+    #   - service [String] Service that has been deployed
+    #   - check [Boolean] Has the service been deployed in check-mode?
+    #   - tasks [Array<Hash{Symbol => Object}>] List of task properties. The following properties should be returned, among free ones:
+    #     - name [String] Task name
+    #     - status [Symbol] Task status. Should be on of:
+    #       - :changed The task has been changed
+    #       - :identical The task has not been changed
+    #     - diffs [String] Differences, if any
     def parse_deploy_output(stdout, stderr)
       stdout.scan(MARKER_REGEXP).zip(stderr.scan(MARKER_REGEXP)).map do |((stdout_node, stdout_service, stdout_mode, stdout_logs), (stderr_node, stderr_service, stderr_mode, stderr_logs))|
         # Some consistency checking
@@ -252,10 +240,8 @@ module HybridPlatformsConductor
 
     # Get platforms concerned by a list of services to be deployed per node
     #
-    # Parameters::
-    # * *services* (Hash< String, Array<String> >): Services to be deployed, per node
-    # Result::
-    # * Hash< PlatformHandler, Hash< String, Array<String> > >: List of services to be deployed, per node, per PlatformHandler handling those services
+    # @param services [Hash{String => Array<String>}] Services to be deployed, per node
+    # @return [Hash{PlatformHandler => Hash{String => Array<String>}}] List of services to be deployed, per node, per PlatformHandler handling those services
     def platforms_for(services)
       concerned_platforms = {}
       @platforms_handler.known_platforms.each do |platform|

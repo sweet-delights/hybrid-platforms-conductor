@@ -7,18 +7,16 @@ module HybridPlatformsConductorTest
       # Run some code with some expected commands to be run by CmdRunner.
       # Run expectations on the expected commands to be called.
       #
-      # Parameters::
-      # * *commands* (Array<Array>): List of expected commands that should be called on CmdRunner. Each specification is a list containing those items:
-      #   * *0* (String or Regexp): The command name or regexp matching the command name
-      #   * *1* (Proc): The mocking code to be called in place of the real command:
-      #     * Parameters::
-      #       * Same parameters as CmdRunner@run_cmd
-      #     * Result::
-      #       * Same results as CmdRunner@run_cmd
-      #   * *2* (Hash): Optional hash of options. Can be ommited. [default = {}]
-      #     * *optional* (Boolean): If true then don't fail if the command to be mocked has not been called [default: false]
-      # * *cmd_runner* (CmdRunner): The CmdRunner to mock [default: test_cmd_runner]
-      # * Proc: Code called with the command runner mocked
+      # @param commands [Array<Array>] List of expected commands that should be called on CmdRunner. Each specification is a list containing those items:
+      #   - 0 [String, Regexp] The command name or regexp matching the command name
+      #   - 1 [Proc] The mocking code to be called in place of the real command (see its `#call` signature):
+      #     - Same parameters as CmdRunner@run_cmd
+      #     - Same results as CmdRunner@run_cmd
+      #   - Return [Hash] Optional hash of options. Can be ommited. [default = {}]
+      #     - Return [Boolean] If true then don't fail if the command to be mocked has not been called [default: false]
+      #
+      # @param cmd_runner [CmdRunner] The CmdRunner to mock
+      # @yield Code called with the command runner mocked
       def with_cmd_runner_mocked(commands, cmd_runner: test_cmd_runner)
         remaining_expected_commands = commands.map do |(expected_command, command_code, options)|
           [
@@ -101,8 +99,7 @@ module HybridPlatformsConductorTest
 
       # Get a test CmdRunner
       #
-      # Result::
-      # * CmdRunner: CmdRunner on which we can do testing
+      # @return [CmdRunner] CmdRunner on which we can do testing
       def test_cmd_runner
         @cmd_runner ||= HybridPlatformsConductor::CmdRunner.new logger: logger, logger_stderr: logger
         @cmd_runner

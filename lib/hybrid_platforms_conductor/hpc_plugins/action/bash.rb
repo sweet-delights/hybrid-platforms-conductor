@@ -13,8 +13,7 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible
         # [API] - @actions_executor is accessible
         #
-        # Parameters::
-        # * *cmd* (String or SecretString): The bash command to execute
+        # @param cmd [String, SecretString] The bash command to execute
         def setup(cmd)
           @cmd = cmd
         end

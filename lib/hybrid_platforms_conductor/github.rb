@@ -10,13 +10,11 @@ module HybridPlatformsConductor
 
     # Iterate over each Github repository
     #
-    # Parameters::
-    # * Proc: Code called for each Github repository:
-    #   * Parameters::
-    #     * *github* (Octokit::Client): The client instance accessing the Github API
-    #     * *repo_info* (Hash<Symbol, Object>): The repository info:
-    #       * *name* (String): Repository name.
-    #       * *slug* (String): Repository slug.
+    # @yield [github, repo_info] Code called for each Github repository:
+    # @yieldparam github [Octokit::Client] The client instance accessing the Github API
+    # @yieldparam repo_info [Hash{Symbol => Object}] The repository info:
+    #   - name [String] Repository name.
+    #   - slug [String] Repository slug.
     def for_each_github_repo
       @config.known_github_repos.each do |repo_info|
         Octokit.configure do |c|

@@ -1,9 +1,7 @@
 # Get the wanted content of the configuration file as a String, based on the node's metadata
 #
-# Parameters::
-# * *node* (String): Node for which we configure our service
-# Result::
-# * String: The wanted content
+# @param node [String] Node for which we configure our service
+# @return [String] The wanted content
 def wanted_conf_for(node)
   # We will access the node's metadata using the NodesHandler API, through the @nodes_handler object
   @service_port = @nodes_handler.get_service_port_of(node)
@@ -14,10 +12,8 @@ end
 
 # Get actions to check the node's service against the wanted content
 #
-# Parameters::
-# * *node* (String): Node on which we check the service
-# Result::
-# * Array< Hash<Symbol,Object> >: The list of actions
+# @param node [String] Node on which we check the service
+# @return [Array<Hash{Symbol => Object}>] The list of actions
 def check(node)
   # We first dump the wanted content in a temporary file and then we diff it.
   [
@@ -40,10 +36,8 @@ end
 
 # Get actions to deploy the node's service against the wanted content
 #
-# Parameters::
-# * *node* (String): Node on which we deploy the service
-# Result::
-# * Array< Hash<Symbol,Object> >: The list of actions
+# @param node [String] Node on which we deploy the service
+# @return [Array<Hash{Symbol => Object}>] The list of actions
 def deploy(node)
   # We first check, as this will display diffs and prepare the file to be copied.
   # And then we really deploy the file on our node.

@@ -6,8 +6,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       # Return the connector to be tested
       #
-      # Result::
-      # * Connector: Connector to be tested
+      # @return [Connector] Connector to be tested
       def test_connector
         test_actions_executor.connector(:ssh)
       end

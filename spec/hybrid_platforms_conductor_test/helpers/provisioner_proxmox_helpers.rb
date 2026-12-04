@@ -6,13 +6,11 @@ module HybridPlatformsConductorTest
 
       # Setup a test platform for Proxmox tests
       #
-      # Parameters::
-      # * *node_metadata* (Hash<Symbol,Object>): Extra node metadata [default: {}]
-      # * *environment* (String): Environment to be used [default: 'test']
-      # * Proc: Code called when everything is setup
-      #   * Parameters::
-      #     * *instance* (Provisioner): A new Provisioner instance targeting the Proxmox instance
-      #     * *repository* (String): The platforms' repository
+      # @param node_metadata [Hash{Symbol => Object}] Extra node metadata
+      # @param environment [String] Environment to be used
+      # @yield [instance, repository] Code called when everything is setup
+      # @yieldparam instance [Provisioner] A new Provisioner instance targeting the Proxmox instance
+      # @yieldparam repository [String] The platforms' repository
       def with_test_proxmox_platform(node_metadata: {}, environment: 'test')
         with_repository('platform') do |repository|
           os_image_path = "#{repository}/os_image"
@@ -72,17 +70,15 @@ module HybridPlatformsConductorTest
       # Get a mocking code corresponding to a call to Proxmox.new.
       # This code should mock Proxmox getting info about the existing nodes
       #
-      # Parameters::
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *proxmox_realm* (String or nil): Proxmox realm used to connect to Proxmox API [default: 'pam']
-      # * *nodes_info* (Array<Hash>): Nodes info returned by the Proxmox API [default: []]
-      # * *nbr_api_errors* (Integer): Number of API errors 500 to mock before getting a successful query [defaults: 0]
-      # * *extra_expects* (Proc or nil): Code called for additional expectations on the proxmox instance, or nil if none [default: nil]
-      #   * Parameters::
-      #     * *proxmox* (Double): The mocked Proxmox instance
-      # Result::
-      # * Proc: Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param proxmox_realm [String, nil] Proxmox realm used to connect to Proxmox API
+      # @param nodes_info [Array<Hash>] Nodes info returned by the Proxmox API
+      # @param nbr_api_errors [Integer] Number of API errors 500 to mock before getting a successful query
+      # @param extra_expects [Proc, nil] Code called for additional expectations on the proxmox instance, or nil if none (see its `#call` signature):
+      #   - Param proxmox [RSpec::Mocks::Double] The mocked Proxmox instance
+      #
+      # @return [Proc] Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
       def mock_proxmox_to_get_nodes_info(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -116,14 +112,12 @@ module HybridPlatformsConductorTest
       # Get a mocking code corresponding to a call to Proxmox.new.
       # This code should mock Proxmox starting a node
       #
-      # Parameters::
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *task_name* (String): Proxmox start task name [default: 'UPID:pve_node_name:0000A504:6DEABF24:5F44669B:start::root@pam:']
-      # * *task_status* (String or nil): Proxmox start task status, or nil if no task status query is to be expected [default: 'OK']
-      # * *nbr_api_errors* (Integer): Number of API errors 500 to mock before getting a successful query [defaults: 0]
-      # Result::
-      # * Proc: Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param task_name [String] Proxmox start task name
+      # @param task_status [String, nil] Proxmox start task status, or nil if no task status query is to be expected
+      # @param nbr_api_errors [Integer] Number of API errors 500 to mock before getting a successful query
+      # @return [Proc] Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
       def mock_proxmox_to_start_node(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -163,12 +157,10 @@ module HybridPlatformsConductorTest
       # Get a mocking code corresponding to a call to Proxmox.new.
       # This code should mock Proxmox stopping a node
       #
-      # Parameters::
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *task_status* (String): Proxmox stop task status [default: 'OK']
-      # Result::
-      # * Proc: Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param task_status [String] Proxmox stop task status
+      # @return [Proc] Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
       def mock_proxmox_to_stop_node(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -198,12 +190,10 @@ module HybridPlatformsConductorTest
       # Get a mocking code corresponding to a call to Proxmox.new.
       # This code should mock Proxmox destroying a node
       #
-      # Parameters::
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *task_status* (String): Proxmox destroy task status [default: 'OK']
-      # Result::
-      # * Proc: Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param task_status [String] Proxmox destroy task status
+      # @return [Proc] Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
       def mock_proxmox_to_destroy_node(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -233,13 +223,11 @@ module HybridPlatformsConductorTest
       # Get a mocking code corresponding to a call to Proxmox.new.
       # This code should mock Proxmox getting the status a node
       #
-      # Parameters::
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *status* (String or nil): Mocked status, or nil if it should not be asked [default: 'created']
-      # * *nbr_api_errors* (Integer): Number of API errors 500 to mock before getting a successful query [defaults: 0]
-      # Result::
-      # * Proc: Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param status [String, nil] Mocked status, or nil if it should not be asked
+      # @param nbr_api_errors [Integer] Number of API errors 500 to mock before getting a successful query
+      # @return [Proc] Code called in place of Proxmox.new. Signature is the same as Proxmox.new.
       def mock_proxmox_to_status_node(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -288,15 +276,14 @@ module HybridPlatformsConductorTest
 
       # Mock a call to the reserve_proxmox_container sync node
       #
-      # Parameters::
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *proxmox_realm* (String): Proxmox realm used to connect to Proxmox API [default: 'pam']
-      # * *error_on_create* (String or nil): Error to be mocked by reserve_proxmox_container create, or nil in case of success [default: nil]
-      # * *error_on_destroy* (String or nil): Error to be mocked by reserve_proxmox_container destroy, or nil in case of success [default: nil]
-      # * *destroy_vm* (Boolean): Should we expect also a VM destruction? [default: false]
-      # * *expected_file_id* (String): The expected config file IDs used [default: 'node_test']
-      # * *expected_sudo* (Boolean): Is sudo to be expected? [default: true]
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param proxmox_realm [String] Proxmox realm used to connect to Proxmox API
+      # @param error_on_create [String, nil] Error to be mocked by reserve_proxmox_container create, or nil in case of success
+      # @param error_on_destroy [String, nil] Error to be mocked by reserve_proxmox_container destroy, or nil in case of success
+      # @param destroy_vm [Boolean] Should we expect also a VM destruction?
+      # @param expected_file_id [String] The expected config file IDs used
+      # @param expected_sudo [Boolean] Is sudo to be expected?
       def mock_call_to_reserve_proxmox_container(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -416,17 +403,16 @@ module HybridPlatformsConductorTest
 
       # Mock a series of Proxmox calls, and expect them to occur.
       #
-      # Parameters::
-      # * *calls* (Array<Proc>): List of mocked calls
-      # * *proxmox_user* (String or nil): Proxmox user used to connect to Proxmox API [default: nil]
-      # * *proxmox_password* (String or nil): Proxmox password used to connect to Proxmox API [default: nil]
-      # * *proxmox_realm* (String): Proxmox realm used to connect to Proxmox API [default: 'pam']
-      # * *error_on_create* (String or nil): Error to be mocked by reserve_proxmox_container create, or nil in case of success [default: nil]
-      # * *error_on_destroy* (String or nil): Error to be mocked by reserve_proxmox_container destroy, or nil in case of success [default: nil]
-      # * *reserve* (Boolean): Do we expect the resource reservation to occur? [default: true]
-      # * *destroy_vm* (Boolean): Should we expect also a VM destruction? [default: false]
-      # * *expected_file_id* (String): The expected config file IDs used [default: 'node_test']
-      # * *expected_sudo* (Boolean): Is sudo to be expected? [default: true]
+      # @param calls [Array<Proc>] List of mocked calls
+      # @param proxmox_user [String, nil] Proxmox user used to connect to Proxmox API
+      # @param proxmox_password [String, nil] Proxmox password used to connect to Proxmox API
+      # @param proxmox_realm [String] Proxmox realm used to connect to Proxmox API
+      # @param error_on_create [String, nil] Error to be mocked by reserve_proxmox_container create, or nil in case of success
+      # @param error_on_destroy [String, nil] Error to be mocked by reserve_proxmox_container destroy, or nil in case of success
+      # @param reserve [Boolean] Do we expect the resource reservation to occur?
+      # @param destroy_vm [Boolean] Should we expect also a VM destruction?
+      # @param expected_file_id [String] The expected config file IDs used
+      # @param expected_sudo [Boolean] Is sudo to be expected?
       def mock_proxmox_calls_with(
         calls,
         proxmox_user: nil,
@@ -461,26 +447,25 @@ module HybridPlatformsConductorTest
       # Mock any call to the paths of the API to serve a given nodes information.
       # Mock also calls to stop and destroy containers, and log those actions so that they can be checked by the test case later.
       #
-      # Parameters::
-      # * *proxmox_user* (String): Proxmox user to be used for the API, or nil if none [default: nil]
-      # * *proxmox_password* (String): Proxmox password to be used for the API, or nil if none [default: nil]
-      # * *proxmox_realm* (String): Proxmox realm to be used for the API, or nil if none [default: 'pam']
-      # * *mocked_pve_nodes* (Array< Hash< String, Hash<Symbol,Object> > > or Hash< String, Hash<Symbol,Object> >):
+      # @param proxmox_user [String] Proxmox user to be used for the API, or nil if none
+      # @param proxmox_password [String] Proxmox password to be used for the API, or nil if none
+      # @param proxmox_realm [String] Proxmox realm to be used for the API, or nil if none
+      # @param mocked_pve_nodes [Array<Hash{String => Hash{Symbol => Object}}>, Hash{String => Hash{Symbol => Object}}]
       #   List of (or single) PVE node information, per PVE node name. [default: { 'pve_node_name' => {} }]
       #   If used as a list, it is expected that the Proxmox API be used as many times as the number of items in the list, and the mocked info will follow the list order.
       #   Here are the properties of a PVE node:
-      #   * *loadavg* ([Float, Float, Float]): Load average of the node [default: [0.1, 0.2, 0.3]]
-      #   * *memory_total* (Integer): Bytes of RAM of this PVE node [default: 16 * 1024 * 1024 * 1024]
-      #   * *storage_total* (Integer): Bytes of disk of this PVE node [default: 100 * 1024 * 1024 * 1024]
-      #   * *lxc_containers* (Hash<Integer, Hash<Symbol,Object> >): LXC containers info, per VM ID [default: {}]
-      #     * *maxdisk* (Integer): Bytes of disk allocated to this VM [default: 1024 * 1024 * 1024]
-      #     * *maxmem* (Integer): Bytes of RAM allocated to this VM [default: 1024 * 1024 * 1024]
-      #     * *cpus* (Integer): CPUs allocated to this VM [default: 1]
-      #     * *ip* (String): IP allocated to this node [default: 192.168.0.<vmid % 254 + 1>]
-      #     * *status* (String): Status of this node [default: 'running']
-      #     * *debug* (Boolean): Do we mark the VM as debug? [default: false]
-      #     * *node* (String): Node for which this given container has been created [default: 'test_node']
-      #     * *environment* (String): Environment for which this given container has been created [default: 'test_env']
+      #   - loadavg [(Float, Float, Float)] Load average of the node [default: [0.1, 0.2, 0.3]]
+      #   - memory_total [Integer] Bytes of RAM of this PVE node [default: 16 * 1024 * 1024 * 1024]
+      #   - storage_total [Integer] Bytes of disk of this PVE node [default: 100 * 1024 * 1024 * 1024]
+      #   - lxc_containers [Hash{Integer => Hash{Symbol => Object}}] LXC containers info, per VM ID [default: {}]
+      #     - maxdisk [Integer] Bytes of disk allocated to this VM [default: 1024 * 1024 * 1024]
+      #     - maxmem [Integer] Bytes of RAM allocated to this VM [default: 1024 * 1024 * 1024]
+      #     - cpus [Integer] CPUs allocated to this VM [default: 1]
+      #     - ip [String] IP allocated to this node [default: 192.168.0.<vmid % 254 + 1>]
+      #     - status [String] Status of this node [default: 'running']
+      #     - debug [Boolean] Do we mark the VM as debug? [default: false]
+      #     - node [String] Node for which this given container has been created [default: 'test_node']
+      #     - environment [String] Environment for which this given container has been created [default: 'test_env']
       def mock_proxmox(
         proxmox_user: nil,
         proxmox_password: nil,
@@ -488,7 +473,7 @@ module HybridPlatformsConductorTest
         mocked_pve_nodes: { 'pve_node_name' => {} }
       )
         # List of proxmox actions that have been mocked and their corresponding properties
-        # Array< [Symbol, Object] >
+        # Array<(Symbol, Object)>
         @proxmox_actions = []
         mocked_pve_nodes = [mocked_pve_nodes] unless mocked_pve_nodes.is_a?(Array)
         mock_proxmox_calls_with(
@@ -633,10 +618,9 @@ module HybridPlatformsConductorTest
 
       # Prepare a repository to test reserve_proxmox_container
       #
-      # Parameters::
-      # * *leftovers* (Array<String>): List of leftover files among cgroups [default: []]
-      # * *expect_remaining_leftovers* (Array<String>): List of leftover files among cgroups that should remain after run [default: []]
-      # * Proc: Code to be called with repository setup
+      # @param leftovers [Array<String>] List of leftover files among cgroups
+      # @param expect_remaining_leftovers [Array<String>] List of leftover files among cgroups that should remain after run
+      # @yield Code to be called with repository setup
       def with_sync_node(leftovers: [], expect_remaining_leftovers: [])
         with_repository('sync_node') do |repository|
           # Mock the cgroup file system of the sync node
@@ -669,16 +653,14 @@ module HybridPlatformsConductorTest
       # Call the reserve_proxmox_container script using a given ARGV.
       # Prerequisite: This is called within a with_sync_node session.
       #
-      # Parameters::
-      # * *config* (Hash): Configuration overriding defaults to store in the config file [default: {}]
-      # * *max_retries* (Integer): Specify the max number of retries [default: 1]
-      # * *wait_before_retry* (Integer): Specify the number of seconds to wait before retry [default: 0]
-      # * *create* (Hash or nil): Create file content, or nil if none [default: nil]
-      # * *destroy* (Hash or nil): Destroy file content, or nil if none [default: nil]
-      # * *api_max_retries* (Integer): Max number of API retries [default: 3]
-      # * *api_wait_between_retries_secs* (Integer): Number of seconds to wait between API retries [default: 0]
-      # Result::
-      # * Hash: JSON result of the call
+      # @param config [Hash] Configuration overriding defaults to store in the config file
+      # @param max_retries [Integer] Specify the max number of retries
+      # @param wait_before_retry [Integer] Specify the number of seconds to wait before retry
+      # @param create [Hash, nil] Create file content, or nil if none
+      # @param destroy [Hash, nil] Destroy file content, or nil if none
+      # @param api_max_retries [Integer] Max number of API retries
+      # @param api_wait_between_retries_secs [Integer] Number of seconds to wait between API retries
+      # @return [Hash] JSON result of the call
       def call_reserve_proxmox_container_with(
         config: {},
         max_retries: 1,
@@ -750,15 +732,13 @@ module HybridPlatformsConductorTest
       # Call the reserve_proxmox_container script and get its result as JSON.
       # Prerequisite: This is called within a with_sync_node session.
       #
-      # Parameters::
-      # * *cpus* (Integer): Required CPUs
-      # * *ram_mb* (Integer): Required RAM MB
-      # * *disk_gb* (Integer): Required Disk GB
-      # * *config* (Hash): Configuration overriding defaults to store in the config file [default: {}]
-      # * *max_retries* (Integer): Specify the max number of retries [default: 1]
-      # * *wait_before_retry* (Integer): Specify the number of seconds to wait before retry [default: 0]
-      # Result::
-      # * Hash: JSON result of the call
+      # @param cpus [Integer] Required CPUs
+      # @param ram_mb [Integer] Required RAM MB
+      # @param disk_gb [Integer] Required Disk GB
+      # @param config [Hash] Configuration overriding defaults to store in the config file
+      # @param max_retries [Integer] Specify the max number of retries
+      # @param wait_before_retry [Integer] Specify the number of seconds to wait before retry
+      # @return [Hash] JSON result of the call
       def call_reserve_proxmox_container(
         cpus,
         ram_mb,
@@ -787,14 +767,12 @@ module HybridPlatformsConductorTest
       # Call the reserve_proxmox_container script to release a VM and get its result as JSON.
       # Prerequisite: This is called within a with_sync_node session.
       #
-      # Parameters::
-      # * *vm_id* (Integer): VM ID to release
-      # * *node* (String): Node for which the VM has been reserved
-      # * *environment* (String): Environment for which the VM has been reserved
-      # * *config* (Hash): Configuration overriding defaults to store in the config file [default: {}]
-      # * *max_retries* (Integer): Specify the max number of retries [default: 1]
-      # Result::
-      # * Hash: JSON result of the call
+      # @param vm_id [Integer] VM ID to release
+      # @param node [String] Node for which the VM has been reserved
+      # @param environment [String] Environment for which the VM has been reserved
+      # @param config [Hash] Configuration overriding defaults to store in the config file
+      # @param max_retries [Integer] Specify the max number of retries
+      # @return [Hash] JSON result of the call
       def call_release_proxmox_container(vm_id, node, environment, config: {}, max_retries: 1)
         call_reserve_proxmox_container_with(
           config: config,
@@ -810,8 +788,7 @@ module HybridPlatformsConductorTest
       # Expect a list of Proxmox API calls to match a given list.
       # Handle Regexp in the expectation.
       #
-      # Parameters::
-      # * *expected_proxmox_actions* (Array<Array>): Expected Proxmox actions
+      # @param expected_proxmox_actions [Array<Array>] Expected Proxmox actions
       def expect_proxmox_actions_to_be(expected_proxmox_actions)
         expect(@proxmox_actions.size).to eq(expected_proxmox_actions.size), <<~EO_ERROR_MESSAGE
           Expected #{expected_proxmox_actions.size} Proxmox actions, but got #{@proxmox_actions.size} instead:

@@ -16,12 +16,10 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Object>: The corresponding property, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param nodes [Array<String>] The nodes to lookup the property for.
+        # @param _metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Object}] The corresponding property, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_services(nodes, _metadata)
           nodes.to_h { |node| [node, platform_for(node).services_for(node)] }
         end
@@ -35,12 +33,10 @@ module HybridPlatformsConductor
         # [API] - @nodes_handler can be used.
         # [API] - @cmd_runner can be used.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): The nodes to lookup the property for.
-        # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-        # Result::
-        # * Hash<String, Hash<Symbol,Object> >: The corresponding properties, per required node.
-        #     Nodes for which the property can't be fetched can be ommitted.
+        # @param nodes [Array<String>] The nodes to lookup the property for.
+        # @param _metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+        # @return [Hash{String => Hash{Symbol => Object}}] The corresponding properties, per required node.
+        #   Nodes for which the property can't be fetched can be ommitted.
         def get_others(nodes, _metadata)
           nodes.to_h { |node| [node, platform_for(node).metadata_for(node)] }
         end
@@ -49,10 +45,8 @@ module HybridPlatformsConductor
 
         # Get the platform that defines a node's inventory
         #
-        # Parameters::
-        # * *node* (String): The node name
-        # Result::
-        # * PlatformHandler or nil: The platform defining the node's inventory, or nil if none
+        # @param node [String] The node name
+        # @return [PlatformHandler, nil] The platform defining the node's inventory, or nil if none
         def platform_for(node)
           @platforms_handler.known_platforms.find { |platform| platform.known_nodes.include?(node) }
         end

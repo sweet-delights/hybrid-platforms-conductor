@@ -42,22 +42,20 @@ module HybridPlatformsConductor
         # Mixin initializer
         def init_proxmox
           # List of Proxmox servers info
-          # Array< Hash<Symbol,Object> >
+          # Array<Hash{Symbol => Object}>
           @proxmox_servers = []
         end
 
         # Register a Proxmox server
         #
-        # Parameters::
-        # * *proxmox_info* (Hash<Symbol,Object>): Proxmox server configuration. See Provisioner::Proxmox#proxmox_test_info to know about the returned structure.
+        # @param proxmox_info [Hash{Symbol => Object}] Proxmox server configuration. See Provisioner::Proxmox#proxmox_test_info to know about the returned structure.
         def proxmox(proxmox_info)
           @proxmox_servers << proxmox_info
         end
 
         # Return the list of Proxmox servers
         #
-        # Result::
-        # * Array<Hash<Symbol,Object>>: The list of Proxmox servers. See Provisioner::Proxmox#proxmox_test_info to know about the returned structure.
+        # @return [Array<Hash{Symbol => Object}>] The list of Proxmox servers. See Provisioner::Proxmox#proxmox_test_info to know about the returned structure.
         def proxmox_servers
           @proxmox_servers
         end
@@ -100,7 +98,7 @@ module HybridPlatformsConductor
                 next if hpc_marker_idx.nil?
 
                 # Get the HPC info associated to this VM
-                # Hash<Symbol,String>
+                # Hash{Symbol => String}
                 vm_hpc_info = vm_description_lines[(hpc_marker_idx + 1)..].to_h do |line|
                   property, value = line.split(': ')
                   [property.to_sym, value]
@@ -214,13 +212,12 @@ module HybridPlatformsConductor
         # Return the state of an instance
         # [API] - This method is mandatory
         #
-        # Result::
-        # * Symbol: The state the instance is in. Possible values are:
-        #   * *:missing*: The instance does not exist
-        #   * *:created*: The instance has been created but is not running
-        #   * *:running*: The instance is running
-        #   * *:exited*: The instance has run and is now stopped
-        #   * *:error*: The instance is in error
+        # @return [Symbol] The state the instance is in. Possible values are:
+        #   - :missing The instance does not exist
+        #   - :created The instance has been created but is not running
+        #   - :running The instance is running
+        #   - :exited The instance has run and is now stopped
+        #   - :error The instance is in error
         def state
           if !defined?(@lxc_details) || @lxc_details.nil?
             :missing
@@ -247,8 +244,7 @@ module HybridPlatformsConductor
         # Prerequisite: create has been called before.
         # [API] - This method is optional
         #
-        # Result::
-        # * String or nil: The instance IP address, or nil if this information is not relevant
+        # @return [String, nil] The instance IP address, or nil if this information is not relevant
         def ip
           @lxc_details[:vm_ip]
         end
@@ -256,8 +252,7 @@ module HybridPlatformsConductor
         # Return the default timeout to apply when waiting for an instance to be started/stopped...
         # [API] - This method is optional
         #
-        # Result::
-        # * Integer: The timeout in seconds
+        # @return [Integer] The timeout in seconds
         def default_timeout
           proxmox_test_info[:default_timeout] || 3600
         end
@@ -268,10 +263,8 @@ module HybridPlatformsConductor
 
         # Connect to the Proxmox API
         #
-        # Parameters::
-        # * Proc: Client code to be called when connected
-        #   * Parameters::
-        #     * *proxmox* (Proxmox): The Proxmox instance
+        # @yield [proxmox] Client code to be called when connected
+        # @yieldparam proxmox [Proxmox] The Proxmox instance
         def with_proxmox
           url = proxmox_test_info[:api_url]
           raise 'No Proxmox server defined' if url.nil?
@@ -305,11 +298,9 @@ module HybridPlatformsConductor
         # Perform a get operation on the API
         # Protect the get API methods with a retry mechanism in case of 5xx errors.
         #
-        # Parameters::
-        # * *proxmox* (Proxmox): The Proxmox instance
-        # * *path* (String): Path to get
-        # Result::
-        # * Object: API response
+        # @param proxmox [Proxmox] The Proxmox instance
+        # @param path [String] Path to get
+        # @return [Object] API response
         def proxmox_get(proxmox, path)
           response = nil
           idx_try = 0
@@ -331,12 +322,11 @@ module HybridPlatformsConductor
         # Run a Proxmox task.
         # Handle a retry mechanism in case of 5xx errors.
         #
-        # Parameters::
-        # * *proxmox* (Proxmox): The Proxmox instance
-        # * *http_method* (Symbol): The HTTP method to call on the Proxmox instance
-        # * *pve_node* (String): Node on which the task is to be performed
-        # * *sub_path* (String): API sub-path to use (in the node API path)
-        # * *args* (Array): The list of additionnal arguments to give to the call
+        # @param proxmox [Proxmox] The Proxmox instance
+        # @param http_method [Symbol] The HTTP method to call on the Proxmox instance
+        # @param pve_node [String] Node on which the task is to be performed
+        # @param sub_path [String] API sub-path to use (in the node API path)
+        # @param args [Array] The list of additionnal arguments to give to the call
         def run_proxmox_task(proxmox, http_method, pve_node, sub_path, *args)
           task = nil
           idx_try = 0
@@ -360,10 +350,9 @@ module HybridPlatformsConductor
 
         # Wait for a given Proxmox task completion
         #
-        # Parameters::
-        # * *proxmox* (Proxmox): The Proxmox instance
-        # * *pve_node* (String): Node on which the task is to be performed
-        # * *task* (String): The task ID
+        # @param proxmox [Proxmox] The Proxmox instance
+        # @param pve_node [String] Node on which the task is to be performed
+        # @param task [String] The task ID
         def wait_for_proxmox_task(proxmox, pve_node, task)
           raise "Invalid task: #{task}" if task[0..3] == 'NOK:'
 
@@ -382,12 +371,10 @@ module HybridPlatformsConductor
 
         # Get task status
         #
-        # Parameters::
-        # * *proxmox* (Proxmox): The Proxmox instance
-        # * *pve_node* (String): Node on which the task status is to be queried
-        # * *task* (String): Task ID to query
-        # Result::
-        # * String: The task status
+        # @param proxmox [Proxmox] The Proxmox instance
+        # @param pve_node [String] Node on which the task status is to be queried
+        # @param task [String] Task ID to query
+        # @return [String] The task status
         def task_status(proxmox, pve_node, task)
           status_info = proxmox_get(proxmox, "nodes/#{pve_node}/tasks/#{task}/status")
           "#{status_info['status']}#{":#{status_info['exitstatus']}" if status_info['exitstatus']}"
@@ -395,11 +382,9 @@ module HybridPlatformsConductor
 
         # Execute a command on the sync node and get back its JSON result
         #
-        # Parameters::
-        # * *cmd* (String): The command to execute
-        # * *extra_files* (Hash<String,String>): Extra files (source file, destination directory) to include on the sync node [default: {}]
-        # Result::
-        # * Hash<Symbol,Object>: The result
+        # @param cmd [String] The command to execute
+        # @param extra_files [Hash{String => String}] Extra files (source file, destination directory) to include on the sync node
+        # @return [Hash{Symbol => Object}] The result
         def run_cmd_on_sync_node(cmd, extra_files: {})
           # Create the ProxmoxWaiter config in a file to be uploaded
           config_file = "#{Dir.tmpdir}/config_#{file_id}.json"
@@ -461,13 +446,11 @@ module HybridPlatformsConductor
         # Query the Proxmox cluster to get authorization to create an LXC container that will use some resources.
         # The returned VM ID/IP does not exist in the Proxmox cluster, and their usage is reserved for our node/environment.
         #
-        # Parameters::
-        # * *vm_info* (Hash<symbol,Object>): The VM info we want to create
-        # Result::
-        # * Hash<Symbol, Object>: The details of the authorized container to be created:
-        #   * *pve_node* (String): Name of the node on which the container is to be created
-        #   * *vm_id* (Integer): Container ID to be used
-        #   * *vm_ip* (String): IP address allocated for the LXC container to be created
+        # @param vm_info [Hash{symbol => Object}] The VM info we want to create
+        # @return [Hash{Symbol => Object}] The details of the authorized container to be created:
+        #   - pve_node [String] Name of the node on which the container is to be created
+        #   - vm_id [Integer] Container ID to be used
+        #   - vm_ip [String] IP address allocated for the LXC container to be created
         def request_lxc_creation_for(vm_info)
           log_debug "[ #{@node}/#{@environment} ] - Request LXC creation for #{vm_info}..."
           # Create a unique file name
@@ -487,11 +470,9 @@ module HybridPlatformsConductor
 
         # Contact the sync node to notify a container release
         #
-        # Parameters::
-        # * *vm_id* (Integer): The VM ID to be released
-        # Result::
-        # * Hash<Symbol, Object>: The details of the released container:
-        #   * *pve_node* (String): Name of the node on which the container was reserved (if found)
+        # @param vm_id [Integer] The VM ID to be released
+        # @return [Hash{Symbol => Object}] The details of the released container:
+        #   - pve_node [String] Name of the node on which the container was reserved (if found)
         def release_lxc_container(vm_id)
           log_debug "[ #{@node}/#{@environment} ] - Release LXC VM #{vm_id}..."
           # Create a unique file name
@@ -522,8 +503,7 @@ module HybridPlatformsConductor
 
         # Get an ID unique for this node/environment and that can be used in file names.
         #
-        # Result::
-        # * String: ID
+        # @return [String] ID
         def file_id
           # If the file name exceeds the maximum length, then generate an MD5 to truncate the end of the file name.
           result = "#{@node}_#{@environment}"
@@ -537,18 +517,17 @@ module HybridPlatformsConductor
 
         # Get details about the proxmox instance to be used
         #
-        # Result::
-        # * Hash<Symbol,Object>: Configuration of the Proxmox instance to be used:
-        #   * *api_url* (String): The Proxmox API URL
-        #   * *api_max_retries* (Integer): Max number of API retries
-        #   * *api_wait_between_retries_secs* (Integer): Number of seconds to wait between API retries
-        #   * *sync_node* (String): Node to be used to synchronize Proxmox resources acquisition
-        #   * *test_config* (Hash<Symbol,Object>): The test configuration. Check ProxmoxWaiter#initialize (config_file structure) method to get details.
-        #   * *vm_config* (Hash<Symbol,Object>): Extra configuration of a created container:
-        #     * *vm_dns_servers* (Array<String>): List of DNS servers
-        #     * *vm_search_domain* (String): Default search domain
-        #     * *vm_gateway* (String): Gateway hostname or IP
-        #   * *default_timeout* (Integer): The default timeout tobe applied when starting/stopping containers [default: 3600].
+        # @return [Hash{Symbol => Object}] Configuration of the Proxmox instance to be used:
+        #   - api_url [String] The Proxmox API URL
+        #   - api_max_retries [Integer] Max number of API retries
+        #   - api_wait_between_retries_secs [Integer] Number of seconds to wait between API retries
+        #   - sync_node [String] Node to be used to synchronize Proxmox resources acquisition
+        #   - test_config [Hash{Symbol => Object}] The test configuration. Check ProxmoxWaiter#initialize (config_file structure) method to get details.
+        #   - vm_config [Hash{Symbol => Object}] Extra configuration of a created container:
+        #     - vm_dns_servers [Array<String>] List of DNS servers
+        #     - vm_search_domain [String] Default search domain
+        #     - vm_gateway [String] Gateway hostname or IP
+        #   - default_timeout [Integer] The default timeout tobe applied when starting/stopping containers [default: 3600].
         def proxmox_test_info
           @config.proxmox_servers.first
         end

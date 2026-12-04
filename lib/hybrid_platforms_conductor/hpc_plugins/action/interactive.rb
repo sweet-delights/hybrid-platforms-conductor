@@ -9,8 +9,7 @@ module HybridPlatformsConductor
 
         # Do we need a connector to execute this action on a node?
         #
-        # Result::
-        # * Boolean: Do we need a connector to execute this action on a node?
+        # @return [Boolean] Do we need a connector to execute this action on a node?
         def need_connector?
           true
         end

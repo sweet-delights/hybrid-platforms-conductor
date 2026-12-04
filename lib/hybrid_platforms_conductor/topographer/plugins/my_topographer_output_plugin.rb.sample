@@ -10,14 +10,14 @@ module HybridPlatformsConductor
       # The name should match the file name.
       # It should always inherit from Topographer::Plugin.
       # In all instance methods of a test plugin, the following variables are accessible:
-      # * @topographer (Topographer): Topographer used to get info about the graph to render.
+      #
+      # - @topographer [Topographer] Topographer used to get info about the graph to render.
       class MyTopographerOutputPlugin < Topographer::Plugin
 
         # Output the nodes graph in a file
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *file_name* (String): The file name for output
+        # @param file_name [String] The file name for output
         def write_graph(file_name)
           # This method is meant to dump into a file named file_name the graph in the plugin-specific format.
           File.open(file_name, 'w') do |f|

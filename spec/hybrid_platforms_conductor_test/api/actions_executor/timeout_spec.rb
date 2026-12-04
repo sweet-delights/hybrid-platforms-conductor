@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
     # Get a test platform to test timeouts
     #
-    # Parameters::
-    # * *block* (Proc): Code called with platform setup
+    # @yield Code called with platform setup
     def with_test_platform_for_timeouts_tests(&)
       with_test_platform_for_executor(nodes: { 'node' => {} }, &)
     end

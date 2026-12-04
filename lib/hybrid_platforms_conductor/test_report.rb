@@ -6,16 +6,14 @@ module HybridPlatformsConductor
   # Base class for test reports plugins
   class TestReport < Plugin
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used
-    # * *logger_stderr* (Logger): Logger to be used for stderr
-    # * *config* (Config): Config to be used.
-    # * *nodes_handler* (NodesHandler): Nodes handler that has been used by tests.
-    # * *tested_nodes* (Array<String>): List of nodes tests were run on.
-    # * *tested_platforms* (Array<PlatformHandler>): List of platforms tests were run on.
-    # * *tests* (Array<Test>): List of tests.
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param nodes_handler [NodesHandler] Nodes handler that has been used by tests.
+    # @param tested_nodes [Array<String>] List of nodes tests were run on.
+    # @param tested_platforms [Array<PlatformHandler>] List of platforms tests were run on.
+    # @param tests [Array<Test>] List of tests.
     def initialize(logger, logger_stderr, config, nodes_handler, tested_nodes, tested_platforms, tests)
       super(logger: logger, logger_stderr: logger_stderr, config: config)
       @nodes_handler = nodes_handler
@@ -39,36 +37,31 @@ module HybridPlatformsConductor
 
     # Return global tests
     #
-    # Result::
-    # * Array<Test>: Global tests
+    # @return [Array<Test>] Global tests
     def global_tests
       @tests.select { |test| test.platform.nil? && test.node.nil? }
     end
 
     # Return platform tests
     #
-    # Result::
-    # * Array<Test>: List of platform tests
+    # @return [Array<Test>] List of platform tests
     def platform_tests
       @tests.reject { |test| test.platform.nil? }
     end
 
     # Return node tests
     #
-    # Result::
-    # * Array<Test>: List of node tests
+    # @return [Array<Test>] List of node tests
     def node_tests
       @tests.reject { |test| test.node.nil? }
     end
 
     # Select tests corresponding to a given criteria
     #
-    # Parameters::
-    # * *name* (String): Test name
-    # * *node* (String or nil): Node name, or nil for global/platform tests [default = nil]
-    # * *platform* (String or nil): Platform repository name, or nil for global/node tests. Ignored if node is set. [default = nil]
-    # Result::
-    # * Array<Test>: List of selected tests
+    # @param name [String] Test name
+    # @param node [String, nil] Node name, or nil for global/platform tests
+    # @param platform [String, nil] Platform repository name, or nil for global/node tests. Ignored if node is set.
+    # @return [Array<Test>] List of selected tests
     def select_tests(name, node: nil, platform: nil)
       @tests.select do |search_test|
         search_test.name == name &&
@@ -79,36 +72,30 @@ module HybridPlatformsConductor
 
     # Is a given test supposed to have run?
     #
-    # Parameters::
-    # * *name* (String): Test name
-    # * *node* (String or nil): Node name, or nil for global/platform tests [default = nil]
-    # * *platform* (String or nil): Platform repository name, or nil for global/node tests. Ignored if node is set. [default = nil]
-    # Result::
-    # * Boolean: Is a given test supposed to have run?
+    # @param name [String] Test name
+    # @param node [String, nil] Node name, or nil for global/platform tests
+    # @param platform [String, nil] Platform repository name, or nil for global/node tests. Ignored if node is set.
+    # @return [Boolean] Is a given test supposed to have run?
     def should_have_been_tested?(name, node: nil, platform: nil)
       !select_tests(name, node: node, platform: platform).empty?
     end
 
     # Does a given test on a given node have tests that have not been executed?
     #
-    # Parameters::
-    # * *name* (String): Test name
-    # * *node* (String or nil): Node name, or nil for global/platform tests [default = nil]
-    # * *platform* (String or nil): Platform repository name, or nil for global/node tests. Ignored if node is set. [default = nil]
-    # Result::
-    # * Boolean: Does a given test on a given node have tests that have not been executed?
+    # @param name [String] Test name
+    # @param node [String, nil] Node name, or nil for global/platform tests
+    # @param platform [String, nil] Platform repository name, or nil for global/node tests. Ignored if node is set.
+    # @return [Boolean] Does a given test on a given node have tests that have not been executed?
     def missing_tests_for(name, node: nil, platform: nil)
       select_tests(name, node: node, platform: platform).any? { |test| !test.executed? }
     end
 
     # Get the errors for a given test on a given node
     #
-    # Parameters::
-    # * *name* (String): Test name
-    # * *node* (String or nil): Node name, or nil for global/platform tests [default = nil]
-    # * *platform* (String or nil): Platform repository name, or nil for global/node tests. Ignored if node is set. [default = nil]
-    # Result::
-    # * Array<String>: List of errors
+    # @param name [String] Test name
+    # @param node [String, nil] Node name, or nil for global/platform tests
+    # @param platform [String, nil] Platform repository name, or nil for global/node tests. Ignored if node is set.
+    # @return [Array<String>] List of errors
     def errors_for(name, node: nil, platform: nil)
       select_tests(name, node: node, platform: platform).inject([]) { |errors, test| errors + test.errors }
     end
@@ -117,23 +104,21 @@ module HybridPlatformsConductor
     # Don't create groups having no errors.
     # Sort group keys.
     #
-    # Parameters::
-    # * *tests* (Array<Test>): List of tests to group errors from
-    # * *group_criterias* (Symbol or Proc or Array<Symbol or Proc>): Ordered list (or single item) of group by criterias. Each criteria applies on a list of tests and can be one of the following:
-    #   * Symbol: Named criteria. Can be one of the following:
-    #     * test_name: Group by test name
-    #     * platform: Group by platform
-    #     * node: Group by node
-    #   * Proc: Code given directly to the group_by method of an Array<test>:
-    #     * Parameters::
-    #       * *test* (Test): Test to extract group by criteria from
-    #     * Result::
-    #       * Object: The group by criteria
-    # * *filter* (Symbol or nil): Filter errors to be returned, or nil for no filter. Values can be: [default: nil]
-    #   * *only_as_expected*: Only report errors that were expected
-    #   * *only_as_non_expected*: Only report errors that were not expected.
-    # Result::
-    # * Hash or Array<String>: Resulting tree structure, following the group by criterias, giving as leaves the grouped list of errors. If the criterias are empty, return the list of errors.
+    # @param tests [Array<Test>] List of tests to group errors from
+    # @param group_criterias [Symbol, Proc, Array<Symbol, Proc>] Ordered list (or single item) of group by criterias. Each criteria applies on a list of tests and can be one of the following:
+    #   - Symbol: Named criteria. Can be one of the following:
+    #     - test_name: Group by test name
+    #     - platform: Group by platform
+    #     - node: Group by node
+    #   - Proc: Code given directly to the group_by method of an Array<test> (see its `#call` signature):
+    #     - Param test [Test] Test to extract group by criteria from
+    #     - Return [Object] The group by criteria
+    #
+    # @param filter [Symbol, nil] Filter errors to be returned, or nil for no filter. Values can be:
+    #   - Return [only_as_expected] Only report errors that were expected
+    #   - Return [only_as_non_expected] Only report errors that were not expected.
+    #
+    # @return [Hash, Array<String>] Resulting tree structure, following the group by criterias, giving as leaves the grouped list of errors. If the criterias are empty, return the list of errors.
     def group_errors(tests, *group_criterias, filter: nil)
       if group_criterias.empty?
         tests.inject([]) do |errors, test|
@@ -176,12 +161,11 @@ module HybridPlatformsConductor
     # Get nodes associated to nodes lists.
     # Also include 2 special lists: 'No list' and 'All'.
     #
-    # Result::
-    # * Hash< String, Hash<Symbol,Object> >: For each nodes list, we have the following properties:
-    #   * *nodes* (Array<String>): Nodes in the list
-    #   * *tested_nodes* (Array<String>): Tested nodes in the list
-    #   * *tested_nodes_in_error* (Array<String>): Tested nodes in error in the list
-    #   * *tested_nodes_in_error_as_expected* (Array<String>): Tested nodes in error in the list that are part of the expected failures
+    # @return [Hash{String => Hash{Symbol => Object}}] For each nodes list, we have the following properties:
+    #   - nodes [Array<String>] Nodes in the list
+    #   - tested_nodes [Array<String>] Tested nodes in the list
+    #   - tested_nodes_in_error [Array<String>] Tested nodes in error in the list
+    #   - tested_nodes_in_error_as_expected [Array<String>] Tested nodes in error in the list that are part of the expected failures
     def nodes_by_nodes_list
       no_list_nodes = @nodes_handler.known_nodes
       (
@@ -225,10 +209,8 @@ module HybridPlatformsConductor
     #   :'a.b.c' => 'd'
     # }
     #
-    # Parameters::
-    # * *hash* (Hash): The tree hash to flatten
-    # Result::
-    # * Hash: Flatten tree hash
+    # @param hash [Hash] The tree hash to flatten
+    # @return [Hash] Flatten tree hash
     def flatten_hash(hash)
       hash.each_with_object({}) do |(k, v), h|
         if v.is_a? Hash
@@ -241,19 +223,17 @@ module HybridPlatformsConductor
 
     # Classify a given list of tests by their statuses
     #
-    # Parameters::
-    # * *tests* (Array<Test>): List of tests to group
-    # Result::
-    # * Hash<Symbol, Object >: Info for this list of tests. Properties are:
-    #   * *success* (Array<Test>): Successful tests
-    #   * *unexpected_error* (Array<Test>): Tests in unexpected error
-    #   * *expected_error* (Array<Test>): Tests in expected error
-    #   * *not_run* (Array<Test>): Tests that were not run
-    #   * *status* (Symbol): The global status of those tests (only the first matching status from this ordered list is returned):
-    #     * *success*: All tests are successful
-    #     * *unexpected_error*: Some tests have unexpected errors
-    #     * *expected_error*: Some tests have expected errors
-    #     * *not_run*: All non-successful tests have not been run
+    # @param tests [Array<Test>] List of tests to group
+    # @return [Hash{Symbol => Object}] Info for this list of tests. Properties are:
+    #   - success [Array<Test>] Successful tests
+    #   - unexpected_error [Array<Test>] Tests in unexpected error
+    #   - expected_error [Array<Test>] Tests in expected error
+    #   - not_run [Array<Test>] Tests that were not run
+    #   - status [Symbol] The global status of those tests (only the first matching status from this ordered list is returned):
+    #     - success All tests are successful
+    #     - unexpected_error Some tests have unexpected errors
+    #     - expected_error Some tests have expected errors
+    #     - not_run All non-successful tests have not been run
     def classify_tests(tests)
       info = {
         not_run: tests.reject(&:executed?),

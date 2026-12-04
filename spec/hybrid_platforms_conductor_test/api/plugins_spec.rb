@@ -26,8 +26,7 @@ module HybridPlatformsConductorTest
       # Are dependencies met before using an instance of this plugin?
       # This method can be overriden by any plugin
       #
-      # Result::
-      # * Boolean: Are dependencies met before using an instance of this plugin?
+      # @return [Boolean] Are dependencies met before using an instance of this plugin?
       def valid?
         @validation_done = true
         @validation_result
@@ -45,8 +44,7 @@ module HybridPlatformsConductorTest
 
       # Set property
       #
-      # Parameters::
-      # * *value* (Integer): Value to be set
+      # @param value [Integer] Value to be set
       def config_my_property(value)
         @my_property = value * 2
       end
@@ -70,8 +68,7 @@ module HybridPlatformsConductorTest
 
       # Set property
       #
-      # Parameters::
-      # * *value* (Integer): Value to be set
+      # @param value [Integer] Value to be set
       def config_my_other_property(value)
         @my_other_property += value
       end

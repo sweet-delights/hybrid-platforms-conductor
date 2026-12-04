@@ -4,8 +4,7 @@ describe HybridPlatformsConductor::TestsRunner do
 
     # Prepare the test platform with test plugins
     #
-    # Parameters::
-    # * Proc: Code called with the platform setup
+    # @yield Code called with the platform setup
     def with_test_platform_for_node_tests
       with_test_platforms(
         {

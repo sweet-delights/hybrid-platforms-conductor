@@ -8,13 +8,12 @@ describe HybridPlatformsConductor::Deployer do
 
       # Expect some calls to be done on KPScript
       #
-      # Parameters::
-      # * *expected_calls* (Array<[String, String or Hash]>): The list of calls and their corresponding mocked response:
-      #   * String: Mocked stdout
-      #   * Hash<Symbol,Object>: More complete structure defining the mocked response:
-      #     * *exit_status* (Integer): The command exit status [default: 0]
-      #     * *stdout* (String): The command stdout
-      #     * *xml* (String or nil): XML document to generate as an export, or nil for none [default: nil]
+      # @param expected_calls [Array<(String, String, Hash)>] The list of calls and their corresponding mocked response:
+      #   - String: Mocked stdout
+      #   - Hash{Symbol => Object}: More complete structure defining the mocked response:
+      #     - exit_status [Integer] The command exit status [default: 0]
+      #     - stdout [String] The command stdout
+      #     - xml [String, nil] XML document to generate as an export, or nil for none [default: nil]
       def expect_calls_to_kpscript(expected_calls)
         if expected_calls.empty?
           expect(Open3).not_to receive(:popen3)
@@ -53,13 +52,12 @@ describe HybridPlatformsConductor::Deployer do
 
       # Setup a platform for tests
       #
-      # Parameters::
-      # * *additional_config* (String): Additional config
-      # * *platform_info* (Hash): Platform configuration [default: 1 node having 1 service]
-      # * *mock_keepass_password* (String): Password to be returned by credentials [default: 'test_keepass_password']
-      # * *expect_key_file* (String or nil): Key file to be expected, or nil if none [default: nil]
-      # * *expect_password_enc* (String or nil): Encrypted password to be expected, or nil if none [default: nil]
-      # * *expect_kpscript_calls* (Boolean): Should we expect calls to KPScript? [default: true]
+      # @param additional_config [String] Additional config
+      # @param platform_info [Hash] Platform configuration
+      # @param mock_keepass_password [String] Password to be returned by credentials
+      # @param expect_key_file [String, nil] Key file to be expected, or nil if none
+      # @param expect_password_enc [String, nil] Encrypted password to be expected, or nil if none
+      # @param expect_kpscript_calls [Boolean] Should we expect calls to KPScript?
       def with_test_platform_for_keepass_test(
         additional_config,
         platform_info: {
@@ -100,8 +98,7 @@ describe HybridPlatformsConductor::Deployer do
 
       # Expect secrets to be set to given values
       #
-      # Parameters::
-      # * *expected_secrets* (Hash): Expected secrets
+      # @param expected_secrets [Hash] Expected secrets
       def expect_secrets_to_be(expected_secrets)
         expect(test_services_handler).to receive(:package).with(
           services: { 'node' => %w[service] },

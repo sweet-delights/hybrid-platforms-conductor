@@ -15,14 +15,12 @@ module HybridPlatformsConductor
     #   String
     attr_accessor :dump_dir
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default = Logger.new(STDOUT)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default = Logger.new(STDERR)]
-    # * *config* (Config): Config to be used. [default = Config.new]
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default = NodesHandler.new]
-    # * *deployer* (Deployer): Deployer to be used. [default = Deployer.new]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param nodes_handler [NodesHandler] Nodes handler to be used.
+    # @param deployer [Deployer] Deployer to be used.
     def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr), config: Config.new, nodes_handler: NodesHandler.new, deployer: Deployer.new)
       init_loggers(logger, logger_stderr)
       @config = config
@@ -35,8 +33,7 @@ module HybridPlatformsConductor
 
     # Complete an option parser with ways to tune the way to dump nodes json
     #
-    # Parameters::
-    # * *options_parser* (OptionParser): The option parser to complete
+    # @param options_parser [OptionParser] The option parser to complete
     def options_parse(options_parser)
       options_parser.separator ''
       options_parser.separator 'JSON dump options:'
@@ -50,8 +47,7 @@ module HybridPlatformsConductor
 
     # Dump JSON files containing description of the given nodes
     #
-    # Parameters::
-    # * *nodes_selectors* (Array<object>): List of nodes selectors to dump files for
+    # @param nodes_selectors [Array<object>] List of nodes selectors to dump files for
     def dump_json_for(nodes_selectors)
       nodes = @nodes_handler.select_nodes(nodes_selectors)
       unless @skip_run

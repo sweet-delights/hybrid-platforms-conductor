@@ -22,14 +22,13 @@ module HybridPlatformsConductor
         # Extend the Config DSL
         module ConfigDSLExtension
 
-          # List of defined KeePass secrets. Each info has the following properties:
-          # * *nodes_selectors_stack* (Array<Object>): Stack of nodes selectors impacted by this rule.
-          # * *database* (String): Database file path.
-          # * *group_path* (Array<String>): Group path to extract from.
-          # Array< Hash<Symbol, Object> >
+          # @return [Array<Hash{Symbol => Object}>] List of defined KeePass secrets. Each info has the following properties:
+          #   - nodes_selectors_stack [Array<Object>] Stack of nodes selectors impacted by this rule.
+          #   - database [String] Database file path.
+          #   - group_path [Array<String>] Group path to extract from.
           attr_reader :keepass_secrets
 
-          # String: The KPScript command line
+          # @return [String] The KPScript command line
           attr_reader :kpscript
 
           # Mixin initializer
@@ -40,17 +39,15 @@ module HybridPlatformsConductor
 
           # Set the KPScript command line
           #
-          # Parameters::
-          # * *cmd* (String): KPScript command line
+          # @param cmd [String] KPScript command line
           def use_kpscript_from(cmd)
             @kpscript = cmd
           end
 
           # Set a KeePass database configuration
           #
-          # Parameters::
-          # * *database* (String): Database file path.
-          # * *group_path* (Array<String>): Group path to extract from [default: []].
+          # @param database [String] Database file path.
+          # @param group_path [Array<String>] Group path to extract from.
           def secrets_from_keepass(database:, group_path: [])
             @keepass_secrets << {
               nodes_selectors_stack: current_nodes_selectors_stack,
@@ -66,15 +63,14 @@ module HybridPlatformsConductor
         # Return secrets for a given service to be deployed on a node.
         # [API] - This method is mandatory
         # [API] - The following API components are accessible:
-        # * *@config* (Config): Main configuration API.
-        # * *@cmd_runner* (CmdRunner): Command Runner API.
-        # * *@nodes_handler* (NodesHandler): Nodes handler API.
         #
-        # Parameters::
-        # * *node* (String): Node to be deployed
-        # * *service* (String): Service to be deployed
-        # Result::
-        # * Hash: The secrets
+        # - @config [Config] Main configuration API.
+        # - @cmd_runner [CmdRunner] Command Runner API.
+        # - @nodes_handler [NodesHandler] Nodes handler API.
+        #
+        # @param node [String] Node to be deployed
+        # @param service [String] Service to be deployed
+        # @return [Hash] The secrets
         def secrets_for(node, service)
           secrets = {}
           # As we are dealing with global secrets, cache the reading for performance between nodes and services.
@@ -120,10 +116,8 @@ module HybridPlatformsConductor
 
         # Parse XML secrets from a Nokogiri XML group node
         #
-        # Parameters::
-        # * *group* (Nokogiri::XML::Element): The group to parse
-        # Result::
-        # * Hash: The JSON secrets parsed from this group
+        # @param group [Nokogiri::XML::Element] The group to parse
+        # @return [Hash] The JSON secrets parsed from this group
         def parse_xml_secrets(group)
           # Parse all entries
           group.xpath('Entry').to_h do |entry|

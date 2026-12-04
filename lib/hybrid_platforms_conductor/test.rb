@@ -22,31 +22,29 @@ module HybridPlatformsConductor
     attr_reader :name
 
     # Get the platform being tested, or nil for global tests
-    #   PlatformHandler or nil
+    #   PlatformHandler, nil
     attr_reader :platform
 
     # Get the node name being tested, or nil for global and platform tests
-    #   String or nil
+    #   String, nil
     attr_reader :node
 
     # Expected failure, or nil if not expected to fail
-    #   String or nil
+    #   String, nil
     attr_reader :expected_failure
 
-    # Constructor
     #
-    # Parameters::
-    # * *logger* (Logger): Logger to be used [default: Logger.new($stdout)]
-    # * *logger_stderr* (Logger): Logger to be used for stderr [default: Logger.new($stderr)]
-    # * *config* (Config): Config to be used. [default: Config.new]
-    # * *cmd_runner* (CmdRunner): Command executor to be used. [default: CmdRunner.new]
-    # * *nodes_handler* (NodesHandler): Nodes handler to be used. [default: NodesHandler.new]
-    # * *actions_executor* (ActionsExecutor): Actions Executor to be used. [default: ActionsExecutor.new]
-    # * *deployer* (Deployer): Deployer that can be used by tests [default: Deployer.new]
-    # * *name* (String): Name of the test being instantiated [default: 'unknown_test']
-    # * *platform* (PlatformHandler): Platform handler for which the test is instantiated, or nil if global or node specific [default: nil]
-    # * *node* (String): Node name for which the test is instantiated, or nil if global or platform specific [default: nil]
-    # * *expected_failure* (String or nil): Expected failure, or nil if not expected to fail [default: nil]
+    # @param logger [Logger] Logger to be used
+    # @param logger_stderr [Logger] Logger to be used for stderr
+    # @param config [Config] Config to be used.
+    # @param cmd_runner [CmdRunner] Command executor to be used.
+    # @param nodes_handler [NodesHandler] Nodes handler to be used.
+    # @param actions_executor [ActionsExecutor] Actions Executor to be used.
+    # @param deployer [Deployer] Deployer that can be used by tests
+    # @param name [String] Name of the test being instantiated
+    # @param platform [PlatformHandler] Platform handler for which the test is instantiated, or nil if global or node specific
+    # @param node [String] Node name for which the test is instantiated, or nil if global or platform specific
+    # @param expected_failure [String, nil] Expected failure, or nil if not expected to fail
     def initialize(
       logger: Logger.new($stdout),
       logger_stderr: Logger.new($stderr),
@@ -75,8 +73,7 @@ module HybridPlatformsConductor
 
     # Get a String identifier of this test, useful for outputing messages
     #
-    # Result::
-    # * String: Identifier of this test
+    # @return [String] Identifier of this test
     def to_s
       test_desc =
         if !node.nil?
@@ -91,31 +88,28 @@ module HybridPlatformsConductor
 
     # Assert an equality
     #
-    # Parameters::
-    # * *tested_object* (Object): The object being tested
-    # * *expected_object* (Object): The object being expected
-    # * *error_msg* (String): Error message to associate in case of inequality
-    # * *details* (String or nil): Additional details, or nil if none [default = nil]
+    # @param tested_object [Object] The object being tested
+    # @param expected_object [Object] The object being expected
+    # @param error_msg [String] Error message to associate in case of inequality
+    # @param details [String, nil] Additional details, or nil if none
     def assert_equal(tested_object, expected_object, error_msg, details = nil)
       error error_msg, details unless tested_object == expected_object
     end
 
     # Assert a String match
     #
-    # Parameters::
-    # * *tested_object* (String): The object being tested
-    # * *expected_object* (Regex): The object being expected
-    # * *error_msg* (String): Error message to associate in case of inequality
-    # * *details* (String or nil): Additional details, or nil if none [default = nil]
+    # @param tested_object [String] The object being tested
+    # @param expected_object [Regex] The object being expected
+    # @param error_msg [String] Error message to associate in case of inequality
+    # @param details [String, nil] Additional details, or nil if none
     def assert_match(tested_object, expected_object, error_msg, details = nil)
       error error_msg, details unless tested_object =~ expected_object
     end
 
     # Register an error
     #
-    # Parameters::
-    # * *message* (String): The error message
-    # * *details* (String or nil): Additional details, or nil if none [default = nil]
+    # @param message [String] The error message
+    # @param details [String, nil] Additional details, or nil if none
     def error(message, details = nil)
       log_error "[ #{self} ] - #{message}#{"\n#{details}" unless details.nil?}" if @expected_failure.nil?
       @errors << message
@@ -128,24 +122,21 @@ module HybridPlatformsConductor
 
     # Has the test been executed?
     #
-    # Result::
-    # * Boolean: Has the test been executed?
+    # @return [Boolean] Has the test been executed?
     def executed?
       @executed
     end
 
     # Limit the list of platform types for these tests.
     #
-    # Result::
-    # * Array<Symbol> or nil: List of platform types allowed for this test, or nil for all
+    # @return [Array<Symbol>, nil] List of platform types allowed for this test, or nil for all
     def self.only_on_platforms
       nil
     end
 
     # Limit the list of nodes for these tests.
     #
-    # Result::
-    # * Array<String or Regex> or nil: List of nodes allowed for this test, or nil for all. Regular expressions matching node names can also be used.
+    # @return [Array<String, Regex>, nil] List of nodes allowed for this test, or nil for all. Regular expressions matching node names can also be used.
     def self.only_on_nodes
       nil
     end

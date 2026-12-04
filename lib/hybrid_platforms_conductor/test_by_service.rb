@@ -5,8 +5,7 @@ module HybridPlatformsConductor
 
     # Limit the list of nodes for these tests.
     #
-    # Result::
-    # * Array<String or Regex> or nil: List of nodes allowed for this test, or nil for all. Regular expressions matching node names can also be used.
+    # @return [Array<String, Regex>, nil] List of nodes allowed for this test, or nil for all. Regular expressions matching node names can also be used.
     def self.only_on_nodes
       # Just 1 node per service and platform
       Test.nodes_handler.prefetch_metadata_of Test.nodes_handler.known_nodes, :services

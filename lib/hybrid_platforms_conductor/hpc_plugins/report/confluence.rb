@@ -19,8 +19,7 @@ module HybridPlatformsConductor
         # Give the list of supported locales by this report generator
         # [API] - This method is mandatory.
         #
-        # Result::
-        # * Array<Symbol>: List of supported locales
+        # @return [Array<Symbol>] List of supported locales
         def self.supported_locales
           [:en]
         end
@@ -28,9 +27,8 @@ module HybridPlatformsConductor
         # Create a report for a list of nodes, in a given locale
         # [API] - This method is mandatory.
         #
-        # Parameters::
-        # * *nodes* (Array<String>): List of nodes
-        # * *locale_code* (Symbol): The locale code
+        # @param nodes [Array<String>] List of nodes
+        # @param _locale_code [Symbol] The locale code
         def report_for(nodes, _locale_code)
           confluence_info = @config.confluence_info
           if confluence_info
@@ -55,10 +53,8 @@ module HybridPlatformsConductor
 
         # Render a given ERB template into a String
         #
-        # Parameters::
-        # * *template* (String): Template name
-        # Result::
-        # * String: Rendered template
+        # @param template [String] Template name
+        # @return [String] Rendered template
         def render(template)
           Erubis::Eruby.new(File.read("#{TEMPLATES_PATH}/#{template}.html.erb")).result(binding)
         end

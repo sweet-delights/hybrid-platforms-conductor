@@ -6,8 +6,8 @@ module HybridPlatformsConductorTest
     class TestCmdb < HybridPlatformsConductor::Cmdb
 
       # Return the calls made to this plugin
-      # Array< [String,      Object, Object...] >
-      # Array< [method_name, arg1,   arg2...  ] >
+      # Array<(String, Object, Object...)>
+      # Array<(method_name, arg1, arg2...)>
       attr_accessor :calls
 
       # Return possible dependencies between properties.
@@ -15,8 +15,7 @@ module HybridPlatformsConductorTest
       # For example an IP would need first to have the hostname to be known in order to be looked up.
       # [API] - This method is optional
       #
-      # Result::
-      # * Hash<Symbol, Symbol or Array<Symbol> >: The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
+      # @return [Hash{Symbol => Symbol}] The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
       def property_dependencies
         {
           reversed_double: :double,
@@ -32,12 +31,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_upcase(nodes, metadata)
         record_call(:get_upcase, nodes, metadata)
         nodes.to_h { |node| [node, node.upcase] }
@@ -47,12 +44,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_double(nodes, metadata)
         record_call(:get_double, nodes, metadata)
         nodes.to_h { |node| [node, node * 2] }
@@ -62,12 +57,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_reversed_double(nodes, metadata)
         record_call(:get_reversed_double, nodes, metadata)
         nodes.to_h { |node| [node, metadata[node][:double].reverse] }
@@ -77,12 +70,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_reversed_downcase(nodes, metadata)
         record_call(:get_reversed_downcase, nodes, metadata)
         nodes.to_h { |node| [node, metadata[node][:downcase] ? metadata[node][:downcase].reverse : 'UNKNOWN'] }
@@ -92,12 +83,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_nothing(nodes, metadata)
         record_call(:get_nothing, nodes, metadata)
         {}
@@ -107,12 +96,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_same_comment(nodes, metadata)
         record_call(:get_same_comment, nodes, metadata)
         nodes.to_h { |node| [node, "Comment for #{node}"] }
@@ -122,12 +109,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_different_comment(nodes, metadata)
         record_call(:get_different_comment, nodes, metadata)
         nodes.to_h { |node| [node, 'Comment from test_cmdb'] }
@@ -137,12 +122,10 @@ module HybridPlatformsConductorTest
       # [API] - @nodes_handler can be used.
       # [API] - @cmd_runner can be used.
       #
-      # Parameters::
-      # * *nodes* (Array<String>): The nodes to lookup the property for.
-      # * *metadata* (Hash<String, Hash<Symbol,Object> >): Existing metadata for each node. Dependent properties should be present here.
-      # Result::
-      # * Hash<String, Object>: The corresponding property, per required node.
-      #     Nodes for which the property can't be fetched can be ommitted.
+      # @param nodes [Array<String>] The nodes to lookup the property for.
+      # @param metadata [Hash{String => Hash{Symbol => Object}}] Existing metadata for each node. Dependent properties should be present here.
+      # @return [Hash{String => Object}] The corresponding property, per required node.
+      #   Nodes for which the property can't be fetched can be ommitted.
       def get_different_comment_2(nodes, metadata)
         record_call(:get_different_comment_2, nodes, metadata)
         nodes.to_h { |node| [node, 'Comment2 from test_cmdb'] }
@@ -150,9 +133,8 @@ module HybridPlatformsConductorTest
 
       # Register a call to be checked by the tests later
       #
-      # Parameters::
-      # * *method* (Symbol): Method being called
-      # * *args* (Array<Object>): Arguments given to the call
+      # @param method [Symbol] Method being called
+      # @param args [Array<Object>] Arguments given to the call
       def record_call(method, *args)
         @calls = [] unless defined?(@calls)
         # Create a shallow copy of the args, just to make sure they won't get changed by later code
