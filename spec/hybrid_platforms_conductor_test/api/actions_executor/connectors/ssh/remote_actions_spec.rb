@@ -5,9 +5,11 @@ describe HybridPlatformsConductor::ActionsExecutor do
       #
       # @param create_options [String] Additional options used by tar when creating the local archive (including trailing spaces)
       # @param extract_prefix [String] Command prefix used on the remote side to run tar (including trailing space)
+      # @param from_dir [String] Local directory containing the file to be copied
+      # @param from_file [String] Name of the local file to be copied
       # @return [Regexp] The corresponding regexp
-      def remote_copy_cmd_regexp(create_options: '', extract_prefix: '')
-        tar_create = %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+#{create_options}src.file \| }
+      def remote_copy_cmd_regexp(create_options: '', extract_prefix: '', from_dir: '/path/to', from_file: 'src.file')
+        tar_create = /cd "#{Regexp.escape(from_dir)}" && tar\s+--create\s+--gzip\s+--file -\s+#{create_options}#{Regexp.escape(from_file)} \| /
         tar_extract = %r{/.+/ssh\s+hpc\.node\s+"#{extract_prefix}tar\s+--extract\s+--gunzip\s+--file -\s+}
         tar_restore = %r{--directory /remote_path/to/dst.dir\s+--owner root\s+"}
         /#{tar_create}#{tar_extract}#{tar_restore}/
@@ -76,6 +78,19 @@ describe HybridPlatformsConductor::ActionsExecutor do
           ]
         ) do
           test_connector.remote_copy('/path/to/src.file', '/remote_path/to/dst.dir')
+        end
+      end
+
+      it 'copies files remotely from a local directory containing spaces' do
+        with_test_platform_for_remote_testing(
+          expected_cmds: [
+            [
+              remote_copy_cmd_regexp(from_dir: '/path with spaces/to'),
+              proc { [0, '', ''] }
+            ]
+          ]
+        ) do
+          test_connector.remote_copy('/path with spaces/to/src.file', '/remote_path/to/dst.dir')
         end
       end
 

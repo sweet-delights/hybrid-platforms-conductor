@@ -15,23 +15,25 @@ describe HybridPlatformsConductor::ActionsExecutor do
       # @param expected_stderr [String] Expected stderr after client code execution
       # @param timeout [Integer, nil] Timeout to prepare the connector for
       # @param additional_config [String] Additional config
+      # @param node [String] Name of the node to test with
       # @yield Client code to execute testing
       def with_test_platform_for_remote_testing(
         expected_cmds: [],
         expected_stdout: '',
         expected_stderr: '',
         timeout: nil,
-        additional_config: ''
+        additional_config: '',
+        node: 'node'
       )
         with_test_platform(
-          { nodes: { 'node' => { meta: { local_node: true } } } },
+          { nodes: { node => { meta: { local_node: true } } } },
           additional_config: additional_config
         ) do
           with_cmd_runner_mocked(expected_cmds) do
-            test_connector.with_connection_to(['node']) do
+            test_connector.with_connection_to([node]) do
               stdout = ''
               stderr = ''
-              test_connector.prepare_for('node', timeout, stdout, stderr)
+              test_connector.prepare_for(node, timeout, stdout, stderr)
               yield
               expect(stdout).to eq expected_stdout
               expect(stderr).to eq expected_stderr
@@ -42,7 +44,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       it 'executes bash commands remotely' do
         with_test_platform_for_remote_testing(
-          expected_cmds: [['cd /tmp/hpc_local_workspaces/node ; bash_cmd.bash', proc { [0, 'Bash commands executed on node', ''] }]],
+          expected_cmds: [['cd "/tmp/hpc_local_workspaces/node" ; bash_cmd.bash', proc { [0, 'Bash commands executed on node', ''] }]],
           expected_stdout: 'Bash commands executed on node'
         ) do
           test_connector.remote_bash('bash_cmd.bash')
@@ -51,7 +53,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
 
       it 'executes bash commands remotely from a SecretString' do
         with_test_platform_for_remote_testing(
-          expected_cmds: [['cd /tmp/hpc_local_workspaces/node ; bash_cmd.bash', proc { [0, 'Bash commands executed on node', ''] }]],
+          expected_cmds: [['cd "/tmp/hpc_local_workspaces/node" ; bash_cmd.bash', proc { [0, 'Bash commands executed on node', ''] }]],
           expected_stdout: 'Bash commands executed on node'
         ) do
           test_connector.remote_bash(SecretString.new('bash_cmd.bash', silenced_str: '__INVALID_BASH__'))
@@ -62,7 +64,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              'cd /tmp/hpc_local_workspaces/node ; bash_cmd.bash',
+              'cd "/tmp/hpc_local_workspaces/node" ; bash_cmd.bash',
               proc do |
                 _cmd,
                 log_to_file: nil,
@@ -87,7 +89,26 @@ describe HybridPlatformsConductor::ActionsExecutor do
       it 'executes interactive commands remotely' do
         with_test_platform_for_remote_testing do
           expect(test_connector).to receive(:system) do |cmd|
-            expect(cmd).to eq 'cd /tmp/hpc_local_workspaces/node ; /bin/bash'
+            expect(cmd).to eq 'cd "/tmp/hpc_local_workspaces/node" ; /bin/bash'
+          end
+          test_connector.remote_interactive
+        end
+      end
+
+      it 'executes bash commands remotely in a workspace path containing spaces' do
+        with_test_platform_for_remote_testing(
+          node: 'node with spaces',
+          expected_cmds: [['cd "/tmp/hpc_local_workspaces/node with spaces" ; bash_cmd.bash', proc { [0, 'Bash commands executed on node', ''] }]],
+          expected_stdout: 'Bash commands executed on node'
+        ) do
+          test_connector.remote_bash('bash_cmd.bash')
+        end
+      end
+
+      it 'executes interactive commands remotely in a workspace path containing spaces' do
+        with_test_platform_for_remote_testing(node: 'node with spaces') do
+          expect(test_connector).to receive(:system) do |cmd|
+            expect(cmd).to eq 'cd "/tmp/hpc_local_workspaces/node with spaces" ; /bin/bash'
           end
           test_connector.remote_interactive
         end
