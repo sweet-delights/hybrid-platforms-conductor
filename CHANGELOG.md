@@ -1,3 +1,15 @@
+# [v34.1.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.4...v34.1.0) (2026-12-04 17:18:00)
+
+## Global changes
+### Patches
+
+* [feat(secrets-reader): add config secrets reader plugin](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/6e8f871c88538b7c115c669ca48aa325f4de38c3)
+
+## Changes for secrets-reader
+### Features
+
+* [feat(secrets-reader): add config secrets reader plugin](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/6e8f871c88538b7c115c669ca48aa325f4de38c3)
+
 # [v34.0.4](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.0.3...v34.0.4) (2026-12-04 16:44:32)
 
 ## Global changes
