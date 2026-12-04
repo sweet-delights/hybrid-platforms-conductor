@@ -55,7 +55,7 @@ module HybridPlatformsConductor
         # [API] - @cmd_runner is accessible.
         def setup
           required_version = YAML.load_file("#{@repository_path}/chef_versions.yml")['workstation']
-          exit_status, stdout, _stderr = @cmd_runner.run_cmd '/opt/chef-workstation/bin/chef --version', expected_code: [0, :command_error]
+          exit_status, stdout, _stderr = @cmd_runner.run_cmd 'chef --version', expected_code: [0, :command_error]
           existing_version =
             if exit_status == :command_error
               'not installed'
@@ -64,10 +64,8 @@ module HybridPlatformsConductor
               expected_match.nil? ? 'unreadable' : expected_match[1]
             end
           log_debug "Current Chef version: #{existing_version}. Required version: #{required_version}"
-          return if existing_version == required_version
-
-          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s " \
-                              "-P chef-workstation -v #{required_version}"
+          # TODO: Only install if not already installed. If version mismatch, output a warning and go on.
+          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{@cmd_runner.root? ? '' : 'sudo '}bash -s -- -P chef-workstation -v #{required_version}" unless existing_version == required_version
         end
 
         # Get the list of known nodes.
@@ -162,12 +160,12 @@ module HybridPlatformsConductor
             lock_file = "#{File.dirname(policy_file)}/#{File.basename(policy_file, '.rb')}.lock.json"
             # If the policy lock file does not exist, generate it
             unless File.exist?("#{@repository_path}/#{lock_file}")
-              @cmd_runner.run_cmd "cd #{@repository_path} && /opt/chef-workstation/bin/chef install #{policy_file} --chef-license accept"
+              @cmd_runner.run_cmd "cd #{@repository_path} && chef install #{policy_file} --chef-license accept"
             end
             extra_cp_data_bags = File.exist?("#{@repository_path}/data_bags") ? " && cp -ar data_bags/ #{package_dir}/" : ''
             @cmd_runner.run_cmd "cd #{@repository_path} && \
-              #{'sudo ' unless @cmd_runner.root?}rm -rf #{package_dir} && \
-              /opt/chef-workstation/bin/chef export #{policy_file} #{package_dir} --chef-license accept#{extra_cp_data_bags}"
+              rm -rf #{package_dir} && \
+              chef export #{policy_file} #{package_dir} --chef-license accept#{extra_cp_data_bags}"
             next if @cmd_runner.dry_run
 
             # Write the list of gems to be installed for this package
@@ -255,9 +253,7 @@ module HybridPlatformsConductor
                   "cd #{package_dir}"
                 ] +
                   client_env.map { |var_name, value| "export #{var_name}=#{value}" } +
-                  gems_to_install.map do |(gem_name, gem_version)|
-                    "#{sudo_prefix}/opt/chef-workstation/bin/chef gem install #{gem_name} --version \"#{gem_version}\""
-                  end +
+                  gems_to_install.map { |(gem_name, gem_version)| "#{sudo_prefix}chef gem install #{gem_name} --version \"#{gem_version}\"" } +
                   [
                     "#{sudo_prefix}/opt/chef-workstation/bin/chef-client #{client_options.join(' ')}"
                   ]
