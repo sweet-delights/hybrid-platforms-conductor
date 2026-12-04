@@ -5,7 +5,8 @@ require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
   # Give a secured and harmonized way to access credentials for a given service.
-  # It makes sure to remove passwords from memory for hardened security (this way if a vulnerability allows an attacker to dump the memory it won't get passwords).
+  # It makes sure to remove passwords from memory for hardened security (this way if a vulnerability allows an attacker to
+  # dump the memory it won't get passwords).
   # It gets credentials from the following sources:
   #
   # - Configuration

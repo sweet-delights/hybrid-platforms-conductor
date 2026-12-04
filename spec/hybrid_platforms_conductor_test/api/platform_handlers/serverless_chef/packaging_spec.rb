@@ -43,12 +43,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           []
         end +
         if export
+          chef_export = %r{^cd #{Regexp.escape(repository)} &&\s+sudo rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+}
+          chef_export_cmd = %r{/opt/chef-workstation/bin/chef export #{Regexp.escape(policy_file)} }
+          chef_export_dest = %r{dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} --chef-license accept}
+          data_bags_copy = data_bags ? " && cp -ar data_bags/ dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)}/" : ''
           [
             ['whoami', proc { [0, 'test_user', ''] }, { optional: true }],
             [
-              %r{^cd #{Regexp.escape(repository)} &&\s+sudo rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+/opt/chef-workstation/bin/chef export #{Regexp.escape(policy_file)} dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} --chef-license accept#{if data_bags
-                                                                                                                                                                                                                                                                             " && cp -ar data_bags/ dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)}/"
-                                                                                                                                                                                                                                                                           end}$},
+              /#{chef_export}#{chef_export_cmd}#{chef_export_dest}#{data_bags_copy}$/,
               proc do
                 # Mock the packaging in the dist directory
                 package_dir = "#{repository}/dist/#{env}/#{policy}"

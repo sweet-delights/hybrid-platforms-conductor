@@ -242,7 +242,8 @@ describe HybridPlatformsConductor::Credentials do
             nil
           end
         end
-      end.to raise_error 'Requester not called by the credentials provider for test_credential (resource: ) - Please check the credentials_for code in your configuration.'
+      end.to raise_error 'Requester not called by the credentials provider for test_credential (resource: ) - Please check the ' \
+                         'credentials_for code in your configuration.'
     end
   end
 end

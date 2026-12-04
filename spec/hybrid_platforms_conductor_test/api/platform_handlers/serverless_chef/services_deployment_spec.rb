@@ -41,7 +41,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           remote_bash: [
             'set -e',
             'set -o pipefail',
-            "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
+            "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; " \
+            "else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
             'mkdir -p ./hpc_deploy',
             'rm -rf ./hpc_deploy/tmp',
             'mkdir -p ./hpc_deploy/tmp',
@@ -59,7 +60,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             ] +
               gems_install_cmds.map { |gem_install_cmd| "#{sudo}/opt/chef/embedded/bin/#{gem_install_cmd}" } +
               [
-                "#{sudo}unbuffer /opt/chef/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/#{node}.json#{' --why-run' if check_mode}",
+                "#{sudo}unbuffer /opt/chef/bin/chef-client --local-mode --chef-license accept --json-attributes " \
+                "nodes/#{node}.json#{' --why-run' if check_mode}",
                 'cd -',
                 "#{sudo}rm -rf ./hpc_deploy/#{policy}"
               ],

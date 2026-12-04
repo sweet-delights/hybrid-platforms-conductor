@@ -104,14 +104,22 @@ module HybridPlatformsConductor
                   output << "== #{cluster.empty? ? 'Independent nodes' : "Belonging to cluster #{cluster}"} ==\n\n"
                   # Group them by IP range (24 bits)
                   nodes_for_cluster
-                    .group_by { |node_info| node_info[:private_ips].nil? || node_info[:private_ips].empty? ? [] : node_info[:private_ips].first.split('.')[0..2].map(&:to_i) }
+                    .group_by do |node_info|
+                      if node_info[:private_ips].nil? || node_info[:private_ips].empty?
+                        []
+                      else
+                        node_info[:private_ips].first.split('.')[0..2].map(&:to_i)
+                      end
+                    end
                     .sort
                     .each do |ip_range, nodes_for_ip_range|
                       output << "=== #{ip_range.empty? ? 'No IP' : "#{ip_range.join('.')}/24"} ===\n\n"
                       nodes_for_ip_range
                         .sort_by { |node_info| node_info[:node] }
                         .each do |node_info|
-                          output << "* '''#{node_info.delete(:node)}'''#{" - #{node_info[:private_ips].first}" unless node_info[:private_ips].nil? || node_info[:private_ips].empty?} - #{node_info.delete(:description)}\n"
+                          output << "* '''#{node_info.delete(:node)}'''" \
+                                    "#{" - #{node_info[:private_ips].first}" unless node_info[:private_ips].nil? || node_info[:private_ips].empty?}" \
+                                    " - #{node_info.delete(:description)}\n"
                           node_info.delete(:private_ips) if !node_info[:private_ips].nil? && node_info[:private_ips].size == 1
                           node_info.sort.each do |property, value|
                             next if value.nil?

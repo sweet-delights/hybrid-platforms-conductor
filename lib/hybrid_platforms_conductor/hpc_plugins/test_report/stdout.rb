@@ -96,15 +96,29 @@ module HybridPlatformsConductor
                 nodes_list,
                 nodes_info[:nodes].size,
                 nodes_info[:nodes].empty? ? '' : "#{(nodes_info[:tested_nodes].size * 100.0 / nodes_info[:nodes].size).to_i} %",
-                nodes_info[:tested_nodes].empty? ? '' : "#{((nodes_info[:tested_nodes].size - nodes_info[:tested_nodes_in_error_as_expected].size) * 100.0 / nodes_info[:tested_nodes].size).to_i} %",
-                nodes_info[:tested_nodes].empty? ? '' : "#{((nodes_info[:tested_nodes].size - nodes_info[:tested_nodes_in_error].size) * 100.0 / nodes_info[:tested_nodes].size).to_i} %",
+                if nodes_info[:tested_nodes].empty?
+                  ''
+                else
+                  tested_size = nodes_info[:tested_nodes].size
+                  "#{((tested_size - nodes_info[:tested_nodes_in_error_as_expected].size) * 100.0 / tested_size).to_i} %"
+                end,
+                if nodes_info[:tested_nodes].empty?
+                  ''
+                else
+                  tested_size = nodes_info[:tested_nodes].size
+                  "#{((tested_size - nodes_info[:tested_nodes_in_error].size) * 100.0 / tested_size).to_i} %"
+                end,
                 if nodes_info[:nodes].empty?
                   ''
                 else
-                  ('=' * ((nodes_info[:tested_nodes_in_error_as_expected].size * PROGRESS_BAR_SIZE.to_f) / nodes_info[:nodes].size).round).yellow.bold +
-                    ('=' * (((nodes_info[:tested_nodes_in_error].size - nodes_info[:tested_nodes_in_error_as_expected].size).abs * PROGRESS_BAR_SIZE.to_f) / nodes_info[:nodes].size).round).red.bold +
-                    ('=' * (((nodes_info[:tested_nodes].size - nodes_info[:tested_nodes_in_error].size) * PROGRESS_BAR_SIZE.to_f) / nodes_info[:nodes].size).round).green.bold +
-                    ('=' * (((nodes_info[:nodes].size - nodes_info[:tested_nodes].size) * PROGRESS_BAR_SIZE.to_f) / nodes_info[:nodes].size).round).white.bold
+                  nodes_size = nodes_info[:nodes].size
+                  expected_error_size = nodes_info[:tested_nodes_in_error_as_expected].size
+                  error_size = nodes_info[:tested_nodes_in_error].size
+                  tested_size = nodes_info[:tested_nodes].size
+                  ('=' * ((expected_error_size * PROGRESS_BAR_SIZE.to_f) / nodes_size).round).yellow.bold +
+                    ('=' * (((error_size - expected_error_size).abs * PROGRESS_BAR_SIZE.to_f) / nodes_size).round).red.bold +
+                    ('=' * (((tested_size - error_size) * PROGRESS_BAR_SIZE.to_f) / nodes_size).round).green.bold +
+                    ('=' * (((nodes_size - tested_size) * PROGRESS_BAR_SIZE.to_f) / nodes_size).round).white.bold
                 end
               ]
             end

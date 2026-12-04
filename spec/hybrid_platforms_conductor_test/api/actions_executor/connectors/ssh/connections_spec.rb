@@ -57,12 +57,14 @@ describe HybridPlatformsConductor::ActionsExecutor do
             expect do
               test_connector.with_connection_to(['node']) do
               end
-            end.to raise_error 'Can\'t spawn interactive ControlMaster to node in non-interactive mode. You may want to change the hpc_interactive env variable.'
+            end.to raise_error 'Can\'t spawn interactive ControlMaster to node in non-interactive mode. ' \
+                               'You may want to change the hpc_interactive env variable.'
           end
         end
       end
 
-      it 'fails without creating exception when creating an SSH master to 1 node not having Session Exec capabilities when hpc_interactive is false and we use no_exception' do
+      it 'fails without creating exception when creating an SSH master to 1 node not having Session Exec capabilities ' \
+         'when hpc_interactive is false and we use no_exception' do
         with_test_platform(
           {
             nodes: {

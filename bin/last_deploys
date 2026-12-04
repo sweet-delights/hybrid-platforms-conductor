@@ -18,8 +18,11 @@ end
 sort_by = :node
 sort_desc = false
 executable = HybridPlatformsConductor::Executable.new(deploy_options: false) do |opts|
-  opts.on('-r', '--sort-by SORT',
-          "Specify a sort. Possible values are: #{possible_sorts.keys.sort.join(', ')}. Each value can append _desc to specify a reverse sorting. Defaults to #{sort_by}.") do |sort_name|
+  opts.on(
+    '-r', '--sort-by SORT',
+    "Specify a sort. Possible values are: #{possible_sorts.keys.sort.join(', ')}. Each value can append _desc to specify " \
+    "a reverse sorting. Defaults to #{sort_by}."
+  ) do |sort_name|
     if sort_name =~ /^(.+)_desc$/
       sort_desc = true
       sort_name = Regexp.last_match(1)

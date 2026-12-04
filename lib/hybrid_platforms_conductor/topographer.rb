@@ -94,7 +94,8 @@ module HybridPlatformsConductor
       # - includes_proc [Proc] Proc called to know if a node belongs to this cluster [only if type == :cluster] (see its `#call` signature):
       #   - Param node_name [String] Name of the node for the inclusion test
       #   - Return [Boolean] Does the node belongs to this cluster?
-      # - Return [IPAddress::IPv4] Corresponding IPv4 object [only if type == :node and a private IP exists, or type == :unknown, or type == :cluster and the cluster name is an IP range]
+      # - Return [IPAddress::IPv4] Corresponding IPv4 object [only if type == :node and a private IP exists,
+      #   or type == :unknown, or type == :cluster and the cluster name is an IP range]
       @nodes_graph = {}
 
       # Default values
@@ -150,7 +151,8 @@ module HybridPlatformsConductor
       options_parser.separator ''
       options_parser.separator 'Topographer options:'
       options_parser.on('-F', '--from HOSTS_OPTIONS',
-                        'Specify options for the set of nodes to start from (enclose them with ""). Default: all nodes. HOSTS_OPTIONS follows the following:', *from_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
+                        'Specify options for the set of nodes to start from (enclose them with ""). Default: all nodes. ' \
+                        'HOSTS_OPTIONS follows the following:', *from_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
         args = hosts_options.split
         from_hosts_opts_parser.parse!(args)
         raise "Unknown --from options: #{args.join(' ')}" unless args.empty?
@@ -160,7 +162,8 @@ module HybridPlatformsConductor
         @skip_run = true
       end
       options_parser.on('-p', '--output FORMAT:FILE_NAME',
-                        "Specify a format and file name. Can be used several times. FORMAT can be one of #{available_plugins.sort.join(', ')}. Ex.: graphviz:graph.gv") do |output|
+                        "Specify a format and file name. Can be used several times. FORMAT can be one of #{available_plugins.sort.join(', ')}. " \
+                        'Ex.: graphviz:graph.gv') do |output|
         format_str, file_name = output.split(':')
         format = format_str.to_sym
         raise "Unknown format: #{format}." unless available_plugins.include?(format)
@@ -168,7 +171,8 @@ module HybridPlatformsConductor
         @outputs << [format, file_name]
       end
       options_parser.on('-T', '--to HOSTS_OPTIONS',
-                        'Specify options for the set of nodes to get to (enclose them with ""). Default: all nodes. HOSTS_OPTIONS follows the following:', *to_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
+                        'Specify options for the set of nodes to get to (enclose them with ""). Default: all nodes. ' \
+                        'HOSTS_OPTIONS follows the following:', *to_hosts_opts_parser.to_s.split("\n")[3..]) do |hosts_options|
         args = hosts_options.split
         to_hosts_opts_parser.parse!(args)
         raise "Unknown --to options: #{args.join(' ')}" unless args.empty?
@@ -521,7 +525,8 @@ module HybridPlatformsConductor
     def title_for(node_name)
       case @nodes_graph[node_name][:type]
       when :node
-        "#{node_name} - #{@node_metadata[node_name][:private_ips].nil? || @node_metadata[node_name][:private_ips].empty? ? 'No IP' : @node_metadata[node_name][:private_ips].first}"
+        private_ips = @node_metadata[node_name][:private_ips]
+        "#{node_name} - #{private_ips.nil? || private_ips.empty? ? 'No IP' : private_ips.first}"
       when :cluster
         "#{node_name} (#{@nodes_graph[node_name][:includes].size} nodes)"
       when :unknown

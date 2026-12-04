@@ -107,7 +107,8 @@ module HybridPlatformsConductor
                     if used_recipe =~ /^\w+$/
                       # Check that the recipe exists if we know the cookbook dir
                       if !used_cookbook_dir.nil? && !File.exist?("#{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}/recipes/#{used_recipe}.rb")
-                        raise "Unknown recipe #{used_cookbook}::#{used_recipe} from cookbook #{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}."
+                        raise "Unknown recipe #{used_cookbook}::#{used_recipe} from cookbook " \
+                              "#{@platform.repository_path}/#{used_cookbook_dir}/#{used_cookbook}."
                       end
 
                       [
@@ -135,10 +136,13 @@ module HybridPlatformsConductor
                       dependent_cookbook_dir = @platform.known_cookbook_paths.find do |cookbook_path|
                         File.exist?("#{@platform.repository_path}/#{cookbook_path}/#{dependent_cookbook}")
                       end
-                      if !dependent_cookbook_dir.nil? && File.exist?("#{@platform.repository_path}/#{dependent_cookbook_dir}/#{dependent_cookbook}/recipes/#{used_recipe}.rb")
-                        # Found a matching recipe name
-                        [dependent_cookbook_dir, dependent_cookbook, used_recipe.to_sym]
-                      end
+                      next if dependent_cookbook_dir.nil?
+                      next unless File.exist?(
+                        "#{@platform.repository_path}/#{dependent_cookbook_dir}/#{dependent_cookbook}/recipes/#{used_recipe}.rb"
+                      )
+
+                      # Found a matching recipe name
+                      [dependent_cookbook_dir, dependent_cookbook, used_recipe.to_sym]
                     end.compact
                   else
                     # We are dealing with cynamically named cookbooks and recipes.
@@ -146,7 +150,8 @@ module HybridPlatformsConductor
                     all_dependent_recipes(cookbook_dir, cookbook)
                   end
                 else
-                  # The recipe definition is much more complex, so treat it as unparsable and consider we depnd on all recipes of our dependent cookbooks from metadata.
+                  # The recipe definition is much more complex, so treat it as unparsable and consider we depnd on all
+                  # recipes of our dependent cookbooks from metadata.
                   all_dependent_recipes(cookbook_dir, cookbook)
                 end
               end

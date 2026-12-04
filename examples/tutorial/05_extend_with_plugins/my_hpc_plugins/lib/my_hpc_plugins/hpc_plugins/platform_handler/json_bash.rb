@@ -61,7 +61,8 @@ module MyHpcPlugins
         def actions_to_deploy_on(node, service, use_why_run: true)
           # This method returns all the actions to execute to deploy on a node.
           # The use_why_run switch is on if the deployment should just be simulated.
-          # Those actions (bash commands, scp of files, ruby code...) should be thread safe as they can be executed in parallel with other deployment actions for other nodes in case of a concurrent deployment on several nodes.
+          # Those actions (bash commands, scp of files, ruby code...) should be thread safe as they can be executed in
+          # parallel with other deployment actions for other nodes in case of a concurrent deployment on several nodes.
           # In our case it's very simple: we just call our bash script on the node's hostname.
           [{ bash: "#{repository_path}/install-#{service}.bash #{@nodes_handler.get_hostname_of(node)} #{'check' if use_why_run}" }]
         end

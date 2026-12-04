@@ -165,18 +165,25 @@ describe HybridPlatformsConductor::CmdRunner do
 
   it 'returns the timeout error with previously output stdout and stderr when the command times out and we specify no exception' do
     with_repository do
-      expect(test_cmd_runner.run_cmd('echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed', timeout: 2,
-                                                                                                                         no_exception: true)).to eq [:timeout,
-                                                                                                                                                     "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
+      expect(
+        test_cmd_runner.run_cmd(
+          'echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed',
+          timeout: 2,
+          no_exception: true
+        )
+      ).to eq [:timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
     end
   end
 
   it 'returns the timeout error with previously output stdout and stderr when the command times out as expected' do
     with_repository do
-      expect(test_cmd_runner.run_cmd('echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed', timeout: 2,
-                                                                                                                         expected_code: :timeout)).to eq [
-                                                                                                                           :timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"
-                                                                                                                         ]
+      expect(
+        test_cmd_runner.run_cmd(
+          'echo TestStderr 1>&2 ; sleep 1 ; echo TestStdout ; sleep 5 ; echo NeverDisplayed',
+          timeout: 2,
+          expected_code: :timeout
+        )
+      ).to eq [:timeout, "TestStdout\n", "TestStderr\n\nTimeout of 2 triggered"]
     end
   end
 

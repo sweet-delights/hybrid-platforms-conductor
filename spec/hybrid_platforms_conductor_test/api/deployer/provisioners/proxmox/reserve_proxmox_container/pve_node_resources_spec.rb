@@ -174,7 +174,8 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
       it 'chooses among several PVE nodes the one having the most free resources using coeffs between different criteria' do
         with_sync_node do
           # We ask to reserve 1GB of RAM and 1GB of disk.
-          # Commented are the % of those resources' usage when having such a container in each PVE node, with the resulting score considering RAM 3 times as important than disk.
+          # Commented are the % of those resources' usage when having such a container in each PVE node, with the
+          # resulting score considering RAM 3 times as important than disk.
           mock_proxmox(
             mocked_pve_nodes: {
               # 100% RAM 25% disk => 325

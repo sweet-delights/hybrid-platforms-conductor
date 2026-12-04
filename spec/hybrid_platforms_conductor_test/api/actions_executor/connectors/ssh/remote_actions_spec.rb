@@ -1,6 +1,18 @@
 describe HybridPlatformsConductor::ActionsExecutor do
   context 'when checking connector plugin ssh' do
     context 'when checking remote actions' do
+      # Get the regexp matching the remote copy command, as built by the SSH connector
+      #
+      # @param create_options [String] Additional options used by tar when creating the local archive (including trailing spaces)
+      # @param extract_prefix [String] Command prefix used on the remote side to run tar (including trailing space)
+      # @return [Regexp] The corresponding regexp
+      def remote_copy_cmd_regexp(create_options: '', extract_prefix: '')
+        tar_create = %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+#{create_options}src.file \| }
+        tar_extract = %r{/.+/ssh\s+hpc\.node\s+"#{extract_prefix}tar\s+--extract\s+--gunzip\s+--file -\s+}
+        tar_restore = %r{--directory /remote_path/to/dst.dir\s+--owner root\s+"}
+        /#{tar_create}#{tar_extract}#{tar_restore}/
+      end
+
       it 'executes bash commands remotely' do
         with_test_platform_for_remote_testing(
           expected_cmds: [[%r{.+/ssh hpc\.node /bin/bash <<'HPC_EOF'\nbash_cmd.bash\nHPC_EOF}, proc { [0, 'Bash commands executed on node', ''] }]],
@@ -24,7 +36,8 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expected_cmds: [
             [
               %r{.+/ssh hpc\.node /bin/bash <<'HPC_EOF'\nbash_cmd.bash\nHPC_EOF},
-              proc do |_cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil, expected_code: 0, timeout: nil, no_exception: false|
+              proc do |_cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil,
+                        expected_code: 0, timeout: nil, no_exception: false|
                 expect(timeout).to eq 5
                 [0, '', '']
               end
@@ -49,7 +62,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+src.file \| /.+/ssh\s+hpc\.node\s+"tar\s+--extract\s+--gunzip\s+--file -\s+--directory /remote_path/to/dst.dir\s+--owner root\s+"},
+              remote_copy_cmd_regexp,
               proc { [0, '', ''] }
             ]
           ]
@@ -62,8 +75,9 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+src.file \| /.+/ssh\s+hpc\.node\s+"tar\s+--extract\s+--gunzip\s+--file -\s+--directory /remote_path/to/dst.dir\s+--owner root\s+"},
-              proc do |_cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil, expected_code: 0, timeout: nil, no_exception: false|
+              remote_copy_cmd_regexp,
+              proc do |_cmd, log_to_file: nil, log_to_stdout: true, log_stdout_to_io: nil, log_stderr_to_io: nil,
+                        expected_code: 0, timeout: nil, no_exception: false|
                 expect(timeout).to eq 5
                 [0, '', '']
               end
@@ -117,7 +131,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+src.file \| /.+/ssh\s+hpc\.node\s+"sudo -u root tar\s+--extract\s+--gunzip\s+--file -\s+--directory /remote_path/to/dst.dir\s+--owner root\s+"},
+              remote_copy_cmd_regexp(extract_prefix: 'sudo -u root '),
               proc { [0, '', ''] }
             ]
           ]
@@ -130,7 +144,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+src.file \| /.+/ssh\s+hpc\.node\s+"other_sudo --user root tar\s+--extract\s+--gunzip\s+--file -\s+--directory /remote_path/to/dst.dir\s+--owner root\s+"},
+              remote_copy_cmd_regexp(extract_prefix: 'other_sudo --user root '),
               proc { [0, '', ''] }
             ]
           ],
@@ -146,7 +160,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+--owner remote_user\s+src.file \| /.+/ssh\s+hpc\.node\s+"tar\s+--extract\s+--gunzip\s+--file -\s+--directory /remote_path/to/dst.dir\s+--owner root\s+"},
+              remote_copy_cmd_regexp(create_options: '--owner remote_user\s+'),
               proc { [0, '', ''] }
             ]
           ]
@@ -159,7 +173,7 @@ describe HybridPlatformsConductor::ActionsExecutor do
         with_test_platform_for_remote_testing(
           expected_cmds: [
             [
-              %r{cd /path/to && tar\s+--create\s+--gzip\s+--file -\s+--group remote_group\s+src.file \| /.+/ssh\s+hpc\.node\s+"tar\s+--extract\s+--gunzip\s+--file -\s+--directory /remote_path/to/dst.dir\s+--owner root\s+"},
+              remote_copy_cmd_regexp(create_options: '--group remote_group\s+'),
               proc { [0, '', ''] }
             ]
           ]

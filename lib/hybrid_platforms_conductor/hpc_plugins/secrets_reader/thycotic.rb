@@ -63,7 +63,8 @@ module HybridPlatformsConductor
 
                 secret = thycotic.download_file_attachment_by_item_id(thycotic_secrets_info[:secret_id], secret_file_item_id)
                 if secret.nil?
-                  raise "Unable to fetch secret file attachment from secret ID #{thycotic_secrets_info[:secret_id]} from #{thycotic_secrets_info[:thycotic_url]}"
+                  raise "Unable to fetch secret file attachment from secret ID #{thycotic_secrets_info[:secret_id]} " \
+                        "from #{thycotic_secrets_info[:thycotic_url]}"
                 end
 
                 @secrets[server_id] = JSON.parse(secret)
@@ -71,7 +72,8 @@ module HybridPlatformsConductor
             end
             secrets.merge!(@secrets[server_id]) do |key, value_1, value_2|
               if value_1 != value_2
-                raise "Thycotic secret #{key} served by #{thycotic_secrets_info[:thycotic_url]} from secret ID #{thycotic_secrets_info[:secret_id]} has conflicting values between different secrets."
+                raise "Thycotic secret #{key} served by #{thycotic_secrets_info[:thycotic_url]} from secret ID " \
+                      "#{thycotic_secrets_info[:secret_id]} has conflicting values between different secrets."
               end
 
               value_1

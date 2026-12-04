@@ -34,7 +34,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
             # 1 - The info on existing containers
             mock_proxmox_to_get_nodes_info
           ],
-          expected_file_id: 'node_really_big_environment_name_that_will_exceed_for_sure_the_limit_of_hostnames_really_big_environment_name_that_will_exceed_for_sure_the_limit_of_hostnames_really_big_environment_name_that_will_exceed_for_sure_the_limit_of_hostnam-258ca1fc'
+          expected_file_id: 'node_really_big_environment_name_that_will_exceed_for_sure_the_limit_of_hostnames_really_big_' \
+                            'environment_name_that_will_exceed_for_sure_the_limit_of_hostnames_really_big_' \
+                            'environment_name_that_will_exceed_for_sure_the_limit_of_hostnam-258ca1fc'
         )
         instance.create
         expect(proxmox_create_options['hostname']).to eq expected_hostname
@@ -117,7 +119,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
         )
         expect do
           instance.create
-        end.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --create ./proxmox/create/create_node_test.json --config ./proxmox/config/config_node_test.json: Error while getting resources'
+        end.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --create ' \
+                           './proxmox/create/create_node_test.json --config ./proxmox/config/config_node_test.json: ' \
+                           'Error while getting resources'
       end
     end
 

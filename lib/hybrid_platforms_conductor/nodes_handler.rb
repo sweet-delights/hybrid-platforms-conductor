@@ -123,7 +123,8 @@ module HybridPlatformsConductor
         # Register all known nodes for this platform
         platform.known_nodes.each do |node|
           if @nodes_platform.key?(node)
-            raise "Can't register #{node} to platform #{platform.repository_path}, as it is already defined in platform #{@nodes_platform[node].repository_path}."
+            raise "Can't register #{node} to platform #{platform.repository_path}, as it is already defined in platform " \
+                  "#{@nodes_platform[node].repository_path}."
           end
 
           @nodes_platform[node] = platform
@@ -133,7 +134,8 @@ module HybridPlatformsConductor
 
         platform.known_nodes_lists.each do |nodes_list|
           if @nodes_list_platform.key?(nodes_list)
-            raise "Can't register nodes list #{nodes_list} to platform #{platform.repository_path}, as it is already defined in platform #{@nodes_list_platform[nodes_list].repository_path}."
+            raise "Can't register nodes list #{nodes_list} to platform #{platform.repository_path}, as it is already defined in platform " \
+                  "#{@nodes_list_platform[nodes_list].repository_path}."
           end
 
           @nodes_list_platform[nodes_list] = platform
@@ -193,14 +195,16 @@ module HybridPlatformsConductor
         nodes_selectors << { all: true }
       end
       options_parser.on('-b', '--nodes-platform PLATFORM',
-                        "Select nodes belonging to a given platform name. Available platforms are: #{platform_names.join(', ')} (can be used several times)") do |platform|
+                        'Select nodes belonging to a given platform name. Available platforms are: ' \
+                        "#{platform_names.join(', ')} (can be used several times)") do |platform|
         nodes_selectors << { platform: platform }
       end
       options_parser.on('-l', '--nodes-list LIST', 'Select nodes defined in a nodes list (can be used several times)') do |nodes_list|
         nodes_selectors << { list: nodes_list }
       end
       options_parser.on('-n', '--node NODE',
-                        'Select a specific node. Can be a regular expression to select several nodes if used with enclosing "/" characters. (can be used several times).') do |node|
+                        'Select a specific node. Can be a regular expression to select several nodes if used with enclosing "/" ' \
+                        'characters. (can be used several times).') do |node|
         nodes_selectors << node
       end
       options_parser.on('-r', '--nodes-service SERVICE', 'Select nodes implementing a given service (can be used several times)') do |service|
@@ -214,7 +218,8 @@ module HybridPlatformsConductor
         '* FROM_COMMIT: Commit ID or refspec from which we perform the diff. If ommitted, defaults to master',
         '* TO_COMMIT: Commit ID ot refspec to which we perform the diff. If ommitted, defaults to the currently checked-out files',
         '* FLAGS: Extra comma-separated flags. The following flags are supported:',
-        '  - min: If specified then each impacted service will select only 1 node implementing this service. If not specified then all nodes implementing the impacted services will be selected.'
+        '  - min: If specified then each impacted service will select only 1 node implementing this service. ' \
+        'If not specified then all nodes implementing the impacted services will be selected.'
       ) do |nodes_git_impact|
         platform_name, from_commit, to_commit, flags = nodes_git_impact.split(':')
         flags = (flags || '').split(',')
@@ -357,7 +362,8 @@ module HybridPlatformsConductor
           (@cmdbs_per_property.key?(property) ? @cmdbs_per_property[property] : []).map { |cmdb| [cmdb, property] } +
             @cmdbs_others.map { |cmdb| [cmdb, :others] }
         ).each do |(cmdb, cmdb_property)|
-          # If among the missing nodes some of them have some master CMDB declared for this property, filter them out unless we are dealing with their master CMDB.
+          # If among the missing nodes some of them have some master CMDB declared for this property, filter them out
+          # unless we are dealing with their master CMDB.
           nodes_to_query = missing_nodes.select do |node|
             master_cmdb = cmdb_master_for(node, property)
             master_cmdb.nil? || master_cmdb == cmdb
@@ -375,10 +381,12 @@ module HybridPlatformsConductor
             cmdb_property == :others ? cmdb_result[property] : cmdb_result
           end.compact
           cmdb_log_header = "[CMDB #{cmdb.class.name.split('::').last}.#{cmdb_property}] -"
-          log_debug "#{cmdb_log_header} Query property #{property} for #{nodes_to_query.size} nodes (#{nodes_to_query[0..7].join(', ')}...) => Found metadata for #{metadata_from_cmdb.size} nodes."
+          log_debug "#{cmdb_log_header} Query property #{property} for #{nodes_to_query.size} nodes " \
+                    "(#{nodes_to_query[0..7].join(', ')}...) => Found metadata for #{metadata_from_cmdb.size} nodes."
           updated_metadata.merge!(metadata_from_cmdb) do |node, existing_value, new_value|
             if !existing_value.nil? && new_value != existing_value
-              raise "#{cmdb_log_header} Returned a conflicting value for metadata #{property} of node #{node}: #{new_value} whereas the value was already set to #{existing_value}"
+              raise "#{cmdb_log_header} Returned a conflicting value for metadata #{property} of node #{node}: #{new_value} " \
+                    "whereas the value was already set to #{existing_value}"
             end
 
             new_value
@@ -387,7 +395,8 @@ module HybridPlatformsConductor
         # Avoid conflicts in metadata while merging and make sure this update is thread-safe
         # As @metadata is only appending data and never deleting it, protecting the update only is enough.
         # At worst several threads will query several times the same CMDBs to update the same data several times.
-        # If we also want to be thread-safe in this regard, we should protect the whole CMDB call with mutexes, at the granularity of the node + property bein read.
+        # If we also want to be thread-safe in this regard, we should protect the whole CMDB call with mutexes, at the
+        # granularity of the node + property bein read.
         @metadata_mutex.synchronize do
           missing_nodes.each do |node|
             @metadata[node] = {} unless @metadata.key?(node)
@@ -497,14 +506,19 @@ module HybridPlatformsConductor
     # @param from_commit [String] Commit ID to check from
     # @param to_commit [String, nil] Commit ID to check to, or nil for currently checked-out files
     # @param smallest_set [Boolean] Smallest set of impacted nodes?
-    # @return [Array<Array(Array<String>, Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff (counting direct impacts, services and global files impacted), the list of nodes directly impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+    # @return [Array<Array(Array<String>, Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff
+    #   (counting direct impacts, services and global files impacted), the list of nodes directly impacted by this diff,
+    #   the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes
+    #   are potentially impacted by this diff)?
     def impacted_nodes_from_git_diff(platform_name, from_commit: 'master', to_commit: nil, smallest_set: false)
       platform = @platforms_handler.platform(platform_name)
       raise "Unkown platform #{platform_name}. Possible platforms are #{@platforms_handler.known_platforms.map(&:name).sort.join(', ')}" if platform.nil?
 
       begin
-        _exit_status, stdout, _stderr = @cmd_runner.run_cmd "cd #{platform.repository_path} && git --no-pager diff --no-color #{from_commit} #{to_commit unless to_commit.nil?}",
-                                                            log_to_stdout: log_debug?
+        _exit_status, stdout, _stderr = @cmd_runner.run_cmd(
+          "cd #{platform.repository_path} && git --no-pager diff --no-color #{from_commit} #{to_commit unless to_commit.nil?}",
+          log_to_stdout: log_debug?
+        )
       rescue CmdRunner::UnexpectedExitCodeError
         raise GitError, $ERROR_INFO.to_s
       end
@@ -610,12 +624,14 @@ module HybridPlatformsConductor
           cmdb_masters_info[:cmdb_masters].each do |cmdb, properties|
             properties.each do |itr_property|
               if cmdb_masters_cache.key?(itr_property) && cmdb_masters_cache[itr_property] != @cmdbs[cmdb]
-                raise "Property #{itr_property} have conflicting CMDB masters for #{node} declared in the configuration: #{cmdb_masters_cache[itr_property].class.name} and #{@cmdbs[cmdb].class.name}"
+                raise "Property #{itr_property} have conflicting CMDB masters for #{node} declared in the configuration: " \
+                      "#{cmdb_masters_cache[itr_property].class.name} and #{@cmdbs[cmdb].class.name}"
               end
 
               log_debug "CMDB master for #{node} / #{itr_property}: #{cmdb}"
               unless (@cmdbs_per_property[itr_property] || []).include?(@cmdbs[cmdb]) || @cmdbs_others.include?(@cmdbs[cmdb])
-                raise "CMDB #{cmdb} is configured as a master for property #{itr_property} on node #{node} but it does not implement the needed API to retrieve it"
+                raise "CMDB #{cmdb} is configured as a master for property #{itr_property} on node #{node} " \
+                      'but it does not implement the needed API to retrieve it'
               end
 
               cmdb_masters_cache[itr_property] = @cmdbs[cmdb]

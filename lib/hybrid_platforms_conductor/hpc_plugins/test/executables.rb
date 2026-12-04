@@ -34,7 +34,8 @@ module HybridPlatformsConductor
                 "#{CmdRunner.executables_prefix}nodes_to_deploy --node #{example_node} --show-commands",
                 "#{CmdRunner.executables_prefix}report --node #{example_node} --format stdout",
                 "#{CmdRunner.executables_prefix}run --node #{example_node} --show-commands --interactive",
-                "#{CmdRunner.executables_prefix}topograph --from \"--node #{example_node}\" --to \"--node #{example_node}\" --skip-run --output graphviz:graph.gv"
+                "#{CmdRunner.executables_prefix}topograph --from \"--node #{example_node}\" --to \"--node #{example_node}\" " \
+                '--skip-run --output graphviz:graph.gv'
               )
             end
           end

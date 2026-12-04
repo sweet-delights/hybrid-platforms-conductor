@@ -52,7 +52,8 @@ module HybridPlatformsConductor
     # @param nodes [Array<String>] Nodes to prepare the connection to
     # @param no_exception [Boolean] Should we still continue if some nodes have connection errors?
     # @yield [connected_nodes] Code called with the connections prepared.
-    # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+    # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless
+    #   no_exception == true and some nodes failed to connect)
     def with_connection_to(nodes, no_exception: false)
       yield nodes
     end

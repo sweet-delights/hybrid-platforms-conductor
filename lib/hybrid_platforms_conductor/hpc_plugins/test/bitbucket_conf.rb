@@ -116,16 +116,20 @@ module HybridPlatformsConductor
               assert_equal(
                 reviewers_found,
                 true,
-                "[#{repo_id}] - Missing mandatory reviewers among #{mandatory_default_reviewers.join(', ')}#{" with a minimum of #{required_approvers} approvals" unless required_approvers.nil?} from any branch to any branch"
+                "[#{repo_id}] - Missing mandatory reviewers among #{mandatory_default_reviewers.join(', ')}" \
+                "#{" with a minimum of #{required_approvers} approvals" unless required_approvers.nil?} " \
+                'from any branch to any branch'
               )
             end
             # Make sure the repository has master being tagged correctly
             log_debug "Check that master branch of #{repo_info[:url]} has a semantic tag"
             refs_info = Git.ls_remote(repo_info[:url])
             master_sha = refs_info['branches']['master'][:sha]
-            error "[#{repo_id}] - No semantic tag found on master branch (#{repo_info[:url]} ref #{master_sha})" unless refs_info['tags'].any? do |tag_name, tag_info|
+            next if refs_info['tags'].any? do |tag_name, tag_info|
               tag_info[:sha] == master_sha && tag_name =~ /^v\d+\.\d+\.\d+$/
             end
+
+            error "[#{repo_id}] - No semantic tag found on master branch (#{repo_info[:url]} ref #{master_sha})"
           end
         end
       end

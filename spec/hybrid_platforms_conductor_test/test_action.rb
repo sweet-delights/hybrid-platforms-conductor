@@ -16,7 +16,8 @@ module HybridPlatformsConductorTest
     # Setup the action
     #
     # @param input [Hash{Symbol => Object}] The action input, as a set of properties:
-    #   - message [String] The message to log in the executions. This is the default property that can be used in place of the Hash. [default = 'Action executed']
+    #   - message [String] The message to log in the executions. This is the default property that can be used in place
+    #     of the Hash. [default = 'Action executed']
     #   - run_cmd [String, nil] A command to run with run_cmd, or nil if none [default = nil]
     #   - need_connector [Boolean] Does this action need a remote connection to the node? [default = false]
     #   - code [Proc, nil] Code to be called during action's execution, or nil if none [default = nil] (see its `#call` signature):

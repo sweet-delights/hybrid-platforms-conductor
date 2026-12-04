@@ -28,7 +28,9 @@ describe HybridPlatformsConductor::Deployer do
               proc do |actions_per_nodes|
                 expect(actions_per_nodes['node'].size).to eq 3
                 expect(actions_per_nodes['node'][0].keys.sort).to eq %i[ruby remote_bash].sort
-                expect(actions_per_nodes['node'][0][:remote_bash]).to eq 'sudo -u root mkdir -p /var/log/deployments && sudo -u root chmod 600 /var/log/deployments'
+                expect(actions_per_nodes['node'][0][:remote_bash]).to eq(
+                  'sudo -u root mkdir -p /var/log/deployments && sudo -u root chmod 600 /var/log/deployments'
+                )
                 expect(actions_per_nodes['node'][1].keys.sort).to eq %i[scp].sort
                 expect(actions_per_nodes['node'][1][:scp].delete(:sudo)).to be true
                 expect(actions_per_nodes['node'][1][:scp].delete(:owner)).to eq 'root'
@@ -145,7 +147,9 @@ describe HybridPlatformsConductor::Deployer do
             proc do |actions_per_nodes|
               expect(actions_per_nodes['node'].size).to eq 3
               expect(actions_per_nodes['node'][0].keys.sort).to eq %i[ruby remote_bash].sort
-              expect(actions_per_nodes['node'][0][:remote_bash]).to eq 'sudo -u root mkdir -p /var/log/deployments && sudo -u root chmod 600 /var/log/deployments'
+              expect(actions_per_nodes['node'][0][:remote_bash]).to eq(
+                'sudo -u root mkdir -p /var/log/deployments && sudo -u root chmod 600 /var/log/deployments'
+              )
               expect(actions_per_nodes['node'][1].keys.sort).to eq %i[scp].sort
               expect(actions_per_nodes['node'][1][:scp].delete(:sudo)).to be true
               expect(actions_per_nodes['node'][1][:scp].delete(:owner)).to eq 'root'
@@ -253,7 +257,9 @@ describe HybridPlatformsConductor::Deployer do
           expect_actions_executor_runs [
             # Expect the actions to get log files
             proc do |actions_per_nodes|
-              expect(actions_per_nodes).to eq('node' => [{ remote_bash: 'sudo -u root cat /var/log/deployments/`sudo -u root ls -t /var/log/deployments/ | head -1`' }])
+              expect(actions_per_nodes).to eq(
+                'node' => [{ remote_bash: 'sudo -u root cat /var/log/deployments/`sudo -u root ls -t /var/log/deployments/ | head -1`' }]
+              )
               { 'node' => [0, <<~EO_STDOUT, ''] }
                 repo_name_0: platform
                 commit_id_0: 123456
@@ -341,7 +347,9 @@ describe HybridPlatformsConductor::Deployer do
           expect_actions_executor_runs [
             # Expect the actions to get log files
             proc do |actions_per_nodes|
-              expect(actions_per_nodes).to eq('node' => [{ remote_bash: 'sudo -u root cat /var/log/deployments/`sudo -u root ls -t /var/log/deployments/ | head -1`' }])
+              expect(actions_per_nodes).to eq(
+                'node' => [{ remote_bash: 'sudo -u root cat /var/log/deployments/`sudo -u root ls -t /var/log/deployments/ | head -1`' }]
+              )
               { 'node' => [0, <<~EO_STDOUT, ''] }
                 repo_name_0: platform
                 commit_id_0: 123456

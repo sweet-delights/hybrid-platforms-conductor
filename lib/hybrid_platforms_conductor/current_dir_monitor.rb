@@ -6,7 +6,8 @@ require 'git'
 # Decorate methods changing the process' current directory with a mutex to ensure they have an exclusive access
 module HybridPlatformsConductor
   # Implement a global monitor to protect accesses to the current directory.
-  # This is needed as the OS concept of current directory is not thread-safe: it is linked to a process, and we need to have thread-safe code running (mainly for parallel deployment and tests).
+  # This is needed as the OS concept of current directory is not thread-safe: it is linked to a process, and we need to have
+  # thread-safe code running (mainly for parallel deployment and tests).
   module CurrentDirMonitor
     class << self
       attr_reader :monitor

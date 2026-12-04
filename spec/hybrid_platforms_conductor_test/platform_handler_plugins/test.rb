@@ -3,7 +3,8 @@ module HybridPlatformsConductorTest
     # Fake PlatformHandler that tests can pilot to check that the components of the Conductor behave correctly with plugins
     class Test < HybridPlatformsConductor::PlatformHandler
       class << self
-        # @return [Array<Hash{Symbol => Object}>] Platform properties, per platform name. Pilot this variable in the test cases to tune the behaviour of the TestPlatformHandler instances. Properties can be:
+        # @return [Array<Hash{Symbol => Object}>] Platform properties, per platform name. Pilot this variable in the test
+        #   cases to tune the behaviour of the TestPlatformHandler instances. Properties can be:
         #   - nodes [Hash{String => Hash{Symbol => Object}}] List of nodes, and their associated info (per node name) [default: {}]:
         #     - meta [Hash{String => Object}] JSON object storing metadata about this node
         #     - services [Array<String>] Services bound to this node
@@ -155,7 +156,9 @@ module HybridPlatformsConductorTest
       #   - moved_to [String] The new file path, in case it has been moved [optional]
       #   - diff [String] The diff content
       #
-      # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+      # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of
+      #   services impacted by this diff, then are there some files that have a global impact (meaning all nodes are
+      #   potentially impacted by this diff)?
       def impacts_from(files_diffs)
         @files_diffs = files_diffs
         if platform_info.key?(:impacted_nodes) || platform_info.key?(:impacted_services) || platform_info.key?(:impacted_global)

@@ -5,7 +5,8 @@ module HybridPlatformsConductorTest
     module ServerlessChefHelpers
       # Setup a platforms config using test repository names
       #
-      # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder), or a Hash of names and their corresponding test repository source name
+      # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder),
+      #   or a Hash of names and their corresponding test repository source name
       # @param additional_config [String] Additional config to append after the platform declaration
       # @param as_git [Boolean] Should we initialize the repository as a git repo?
       # @yield [platform, repository, repositories] Code called when repository is setup

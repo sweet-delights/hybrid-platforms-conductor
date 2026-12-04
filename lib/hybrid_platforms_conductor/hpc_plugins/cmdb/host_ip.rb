@@ -16,7 +16,8 @@ module HybridPlatformsConductor
         # For example an IP would need first to have the hostname to be known in order to be looked up.
         # [API] - This method is optional
         #
-        # @return [Hash{Symbol => Symbol}] The list of necessary properties (or single one) that should be set, per property name (:others can also be used here)
+        # @return [Hash{Symbol => Symbol}] The list of necessary properties (or single one) that should be set, per property
+        #   name (:others can also be used here)
         def property_dependencies
           {
             host_ip: :hostname

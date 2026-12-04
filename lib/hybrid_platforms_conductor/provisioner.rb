@@ -124,9 +124,10 @@ module HybridPlatformsConductor
     # @param timeout [Integer] Timeout before failing, in seconds
     def wait_for_state!(states, timeout = default_timeout)
       states = [states] unless states.is_a?(Array)
-      raise "[ #{@node}/#{@environment} ] - Instance fails to be in a state among (#{states.join(', ')}) with timeout #{timeout}. Currently in state #{state}" unless wait_for_state(
-        states, timeout
-      )
+      return if wait_for_state(states, timeout)
+
+      raise "[ #{@node}/#{@environment} ] - Instance fails to be in a state among (#{states.join(', ')}) with timeout #{timeout}. " \
+            "Currently in state #{state}"
     end
 
     # Wait for a given ip/port to be listening before continuing.

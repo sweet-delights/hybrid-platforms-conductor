@@ -44,15 +44,19 @@ module HybridPlatformsConductor
     #
     # @param options_parser [OptionParser] The option parser to complete
     def options_parse(options_parser)
+      # Possible locales info, per report format
+      locales_info = @reports_plugins.map { |format, klass| "[#{format}: #{klass.supported_locales.join(', ')}]" }.join(', ')
       options_parser.separator ''
       options_parser.separator 'Reports handler options:'
-      options_parser.on('-c', '--locale LOCALE_CODE', "Generate the report in the given format. Possible codes are formats specific. #{@reports_plugins.map do |format, klass|
-        "[#{format}: #{klass.supported_locales.join(', ')}]"
-      end.join(', ')}") do |str_locale|
+      options_parser.on(
+        '-c', '--locale LOCALE_CODE',
+        "Generate the report in the given format. Possible codes are formats specific. #{locales_info}"
+      ) do |str_locale|
         @locale = str_locale.to_sym
       end
       options_parser.on('-f', '--format FORMAT',
-                        "Generate the report in the given format. Possible formats are #{@reports_plugins.keys.sort.join(', ')}. Default: #{@format}.") do |str_format|
+                        "Generate the report in the given format. Possible formats are #{@reports_plugins.keys.sort.join(', ')}. " \
+                        "Default: #{@format}.") do |str_format|
         @format = str_format.to_sym
       end
     end

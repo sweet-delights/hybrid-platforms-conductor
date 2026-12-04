@@ -216,7 +216,9 @@ describe HybridPlatformsConductor::NodesHandler do
       with_cmdb_test_platform(cmdbs: %i[test_cmdb test_cmdb_2]) do
         expect do
           test_nodes_handler.get_different_comment_of('node1')
-        end.to raise_error '[CMDB TestCmdb2.different_comment] - Returned a conflicting value for metadata different_comment of node node1: Comment from test_cmdb_2 whereas the value was already set to Comment from test_cmdb'
+        end.to raise_error '[CMDB TestCmdb2.different_comment] - Returned a conflicting value for metadata ' \
+                           'different_comment of node node1: Comment from test_cmdb_2 whereas the value was already ' \
+                           'set to Comment from test_cmdb'
         expect(cmdb(:test_cmdb).calls).to eq [
           [:get_different_comment, ['node1'], {}]
         ]
@@ -320,7 +322,9 @@ describe HybridPlatformsConductor::NodesHandler do
       ) do
         expect do
           test_nodes_handler.get_different_comment_of('node1')
-        end.to raise_error 'Property different_comment_2 have conflicting CMDB masters for node1 declared in the configuration: HybridPlatformsConductorTest::CmdbPlugins::TestCmdb and HybridPlatformsConductorTest::CmdbPlugins::TestCmdb2'
+        end.to raise_error 'Property different_comment_2 have conflicting CMDB masters for node1 declared in the ' \
+                           'configuration: HybridPlatformsConductorTest::CmdbPlugins::TestCmdb and ' \
+                           'HybridPlatformsConductorTest::CmdbPlugins::TestCmdb2'
       end
     end
 
@@ -335,7 +339,8 @@ describe HybridPlatformsConductor::NodesHandler do
       ) do
         expect do
           test_nodes_handler.get_upcase_of('node1')
-        end.to raise_error 'CMDB test_cmdb_2 is configured as a master for property upcase on node node1 but it does not implement the needed API to retrieve it'
+        end.to raise_error 'CMDB test_cmdb_2 is configured as a master for property upcase on node node1 ' \
+                           'but it does not implement the needed API to retrieve it'
       end
     end
 

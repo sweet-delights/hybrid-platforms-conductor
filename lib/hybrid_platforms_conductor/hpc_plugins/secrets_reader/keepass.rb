@@ -92,9 +92,12 @@ module HybridPlatformsConductor
               end
             end
             conflicting_path = safe_merge(secrets, @secrets[secret_id])
-            unless conflicting_path.nil?
-              raise "Secret set at path #{conflicting_path.join('->')} by #{keepass_secrets_info[:database]}#{" from group #{keepass_secrets_info[:group_path].join('/')}" unless keepass_secrets_info[:group_path].empty?} for service #{service} on node #{node} has conflicting values (#{log_debug? ? "#{@secrets[secret_id].dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})."
-            end
+            next if conflicting_path.nil?
+
+            raise "Secret set at path #{conflicting_path.join('->')} by #{keepass_secrets_info[:database]}" \
+                  "#{" from group #{keepass_secrets_info[:group_path].join('/')}" unless keepass_secrets_info[:group_path].empty?} " \
+                  "for service #{service} on node #{node} has conflicting values " \
+                  "(#{log_debug? ? "#{@secrets[secret_id].dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})."
           end
           secrets
         end

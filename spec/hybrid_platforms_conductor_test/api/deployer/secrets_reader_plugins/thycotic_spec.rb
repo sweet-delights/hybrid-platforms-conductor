@@ -240,7 +240,8 @@ describe HybridPlatformsConductor::Deployer do
           mock_thycotic_file_download_on('https://my_thycotic2.domain.com/SecretServer', 110_702, '{ "secret2": "other_value", "secret3": "value3" }')
           expect do
             test_deployer.deploy_on(%w[node])
-          end.to raise_error 'Thycotic secret secret2 served by https://my_thycotic2.domain.com/SecretServer from secret ID 110702 has conflicting values between different secrets.'
+          end.to raise_error 'Thycotic secret secret2 served by https://my_thycotic2.domain.com/SecretServer from ' \
+                             'secret ID 110702 has conflicting values between different secrets.'
         end
       end
 

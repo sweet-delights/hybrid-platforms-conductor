@@ -198,7 +198,8 @@ module HybridPlatformsConductor
       end
       if timeout_options
         options_parser.on('-t', '--timeout SECS',
-                          "Timeout in seconds to wait for each chef run. Only used in why-run mode. (defaults to #{@timeout.nil? ? 'no timeout' : @timeout})") do |nbr_secs|
+                          'Timeout in seconds to wait for each chef run. Only used in why-run mode. ' \
+                          "(defaults to #{@timeout.nil? ? 'no timeout' : @timeout})") do |nbr_secs|
           @timeout = nbr_secs.to_i
         end
       end
@@ -233,7 +234,8 @@ module HybridPlatformsConductor
     # When using this method with a secrets Hash, further deployments will not query secrets readers, but will use those secrets directly.
     # Useful to override secrets in test conditions when using dummy secrets for example.
     #
-    # @param secrets [Hash, nil] Secrets to take into account in place of secrets readers, or nil to cancel a previous overriding and use secrets readers instead.
+    # @param secrets [Hash, nil] Secrets to take into account in place of secrets readers, or nil to cancel a previous
+    #   overriding and use secrets readers instead.
     def override_secrets(secrets)
       @override_secrets = secrets
     end
@@ -245,7 +247,8 @@ module HybridPlatformsConductor
     # 3. Save deployment logs (in case of real deployment)
     #
     # @param nodes_selectors [Array<Object>] The list of nodes selectors we will deploy to.
-    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node that has been deployed.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run),
+    #   standard output and error for each node that has been deployed.
     def deploy_on(*nodes_selectors)
       # Get the sorted list of services to be deployed, per node
       # Hash{String => Array<String>}
@@ -271,9 +274,11 @@ module HybridPlatformsConductor
             services.each do |service|
               node_secrets = @secrets_readers[secrets_reader].secrets_for(node, service)
               conflicting_path = safe_merge(secrets, node_secrets)
-              unless conflicting_path.nil?
-                raise "Secret set at path #{conflicting_path.join('->')} by #{secrets_reader} for service #{service} on node #{node} has conflicting values (#{log_debug? ? "#{node_secrets.dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})."
-              end
+              next if conflicting_path.nil?
+
+              raise "Secret set at path #{conflicting_path.join('->')} by #{secrets_reader} for service #{service} on node #{node} " \
+                    'has conflicting values (' \
+                    "#{log_debug? ? "#{node_secrets.dig(*conflicting_path)} != #{secrets.dig(*conflicting_path)}" : 'set debug for value details'})."
             end
           end
         end
@@ -533,7 +538,8 @@ module HybridPlatformsConductor
     # Deploy on all the nodes.
     #
     # @param services [Hash{String => Array<String>}] List of services to be deployed, per node
-    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @return [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run),
+    #   standard output and error for each node.
     def deploy(services)
       # Deploy for real
       @nodes_handler.prefetch_metadata_of services.keys, :image
@@ -594,7 +600,8 @@ module HybridPlatformsConductor
               # Install the mutex lock and acquire it
               {
                 scp: { "#{__dir__}/mutex_dir" => '.' },
-                remote_bash: "while ! #{sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
+                remote_bash: "while ! #{sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; " \
+                             "do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
               }
             ] +
               certificate_actions +
@@ -627,7 +634,8 @@ module HybridPlatformsConductor
     # Save some deployment logs.
     # It uploads them on the nodes that have been deployed.
     #
-    # @param logs [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or dry run), standard output and error for each node.
+    # @param logs [Hash{String => Array(Integer, Symbol, String, String)}] Exit status code (or Symbol in case of error or
+    #   dry run), standard output and error for each node.
     # @param services [Hash{String => Array<String>}] List of services that have been deployed, per node
     def save_logs(logs, services)
       section "Saving deployment logs for #{logs.size} nodes" do

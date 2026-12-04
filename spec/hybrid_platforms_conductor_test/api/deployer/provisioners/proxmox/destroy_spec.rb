@@ -34,7 +34,9 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
         instance.create
         expect do
           instance.destroy
-        end.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --destroy ./proxmox/destroy/destroy_node_test.json --config ./proxmox/config/config_node_test.json: Error while destroy'
+        end.to raise_error '[ node/test ] - Error returned by reserve_proxmox_container --destroy ' \
+                           './proxmox/destroy/destroy_node_test.json --config ./proxmox/config/config_node_test.json: ' \
+                           'Error while destroy'
       end
     end
   end

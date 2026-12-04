@@ -66,7 +66,8 @@ module HybridPlatformsConductor
           log_debug "Current Chef version: #{existing_version}. Required version: #{required_version}"
           return if existing_version == required_version
 
-          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}"
+          @cmd_runner.run_cmd "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s " \
+                              "-P chef-workstation -v #{required_version}"
         end
 
         # Get the list of known nodes.
@@ -273,7 +274,8 @@ module HybridPlatformsConductor
                 remote_bash: [
                   'set -e',
                   'set -o pipefail',
-                  "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
+                  "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; " \
+                  "else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
                   'mkdir -p ./hpc_deploy',
                   'rm -rf ./hpc_deploy/tmp',
                   'mkdir -p ./hpc_deploy/tmp',
@@ -349,7 +351,9 @@ module HybridPlatformsConductor
         #   - moved_to [String] The new file path, in case it has been moved [optional]
         #   - diff [String] The diff content
         #
-        # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+        # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of
+        #   services impacted by this diff, then are there some files that have a global impact (meaning all nodes are
+        #   potentially impacted by this diff)?
         def impacts_from(files_diffs)
           impacted_nodes = []
           impacted_services = []

@@ -14,8 +14,10 @@ module HybridPlatformsConductor
       # - repo_urls [Array<String>] List of URLs pointing to repositories of OVAL files [default: []]
       #   The last HTML link of each repo URL is followed until an OVAL file is found.
       #   Each final OVAL URL can be directly an XML file, either raw or compressed with .gz or .bz2.
-      #   This is useful to follow repository links, such as jFrog or web servers serving common file systems structure storing several versions of the OVAL file.
-      # - reported_severities [Array<String>, nil] List of severities to report, if any (use Unknown when the severity is not known), or nil for all [default: nil]
+      #   This is useful to follow repository links, such as jFrog or web servers serving common file systems structure
+      #   storing several versions of the OVAL file.
+      # - reported_severities [Array<String>, nil] List of severities to report, if any (use Unknown when the severity is
+      #   not known), or nil for all [default: nil]
       class Vulnerabilities < TestOnlyRemoteNode
         # Known compression methods, per file extension, and their corresponding uncompress bash script
         KNOWN_COMPRESSIONS = {
@@ -129,10 +131,11 @@ module HybridPlatformsConductor
                           # We don't forcefully want to report all missing patches. Only the most important ones.
                           severity = oval_definition.css('metadata advisory severity').text
                           severity = 'Unknown' if severity.empty?
-                          if !oval_info.key?('reported_severities') || oval_info['reported_severities'].include?(severity)
-                            # Only consider the first line of the description, as sometimes it's very long
-                            error "Non-patched #{severity} vulnerability found: #{oval_definition.css('metadata title').text} - #{oval_definition.css('metadata description').text.split("\n").first}"
-                          end
+                          next if oval_info.key?('reported_severities') && !oval_info['reported_severities'].include?(severity)
+
+                          # Only consider the first line of the description, as sometimes it's very long
+                          error "Non-patched #{severity} vulnerability found: #{oval_definition.css('metadata title').text} - " \
+                                "#{oval_definition.css('metadata description').text.split("\n").first}"
                         end
                       end
                     end,

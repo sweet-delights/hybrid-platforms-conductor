@@ -10,7 +10,10 @@ module HybridPlatformsConductorTest
         expect(action[:scp].size).to eq 1
         expect(action[:scp].first[0]).to match(%r{^.+/mutex_dir$})
         expect(action[:scp].first[1]).to eq '.'
-        expect(action[:remote_bash]).to eq "while ! #{"#{sudo} " if sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
+        expect(action[:remote_bash]).to eq(
+          "while ! #{"#{sudo} " if sudo}./mutex_dir lock /tmp/hybrid_platforms_conductor_deploy_lock \"$(ps -o ppid= -p $$)\"; " \
+          "do echo -e 'Another deployment is running on #{node}. Waiting for it to finish to continue...' ; sleep 5 ; done"
+        )
       end
 
       # Expect a given action to be releasing the mutex on a given node
@@ -79,8 +82,15 @@ module HybridPlatformsConductorTest
       #
       # @return [Deployer] Deployer on which we can do testing
       def test_deployer
-        @deployer ||= HybridPlatformsConductor::Deployer.new logger: logger, logger_stderr: logger, config: test_config, cmd_runner: test_cmd_runner,
-                                                             nodes_handler: test_nodes_handler, actions_executor: test_actions_executor, services_handler: test_services_handler
+        @deployer ||= HybridPlatformsConductor::Deployer.new(
+          logger: logger,
+          logger_stderr: logger,
+          config: test_config,
+          cmd_runner: test_cmd_runner,
+          nodes_handler: test_nodes_handler,
+          actions_executor: test_actions_executor,
+          services_handler: test_services_handler
+        )
         @deployer
       end
 

@@ -11,7 +11,8 @@ executable = HybridPlatformsConductor::Executable.new do |opts|
     commands << cmd
   end
   opts.on('-f', '--commands-file FILE_NAME',
-          'Execute commands taken from a file (can\'t be used with --interactive) (can be used several times, commands will be executed sequentially)') do |file_name|
+          'Execute commands taken from a file (can\'t be used with --interactive) (can be used several times, commands will be executed ' \
+          'sequentially)') do |file_name|
     commands << { file: file_name }
   end
   opts.on('-i', '--interactive', 'Run an interactive SSH session instead of executing a command (can\'t be used with --command or --commands-file)') do

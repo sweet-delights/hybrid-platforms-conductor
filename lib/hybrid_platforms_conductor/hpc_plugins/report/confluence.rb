@@ -33,7 +33,8 @@ module HybridPlatformsConductor
               with_confluence(confluence_info[:url]) do |confluence|
                 confluence.update_page(confluence_info[:inventory_report_page_id], render('confluence_inventory'))
               end
-              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=#{confluence_info[:inventory_report_page_id]}"
+              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=" \
+                  "#{confluence_info[:inventory_report_page_id]}"
             else
               log_warn 'No inventory_report_page_id in the Confluence information defined. Ignoring the Confluence report.'
             end

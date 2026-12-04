@@ -40,7 +40,8 @@ module HybridPlatformsConductor
                 log_error 'Unable to extract previous percentages from Confluence page' if @previous_success_percentages.empty?
                 confluence.update_page(confluence_info[:tests_report_page_id], render('confluence'))
               end
-              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=#{confluence_info[:tests_report_page_id]}"
+              out "Inventory report Confluence page updated. Please visit #{confluence_info[:url]}/pages/viewpage.action?pageId=" \
+                  "#{confluence_info[:tests_report_page_id]}"
             else
               log_warn 'No tests_report_page_id in the Confluence information defined. Ignoring the Confluence report.'
             end

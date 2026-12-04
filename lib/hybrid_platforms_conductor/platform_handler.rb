@@ -97,7 +97,9 @@ module HybridPlatformsConductor
     #   - moved_to [String] The new file path, in case it has been moved [optional]
     #   - diff [String] The diff content
     #
-    # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of services impacted by this diff, then are there some files that have a global impact (meaning all nodes are potentially impacted by this diff)?
+    # @return [Array<Array(Array<String>, Array<String>, Boolean)>] The list of nodes impacted by this diff, the list of
+    #   services impacted by this diff, then are there some files that have a global impact (meaning all nodes are
+    #   potentially impacted by this diff)?
     def impacts_from(_files_diffs)
       # By default, consider all nodes of the platform are impacted by whatever diff.
       [

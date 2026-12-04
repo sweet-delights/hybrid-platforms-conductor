@@ -156,7 +156,8 @@ module HybridPlatformsConductor
         # @param options_parser [OptionParser] The option parser to complete
         def options_parse(options_parser)
           options_parser.on('-g', '--ssh-gateway-user USER',
-                            "Name of the gateway user to be used by the gateways. Can also be set from environment variable hpc_ssh_gateway_user. Defaults to #{@ssh_gateway_user}.") do |user|
+                            'Name of the gateway user to be used by the gateways. Can also be set from environment variable ' \
+                            "hpc_ssh_gateway_user. Defaults to #{@ssh_gateway_user}.") do |user|
             @ssh_gateway_user = user
           end
           options_parser.on('-j', '--ssh-no-control-master', 'If used, don\'t create SSH control masters for connections.') do
@@ -212,7 +213,8 @@ module HybridPlatformsConductor
         # @param nodes [Array<String>] Nodes to prepare the connection to
         # @param no_exception [Boolean] Should we still continue if some nodes have connection errors?
         # @yield [connected_nodes] Code called with the connections prepared.
-        # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+        # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless
+        #   no_exception == true and some nodes failed to connect)
         def with_connection_to(nodes, no_exception: false, &)
           with_ssh_master_to(nodes, no_exception: no_exception, &)
         end
@@ -248,7 +250,8 @@ module HybridPlatformsConductor
               end
           ) do |ssh_cmd|
             # Due to a limitation of Process.spawn, each individual argument is limited to 128KB of size.
-            # Therefore we need to make sure that if bash_cmds exceeds MAX_CMD_ARG_LENGTH bytes (considering EOF chars) then we use an intermediary shell script to store the commands.
+            # Therefore we need to make sure that if bash_cmds exceeds MAX_CMD_ARG_LENGTH bytes (considering EOF chars)
+            # then we use an intermediary shell script to store the commands.
             if bash_cmds.to_unprotected.size > MAX_CMD_ARG_LENGTH
               # Write the commands in a file
               temp_file = "#{Dir.tmpdir}/hpc_temp_cmds_#{Digest::MD5.hexdigest(bash_cmds.to_unprotected)}.sh"
@@ -489,7 +492,8 @@ module HybridPlatformsConductor
         # @param timeout [Integer, nil] Timeout in seconds, or nil if none.
         # @param no_exception [Boolean] If true, then don't raise any exception in case of impossible connection to the ControlMaster.
         # @yield [connected_nodes] Code called while the ControlMaster exists.
-        # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless no_exception == true and some nodes failed to connect)
+        # @yieldparam connected_nodes [Array<String>] The list of connected nodes (should be equal to nodes unless
+        #   no_exception == true and some nodes failed to connect)
         def with_ssh_master_to(nodes, timeout: nil, no_exception: false)
           nodes = [nodes] if nodes.is_a?(String)
           with_platforms_ssh(nodes: nodes) do
@@ -512,10 +516,12 @@ module HybridPlatformsConductor
                       log_debug "[ ControlMaster - #{ssh_url} ] - Creating SSH ControlMaster..."
                       exit_status = nil
                       if @nodes_handler.get_ssh_session_exec_of(node) == false
-                        # Here we have to create a ControlMaster using an interactive session, as the SSH server prohibits ExecSession, and so command executions.
+                        # Here we have to create a ControlMaster using an interactive session, as the SSH server prohibits
+                        # ExecSession, and so command executions.
                         # We'll do that using another terminal spawned in the background.
                         if ENV['hpc_interactive'] == 'false'
-                          error = "Can't spawn interactive ControlMaster to #{node} in non-interactive mode. You may want to change the hpc_interactive env variable."
+                          error = "Can't spawn interactive ControlMaster to #{node} in non-interactive mode. " \
+                                  'You may want to change the hpc_interactive env variable.'
                           raise error unless no_exception
 
                           log_error error
@@ -533,7 +539,8 @@ module HybridPlatformsConductor
                         end
                       else
                         # Create the control master
-                        ssh_control_master_start_cmd = "#{ssh_exec}#{' -o BatchMode=yes' unless @passwords.key?(node) || @auth_password} -o ControlMaster=yes -o ControlPersist=yes #{ssh_url} true"
+                        ssh_control_master_start_cmd = "#{ssh_exec}#{' -o BatchMode=yes' unless @passwords.key?(node) || @auth_password} " \
+                                                       "-o ControlMaster=yes -o ControlPersist=yes #{ssh_url} true"
                         idx_try = 0
                         loop do
                           exit_status, _stdout, stderr = @cmd_runner.run_cmd ssh_control_master_start_cmd, log_to_stdout: log_debug?, no_exception: true,
@@ -549,7 +556,8 @@ module HybridPlatformsConductor
                             end
                             # Wait a bit and try again
                             idx_try += 1
-                            log_debug "[ ControlMaster - #{ssh_url} ] - System is booting up (try ##{idx_try}). Wait #{WAIT_TIME_FOR_BOOT} seconds before trying ControlMaster's creation again."
+                            log_debug "[ ControlMaster - #{ssh_url} ] - System is booting up (try ##{idx_try}). Wait #{WAIT_TIME_FOR_BOOT} " \
+                                      "seconds before trying ControlMaster's creation again."
                             sleep WAIT_TIME_FOR_BOOT
                           elsif no_exception
                             break
@@ -604,21 +612,29 @@ module HybridPlatformsConductor
                     with_lock_on_control_master_for(node, user_id: user_id) do |current_users, current_user_id|
                       ssh_url = "hpc.#{node}"
                       unless current_users.include?(current_user_id)
-                        log_warn "[ ControlMaster - #{ssh_url} ] - Current process/thread was not part of the ControlMaster users anymore whereas it should have been"
+                        log_warn "[ ControlMaster - #{ssh_url} ] - Current process/thread was not part of the ControlMaster users " \
+                                 'anymore whereas it should have been'
                       end
                       remaining_users = current_users - [current_user_id]
                       if remaining_users.empty?
                         # Stop the ControlMaster
                         log_debug "[ ControlMaster - #{ssh_url} ] - Stopping ControlMaster..."
                         # Dumb verbose ssh! Tricky trick to just silence what is useless.
-                        # Don't fail if the connection close fails (but still log the error), as it can be seen as only a warning: it means the connection was closed anyway.
-                        @cmd_runner.run_cmd "#{ssh_exec_for(node)} -O exit #{ssh_url} 2>&1 | grep -v 'Exit request sent.'", log_to_stdout: log_debug?,
-                                                                                                                            expected_code: 1, timeout: timeout, no_exception: true
+                        # Don't fail if the connection close fails (but still log the error), as it can be seen as only a
+                        # warning: it means the connection was closed anyway.
+                        @cmd_runner.run_cmd(
+                          "#{ssh_exec_for(node)} -O exit #{ssh_url} 2>&1 | grep -v 'Exit request sent.'",
+                          log_to_stdout: log_debug?,
+                          expected_code: 1,
+                          timeout: timeout,
+                          no_exception: true
+                        )
                         log_debug "[ ControlMaster - #{ssh_url} ] - ControlMaster stopped"
                         # Uncomment if you want to test that the connection has been closed
                         # @cmd_runner.run_cmd "#{ssh_exec_for(node)} -O check #{ssh_url}", log_to_stdout: log_debug?, expected_code: 255, timeout: timeout
                       else
-                        log_debug "[ ControlMaster - #{ssh_url} ] - Leaving ControlMaster started as #{remaining_users.size} processes/threads are still using it."
+                        log_debug "[ ControlMaster - #{ssh_url} ] - Leaving ControlMaster started as #{remaining_users.size} " \
+                                  'processes/threads are still using it.'
                       end
                       false
                     end
@@ -658,7 +674,8 @@ module HybridPlatformsConductor
               end
             elsif !File.exist?(control_path_file)
               # Make sure the control file is still present, otherwise it means we should not have users
-              log_warn "[ ControlMaster - #{ssh_url} ] - Missing SSH control file #{control_path_file} whereas the following users were supposed to use it: #{existing_users.join(', ')}"
+              log_warn "[ ControlMaster - #{ssh_url} ] - Missing SSH control file #{control_path_file} whereas the following " \
+                       "users were supposed to use it: #{existing_users.join(', ')}"
               existing_users = []
             end
             confirmed_user = yield existing_users, user_id
@@ -702,7 +719,8 @@ module HybridPlatformsConductor
               file.puts "#!#{env_system_path} bash"
               # TODO: Make a mechanism that uses sshpass and the correct password only for the correct hostname (this requires parsing ssh parameters $*).
               # Current implementation is much simpler: it uses sshpass if at least 1 password is needed, and always uses the first password.
-              # So far it is enough for our usage as we intend to use this only when deploying first time using root account, and all root accounts will have the same password.
+              # So far it is enough for our usage as we intend to use this only when deploying first time using root
+              # account, and all root accounts will have the same password.
               file.puts "#{"sshpass -p#{@passwords.first[1]} " unless @passwords.empty?}ssh -F #{ssh_conf_file} $*"
             end
             File.write(ssh_conf_file, ssh_config(ssh_exec: ssh_exec_file, known_hosts_file: known_hosts_file, nodes: nodes))
@@ -747,7 +765,10 @@ module HybridPlatformsConductor
         #
         # @param node [String] The node to access
         # @param no_exception [Boolean] Should we skip exceptions in case of no connection possible?
-        # @return [Array<Array(String, String, String, nil, String, nil)>] The real hostname or IP to be used to connect, or nil if none and no_exception is true, the real user to be used to connect, or nil if none and no_exception is true, the gateway name to be used (should be defined by the gateways configurations), or nil if no gateway to be used, then the gateway user to be used, or nil if none
+        # @return [Array<Array(String, String, String, nil, String, nil)>] The real hostname or IP to be used to connect,
+        #   or nil if none and no_exception is true, the real user to be used to connect, or nil if none and no_exception
+        #   is true, the gateway name to be used (should be defined by the gateways configurations), or nil if no gateway
+        #   to be used, then the gateway user to be used, or nil if none
         def connection_info_for(node, no_exception: false)
           connection =
             if @nodes_handler.get_host_ip_of(node)
