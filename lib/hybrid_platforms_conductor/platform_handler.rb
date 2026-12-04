@@ -127,6 +127,7 @@ module HybridPlatformsConductor
     #     - added_files [Array<String>] List of added files
     #     - deleted_files [Array<String>] List of deleted files
     #     - untracked_files [Array<String>] List of untracked files
+    #   - dir [String] The Git working directory
     def info
       # Keep info in a memory cache, so that we don't query git for nothing
       unless defined?(@info)
@@ -166,7 +167,8 @@ module HybridPlatformsConductor
                 added_files: git_status.added.keys + renamed_files.map(&:path),
                 deleted_files: git_status.deleted.keys + renamed_files.map(&:original_path).compact,
                 untracked_files: git_status.untracked.keys
-              }
+              },
+              dir: git.dir.path
             }
           else
             {
