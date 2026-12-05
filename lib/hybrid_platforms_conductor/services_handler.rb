@@ -71,10 +71,16 @@ module HybridPlatformsConductor
           if git.nil?
             false
           else
+            # Platform is wrong if the branch its head commit belongs to is neither master nor main
             head_commit_id = git.log(1).execute.first.sha
             git.branch_list.all? do |branch|
               branch.symref? || (
-                !(branch.refname == 'refs/heads/master' || branch.refname =~ %r{^refs/remotes/.+/master$}) || branch.target_oid != head_commit_id
+                !(
+                  branch.refname == 'refs/heads/master' ||
+                  branch.refname =~ %r{^refs/remotes/.+/master$} ||
+                  branch.refname == 'refs/heads/main' ||
+                  branch.refname =~ %r{^refs/remotes/.+/main$}
+                ) || branch.target_oid != head_commit_id
               )
             end
           end
@@ -82,8 +88,8 @@ module HybridPlatformsConductor
         if wrong_platforms.empty?
           nil
         else
-          "The following platforms have not checked out master: #{wrong_platforms.map(&:repository_path).join(', ')}. " \
-            'Only master should be deployed in production.'
+          "The following platforms have not checked out master nor main: #{wrong_platforms.map(&:repository_path).join(', ')}. " \
+            'Only master or main should be deployed in production.'
         end
       end
     end
