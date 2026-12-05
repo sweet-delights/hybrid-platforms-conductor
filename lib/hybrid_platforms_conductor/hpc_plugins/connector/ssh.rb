@@ -176,13 +176,20 @@ module HybridPlatformsConductor
           options_parser.on('-q', '--ssh-no-host-key-checking', 'If used, don\'t check for SSH host keys.') do
             @ssh_strict_host_key_checking = false
           end
-          options_parser.on('--ssh-port PORT_NUMBER', 'If used, then force SSH to use a given port number. Useful for first time setups when SSH port is different from CMDB data.') do |port_number|
+          options_parser.on(
+            '--ssh-port PORT_NUMBER',
+            'If used, then force SSH to use a given port number. Useful for first time setups when SSH port is different from CMDB data.'
+          ) do |port_number|
             @ssh_port = Integer(port_number)
           end
           options_parser.on('--ssh-rsa', 'If used, then expect SSH connections to accept old ssh-rsa algorithm.') do
             @auth_ssh_rsa = true
           end
-          options_parser.on('-u', '--ssh-user USER', 'Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)') do |user|
+          options_parser.on(
+            '-u',
+            '--ssh-user USER',
+            'Name of user to be used in SSH connections (defaults to hpc_ssh_user or USER environment variables)'
+          ) do |user|
             @ssh_user = user
           end
           options_parser.on('-w', '--password', 'If used, then expect SSH connections to ask for a password.') do
