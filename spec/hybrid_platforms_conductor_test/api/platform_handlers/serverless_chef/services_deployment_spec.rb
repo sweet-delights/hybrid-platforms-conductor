@@ -319,17 +319,22 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             local_environment: false,
             why_run: false
           )
-          expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
-            {
-              bash: [
-                'set -e',
-                "cd #{repository}/dist/prod/test_policy_1",
-                'export SSL_CERT_DIR=/etc/ssl/certs',
-                'export TERM=xterm-256color',
-                'sudo -E /opt/chef-workstation/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
-              ]
-            }
-          ]
+          with_cmd_runner_mocked [
+            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            ['whoami', proc { [0, 'test_user', ''] }]
+          ] do
+            expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
+              {
+                bash: [
+                  'set -e',
+                  "cd #{repository}/dist/prod/test_policy_1",
+                  'export SSL_CERT_DIR=/etc/ssl/certs',
+                  'export TERM=xterm-256color',
+                  'sudo -E /usr/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
+                ]
+              }
+            ]
+          end
         end
       end
 
@@ -350,20 +355,81 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             local_environment: false,
             why_run: false
           )
-          expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
-            {
-              bash: [
-                'set -e',
-                "cd #{repository}/dist/prod/test_policy_1",
-                'export SSL_CERT_DIR=/etc/ssl/certs',
-                'export TERM=xterm-256color',
-                'sudo -E /opt/chef-workstation/bin/chef gem install my_gem_1 --version "0.0.1"',
-                'sudo -E /opt/chef-workstation/bin/chef gem install my_gem_2 --version "0.0.2"',
-                'sudo -E /opt/chef-workstation/bin/chef gem install my_gem_3 --version "~> 1.3"',
-                'sudo -E /opt/chef-workstation/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
-              ]
-            }
-          ]
+          with_cmd_runner_mocked [
+            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            ['whoami', proc { [0, 'test_user', ''] }]
+          ] do
+            expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
+              {
+                bash: [
+                  'set -e',
+                  "cd #{repository}/dist/prod/test_policy_1",
+                  'export SSL_CERT_DIR=/etc/ssl/certs',
+                  'export TERM=xterm-256color',
+                  'sudo -E /usr/bin/chef gem install my_gem_1 --version "0.0.1"',
+                  'sudo -E /usr/bin/chef gem install my_gem_2 --version "0.0.2"',
+                  'sudo -E /usr/bin/chef gem install my_gem_3 --version "~> 1.3"',
+                  'sudo -E /usr/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
+                ]
+              }
+            ]
+          end
+        end
+      end
+
+      it 'deploys using the local chef workstation as root when use_local_chef is set' do
+        with_serverless_chef_platforms('several_nodes') do |platform, repository|
+          mock_package(repository, service: 'test_policy_1')
+          platform.prepare_for_deploy(
+            services: { 'local' => %w[test_policy_1] },
+            secrets: {},
+            local_environment: false,
+            why_run: false
+          )
+          with_cmd_runner_mocked [
+            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            ['whoami', proc { [0, 'root', ''] }]
+          ] do
+            expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
+              {
+                bash: [
+                  'set -e',
+                  "cd #{repository}/dist/prod/test_policy_1",
+                  'export SSL_CERT_DIR=/etc/ssl/certs',
+                  'export TERM=xterm-256color',
+                  '/usr/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
+                ]
+              }
+            ]
+          end
+        end
+      end
+
+      it 'deploys using the default Chef Workstation installation directory when chef is not in the PATH' do
+        with_serverless_chef_platforms('several_nodes') do |platform, repository|
+          mock_package(repository, service: 'test_policy_1')
+          platform.prepare_for_deploy(
+            services: { 'local' => %w[test_policy_1] },
+            secrets: {},
+            local_environment: false,
+            why_run: false
+          )
+          with_cmd_runner_mocked [
+            ['command -v chef', proc { [1, '', ''] }],
+            ['whoami', proc { [0, 'test_user', ''] }]
+          ] do
+            expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
+              {
+                bash: [
+                  'set -e',
+                  "cd #{repository}/dist/prod/test_policy_1",
+                  'export SSL_CERT_DIR=/etc/ssl/certs',
+                  'export TERM=xterm-256color',
+                  'sudo -E /opt/chef-workstation/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
+                ]
+              }
+            ]
+          end
         end
       end
     end
