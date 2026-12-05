@@ -1,3 +1,15 @@
+# [v34.4.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.3.1...v34.4.0) (2026-12-05 18:38:06)
+
+## Global changes
+### Patches
+
+* [feat(ssh): add ssh-rsa and SSH port override options](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/e57f8a651ebc10abcd18807d6bd670f330a4aa9b)
+
+## Changes for ssh
+### Features
+
+* [feat(ssh): add ssh-rsa and SSH port override options](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/e57f8a651ebc10abcd18807d6bd670f330a4aa9b)
+
 # [v34.3.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.3.0...v34.3.1) (2026-12-05 16:56:43)
 
 ### Patches
