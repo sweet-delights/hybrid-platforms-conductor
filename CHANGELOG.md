@@ -1,3 +1,15 @@
+# [v34.3.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.2.1...v34.3.0) (2026-12-05 16:14:30)
+
+## Global changes
+### Patches
+
+* [refactor(serverless_chef): use chef from PATH instead of hardcoded path and without sudo](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/abcfbb722505a444fa10964e92d4150777daf527)
+
+## Changes for serverless_chef
+### Features
+
+* [refactor(serverless_chef): use chef from PATH instead of hardcoded path and without sudo](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/abcfbb722505a444fa10964e92d4150777daf527)
+
 # [v34.2.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.2.0...v34.2.1) (2026-12-05 14:52:09)
 
 ### Patches
