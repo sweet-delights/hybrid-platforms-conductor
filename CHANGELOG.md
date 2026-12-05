@@ -1,3 +1,9 @@
+# [v34.2.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.2.0...v34.2.1) (2026-12-05 14:52:09)
+
+### Patches
+
+* [fix: quote shell paths and correct Chef file mtimes](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/4aaabd928c46ef3bdcb88e93db2724530ffc1f3c)
+
 # [v34.2.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.1.0...v34.2.0) (2026-12-04 18:23:52)
 
 ## Global changes
