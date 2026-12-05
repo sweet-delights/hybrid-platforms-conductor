@@ -1,3 +1,9 @@
+# [v34.3.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.3.0...v34.3.1) (2026-12-05 16:56:43)
+
+### Patches
+
+* [feature: accept main branch in production deployment check](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/033483481c32d7f16bc23814ef146c7db8e2edb9)
+
 # [v34.3.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.2.1...v34.3.0) (2026-12-05 16:14:30)
 
 ## Global changes
