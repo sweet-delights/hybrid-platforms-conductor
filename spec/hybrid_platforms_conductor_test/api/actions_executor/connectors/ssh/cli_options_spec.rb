@@ -117,6 +117,32 @@ describe HybridPlatformsConductor::ActionsExecutor do
           expect(stderr).to eq ''
         end
       end
+
+      it 'expects ssh-rsa authentication to be accepted' do
+        with_test_platform_for_cli do
+          expect_actions_executor_runs [proc do
+            expect(test_connector.auth_ssh_rsa).to be true
+            {}
+          end]
+          exit_code, stdout, stderr = run 'run', '--node', 'node', '--command', 'echo Hello', '--ssh-rsa'
+          expect(exit_code).to eq 0
+          expect(stdout).to eq ''
+          expect(stderr).to eq ''
+        end
+      end
+
+      it 'forces the SSH port to a given value' do
+        with_test_platform_for_cli do
+          expect_actions_executor_runs [proc do
+            expect(test_connector.ssh_port).to eq 2222
+            {}
+          end]
+          exit_code, stdout, stderr = run 'run', '--node', 'node', '--command', 'echo Hello', '--ssh-port', '2222'
+          expect(exit_code).to eq 0
+          expect(stdout).to eq ''
+          expect(stderr).to eq ''
+        end
+      end
     end
   end
 end

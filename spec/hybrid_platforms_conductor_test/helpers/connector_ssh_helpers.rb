@@ -55,6 +55,7 @@ module HybridPlatformsConductorTest
       # @param with_control_master_check [Boolean] Do we check the control master?
       # @param with_control_master_destroy [Boolean] Do we destroy the control master?
       # @param with_control_master_destroy_optional [Boolean] If true, then consider the ControlMaster destruction to be optional
+      # @param with_control_master_destroy_exit_status [Integer] Exit status to be mocked when destroying the control master
       # @param with_strict_host_key_checking [Boolean] Do we use strict host key checking?
       # @param with_batch_mode [Boolean] Do we use BatchMode when creating the control master?
       # @param with_session_exec [Boolean] Do we use Sessien Exec capabilities when creating the control master?
@@ -66,6 +67,7 @@ module HybridPlatformsConductorTest
         with_control_master_check: false,
         with_control_master_destroy: true,
         with_control_master_destroy_optional: false,
+        with_control_master_destroy_exit_status: 1,
         with_strict_host_key_checking: true,
         with_batch_mode: true,
         with_session_exec: true
@@ -130,11 +132,14 @@ module HybridPlatformsConductorTest
           if with_control_master_destroy
             ssh_commands_per_connection << [
               %r{^.+/ssh -O exit hpc\.#{Regexp.escape(node)} 2>&1 \| grep -v 'Exit request sent\.'$},
-              proc do
+              proc do |_cmd, expected_code:, **_opts|
+                # Closing an SSH control socket can return 0 or 1, depending on whether pipefail is set in the environment.
+                # Make sure the connector accepts both.
+                expect(expected_code).to eq([0, 1])
                 # Really mock the control file deletion
                 File.unlink(test_actions_executor.connector(:ssh).send(:control_master_file, node_connection_info[:connection],
                                                                        node_connection_info[:port].to_s, node_connection_info[:user]))
-                [1, '', '']
+                [with_control_master_destroy_exit_status, '', '']
               end,
               { optional: with_control_master_destroy_optional }
             ]

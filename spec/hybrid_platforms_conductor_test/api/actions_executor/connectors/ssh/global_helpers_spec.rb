@@ -132,6 +132,38 @@ describe HybridPlatformsConductor::ActionsExecutor do
         end
       end
 
+      it 'generates a global configuration with ssh-rsa algorithm support when asked' do
+        with_test_platform({}) do
+          test_connector.auth_ssh_rsa = true
+          expect(ssh_config_for(nil)).to eq <<~EO_SSH_CONFIG
+            Host *
+              User test_user
+              ControlPath #{Dir.tmpdir}/hpc_ssh/hpc_ssh_mux_%h_%p_%r
+              PubkeyAcceptedAlgorithms +ssh-rsa
+          EO_SSH_CONFIG
+        end
+      end
+
+      it 'generates a global configuration with both ssh-dss and ssh-rsa algorithms on older OpenSSH versions' do
+        with_mocked_ssh_version "OpenSSH_7.4p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019\n"
+        with_test_platform({}) do
+          test_connector.auth_ssh_rsa = true
+          expect(ssh_config_for(nil)).to eq <<~EO_SSH_CONFIG
+            Host *
+              User test_user
+              ControlPath #{Dir.tmpdir}/hpc_ssh/hpc_ssh_mux_%h_%p_%r
+              PubkeyAcceptedKeyTypes +ssh-dss
+              PubkeyAcceptedAlgorithms +ssh-rsa
+          EO_SSH_CONFIG
+        end
+      end
+
+      it 'does not enable the ssh-rsa algorithm by default' do
+        with_test_platform({}) do
+          expect(ssh_config_for(nil)).not_to include('PubkeyAcceptedAlgorithms +ssh-rsa')
+        end
+      end
+
       it 'generates a global configuration when the installed OpenSSH version has several digits in its major version' do
         # Mock an OpenSSH version whose major version has several digits (like OpenSSH 10 and beyond)
         with_mocked_ssh_version "OpenSSH_10.0p2 Ubuntu-3ubuntu1, OpenSSL 3.5.1 1 Jul 2025\n"
@@ -187,6 +219,28 @@ describe HybridPlatformsConductor::ActionsExecutor do
             Host hpc.node
               Hostname 192.168.42.42
               Port 666
+          EO_SSH_CONFIG
+        end
+      end
+
+      it 'overrides the SSH port from metadata when a forced SSH port is set' do
+        with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42', ssh_port: 666 } } } }) do
+          test_connector.ssh_port = 2222
+          expect(ssh_config_for('node')).to eq <<~EO_SSH_CONFIG
+            Host hpc.node
+              Hostname 192.168.42.42
+              Port 2222
+          EO_SSH_CONFIG
+        end
+      end
+
+      it 'uses the forced SSH port for nodes having no SSH port in metadata' do
+        with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
+          test_connector.ssh_port = 2222
+          expect(ssh_config_for('node')).to eq <<~EO_SSH_CONFIG
+            Host hpc.node
+              Hostname 192.168.42.42
+              Port 2222
           EO_SSH_CONFIG
         end
       end

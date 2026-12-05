@@ -574,6 +574,46 @@ describe HybridPlatformsConductor::ActionsExecutor do
         end
       end
 
+      it 'uses the forced SSH port to detect and remove stale ControlMaster files' do
+        with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42', ssh_port: 666 } } } }) do
+          with_cmd_runner_mocked(
+            [
+              ['which env', proc { [0, "/usr/bin/env\n", ''] }],
+              ['ssh -V 2>&1', proc { [0, "OpenSSH_7.4p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019\n", ''] }]
+            ] + ssh_expected_commands_for(
+              { 'node' => { connection: '192.168.42.42', user: 'test_user', port: 2222 } },
+              with_strict_host_key_checking: false
+            )
+          ) do
+            test_connector.ssh_strict_host_key_checking = false
+            test_connector.ssh_port = 2222
+            test_connector.ssh_user = 'test_user'
+            # Fake a stale ControlMaster file at the forced port
+            File.write(test_connector.send(:control_master_file, '192.168.42.42', '2222', 'test_user'), '')
+            test_connector.with_connection_to(['node']) do
+            end
+          end
+        end
+      end
+
+      it 'accepts exit code 0 when closing the SSH ControlMaster' do
+        with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
+          with_cmd_runner_mocked(
+            [
+              ['which env', proc { [0, "/usr/bin/env\n", ''] }],
+              ['ssh -V 2>&1', proc { [0, "OpenSSH_7.4p1 Debian-10+deb9u7, OpenSSL 1.0.2u  20 Dec 2019\n", ''] }]
+            ] + ssh_expected_commands_for(
+              { 'node' => { connection: '192.168.42.42', user: 'test_user' } },
+              with_control_master_destroy_exit_status: 0
+            )
+          ) do
+            test_connector.ssh_user = 'test_user'
+            test_connector.with_connection_to(['node']) do
+            end
+          end
+        end
+      end
+
       it 'creates an SSH master to 1 node even when there is a left-over user for the ControlMaster file that has not been unregistered' do
         with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
           with_cmd_runner_mocked(
