@@ -1,3 +1,9 @@
+# [v34.5.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.5.0...v34.5.1) (2026-12-10 14:34:36)
+
+### Patches
+
+* [test: make SSH specs robust and skip Docker tests when unavailable](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/486197a3b5d3b15fab12cb7311554fdbf5b3ea37)
+
 # [v34.5.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.4.0...v34.5.0) (2026-12-10 10:36:00)
 
 ## Global changes
