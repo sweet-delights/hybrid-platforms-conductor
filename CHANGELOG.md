@@ -1,3 +1,15 @@
+# [v34.5.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.4.0...v34.5.0) (2026-12-10 10:36:00)
+
+## Global changes
+### Patches
+
+* [feat(json): allow comments in JSON config files](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/acb2b1a71d9a05441b6331a5fd95a72a0a0d4002)
+
+## Changes for json
+### Features
+
+* [feat(json): allow comments in JSON config files](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/acb2b1a71d9a05441b6331a5fd95a72a0a0d4002)
+
 # [v34.4.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.3.1...v34.4.0) (2026-12-05 18:38:06)
 
 ## Global changes
