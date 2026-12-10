@@ -29,6 +29,24 @@ describe HybridPlatformsConductor::Deployer do
         end
       end
 
+      it 'gets secrets from a file containing comments' do
+        with_test_platform_for_cli_test do |repository|
+          secrets_file = "#{repository}/my_secrets.json"
+          File.write(secrets_file, <<~EO_JSON)
+            {
+              // This secret is consumed by the service
+              "secret_name": "secret_value"
+            }
+          EO_JSON
+          expect(test_services_handler).to receive(:package).with(
+            services: { 'node' => %w[service] },
+            secrets: { 'secret_name' => 'secret_value' },
+            local_environment: false
+          ) { raise 'Abort as testing secrets is enough' }
+          expect { run 'deploy', '--node', 'node', '--secrets', secrets_file }.to raise_error 'Abort as testing secrets is enough'
+        end
+      end
+
       it 'gets secrets from several files' do
         with_test_platform_for_cli_test do |repository|
           secrets_file_1 = "#{repository}/my_secrets1.json"

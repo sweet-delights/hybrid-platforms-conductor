@@ -28,6 +28,23 @@ describe HybridPlatformsConductor::Deployer do
       end
     end
 
+    it 'gives a new test instance reading dummy secrets from a file containing comments' do
+      with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
+        register_plugins(:provisioner, { test_provisioner: HybridPlatformsConductorTest::TestProvisioner })
+        File.write("#{test_config.hybrid_platforms_dir}/dummy_secrets.json", <<~EO_JSON)
+          // Dummy secrets used in container tests
+          { "secret_name": "secret_value" }
+        EO_JSON
+        HybridPlatformsConductorTest::TestProvisioner.mocked_states = %i[created created running exited]
+        HybridPlatformsConductorTest::TestProvisioner.mocked_ip = '172.17.0.1'
+        expect(Socket).to receive(:tcp).with('172.17.0.1', 22, { connect_timeout: 1 }).and_yield
+        test_deployer.with_test_provisioned_instance(:test_provisioner, 'node', environment: 'hpc_testing_provisioner') do |sub_test_deployer|
+          # Reaching this block proves the commented dummy secrets file has been parsed successfully
+          expect(sub_test_deployer.local_environment).to be true
+        end
+      end
+    end
+
     it 'gives a new test instance ready to be used in place of the node, using the timeout given by the provisioner' do
       with_test_platform({ nodes: { 'node' => { meta: { host_ip: '192.168.42.42' } } } }) do
         register_plugins(:provisioner, { test_provisioner: HybridPlatformsConductorTest::TestProvisioner })

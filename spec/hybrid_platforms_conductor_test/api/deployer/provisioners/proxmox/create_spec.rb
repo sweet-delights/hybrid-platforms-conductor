@@ -25,6 +25,23 @@ describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
       end
     end
 
+    it 'creates an instance when the image Proxmox configuration contains comments' do
+      with_test_proxmox_platform do |instance, repository|
+        File.write("#{repository}/os_image/proxmox.json", <<~EO_JSON)
+          {
+            // Template to clone on the Proxmox cluster
+            "template": "template_storage/os_image.tar.gz"
+          }
+        EO_JSON
+        mock_proxmox_calls_with [
+          # 1 - The info on existing containers
+          mock_proxmox_to_get_nodes_info
+        ]
+        instance.create
+        expect(proxmox_create_options['ostemplate']).to eq 'template_storage/os_image.tar.gz'
+      end
+    end
+
     it 'creates an instance for an environment exceeding hostname size limit' do
       env_name = 'really_big_environment_name_that_will_exceed_for_sure_the_limit_of_hostnames_' * 10
       expected_hostname = 'node.really-big-environment-name-that-will-76ce77cc.hpc-test.com'

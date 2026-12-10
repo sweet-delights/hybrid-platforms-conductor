@@ -41,6 +41,35 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         end
       end
 
+      it 'returns correct metadata for this node when its JSON file contains comments' do
+        with_serverless_chef_platforms('1_node') do |platform, repository|
+          File.write("#{repository}/nodes/node.json", <<~EO_JSON)
+            {
+              // Single test node description
+              "name": "node",
+              "normal": {
+                "description": "Single test node",
+                "image": "debian_9",
+                "private_ips": ["172.16.0.1"],
+                "property_1": { "property_11": "value11" },
+                "property_2": "value2"
+              },
+              "policy_name": "test_policy",
+              "policy_group": "test_group"
+            }
+          EO_JSON
+          expect(platform.metadata_for('node')).to eq(
+            description: 'Single test node',
+            image: 'debian_9',
+            private_ips: ['172.16.0.1'],
+            property_1: {
+              'property_11' => 'value11'
+            },
+            property_2: 'value2'
+          )
+        end
+      end
+
       it 'returns correct service for this node' do
         with_serverless_chef_platforms('1_node') do |platform|
           expect(platform.services_for('node')).to eq %w[test_policy]
