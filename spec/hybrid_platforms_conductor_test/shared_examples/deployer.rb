@@ -414,15 +414,16 @@ shared_examples 'a deployer' do
       futex_file = HybridPlatformsConductor::Deployer.const_get(:PACKAGING_FUTEX_FILE)
       futex_file_pattern = Regexp.escape(futex_file)
       Futex.new(futex_file).open do
-        # Expect the error to be raised within 2 seconds (as it should timeout after 1 second)
-        Timeout.timeout(2) do
+        # Expect the error to be raised within 10 seconds (as it should timeout after 1 second).
+        # Keep a large margin, as the timeout is based on real time.
+        Timeout.timeout(10) do
           expect { test_deployer.deploy_on('node') }.to raise_error(
             Futex::CantLock,
             /can't get exclusive access to the file #{futex_file_pattern} because of the lock at #{futex_file_pattern}\.lock, after 1\.\d+s of waiting/
           )
         end
-      rescue Timeout::Error
-        raise 'The packaging timeout (set to 1 seconds) did not fire within 2 seconds. Looks like it is not working properly.'
+      rescue Timeout::Error, Timeout::ExitException
+        raise 'The packaging timeout (set to 1 seconds) did not fire within 10 seconds. Looks like it is not working properly.'
       end
     end
   end

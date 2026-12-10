@@ -21,6 +21,9 @@ module HybridPlatformsConductorTest
           repositories.each do |name, repository|
             # Copy the content of the test repository in the temporary one
             FileUtils.cp_r "#{__dir__}/../serverless_chef_repositories/#{names[name]}/.", repository
+            # Make sure the test repository does not depend on the line endings of the local checkout: a checkout using
+            # CRLF (for example on Windows with core.autocrlf) would change the recipes parsing results.
+            normalize_line_endings(repository)
           end
           with_platforms(repositories.values.map { |repository| "serverless_chef_platform path: '#{repository}'\n" }.join + additional_config) do
             repositories = names.keys.to_h do |name|

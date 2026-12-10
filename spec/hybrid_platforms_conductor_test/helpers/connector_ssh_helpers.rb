@@ -39,6 +39,39 @@ module HybridPlatformsConductorTest
         end
       end
 
+      # Get the OpenSSH version banner from the output of a `ssh -V` command.
+      # Some tests run the generated SSH executable for real. As the local shell environment could print extra output
+      # when starting Bash (for example when a BASH_ENV script is configured), only compare what ssh itself outputs.
+      #
+      # @param output [String] Output of a `ssh -V 2>&1` command
+      # @return [String, nil] The OpenSSH version banner, or nil if none was found
+      def ssh_version_banner(output)
+        output.lines.map(&:strip).find { |line| line.start_with?('OpenSSH_') }
+      end
+
+      # Get the options resolved by a `ssh -G` command, given its output.
+      # As for ssh_version_banner, only the lines that are valid SSH options are taken into account, so that extra
+      # output coming from the local shell environment does not interfere.
+      #
+      # @param output [String] Output of a `ssh -G` command
+      # @return [Hash{String => String}] The resolved options, per lowercase option name (the first value wins, as for SSH configs)
+      def ssh_g_options(output)
+        output.lines.each_with_object({}) do |line, options|
+          option_name, option_value = line.strip.split(/\s+/, 2)
+          next if option_name.nil? || option_value.nil? || !option_name.match?(/\A[a-z]+\z/) || options.key?(option_name)
+
+          options[option_name] = option_value
+        end
+      end
+
+      # Get the content of the SSH config generated alongside a given SSH executable.
+      #
+      # @param ssh_exec [String] Path to a generated SSH executable
+      # @return [String] The content of the corresponding SSH config
+      def ssh_config_for(ssh_exec)
+        File.read("#{File.dirname(ssh_exec)}/ssh_config")
+      end
+
       # Get expected commands for SSH connections established for a given set of nodes.
       # Those expected commands are meant to be directed and mocked by CmdRunner.
       #

@@ -24,15 +24,30 @@ describe HybridPlatformsConductor::NodesHandler do
   it 'iterates over defined nodes in parallel' do
     with_test_platform({ nodes: { 'node1' => {}, 'node2' => {}, 'node3' => {}, 'node4' => {} } }) do
       nodes_iterated = []
-      test_nodes_handler.for_each_node_in(%w[node2 node3 node4], parallel: true) do |node|
-        sleep(
-          {
-            'node2' => 2,
-            'node3' => 3,
-            'node4' => 1
-          }[node]
-        )
-        nodes_iterated << node
+      # Use queues to sequence the nodes instead of relying on timings: node2 is iterated only once node4 has been
+      # iterated, and node3 only once node2 has been iterated.
+      # A sequential implementation would deadlock, which is caught by the timeout.
+      node4_iterated = Queue.new
+      node2_iterated = Queue.new
+      begin
+        Timeout.timeout(10) do
+          test_nodes_handler.for_each_node_in(%w[node2 node3 node4], parallel: true) do |node|
+            case node
+            when 'node2'
+              node4_iterated.pop
+              nodes_iterated << node
+              node2_iterated << node
+            when 'node3'
+              node2_iterated.pop
+              nodes_iterated << node
+            else
+              nodes_iterated << node
+              node4_iterated << node
+            end
+          end
+        end
+      rescue Timeout::Error, Timeout::ExitException
+        raise 'Nodes were not iterated in parallel: node4, node2 and node3 were expected to be iterated concurrently.'
       end
       expect(nodes_iterated).to eq %w[node4 node2 node3]
     end
@@ -41,22 +56,32 @@ describe HybridPlatformsConductor::NodesHandler do
   it 'iterates over defined nodes in parallel and handle errors correctly' do
     with_test_platform({ nodes: { 'node1' => {}, 'node2' => {}, 'node3' => {}, 'node4' => {} } }) do
       nodes_iterated = []
-      # Make sure we exit the test case even if the error is not handled correctly by using a timeout
-      Timeout.timeout(5) do
-        expect do
-          test_nodes_handler.for_each_node_in(%w[node2 node3 node4], parallel: true) do |node|
-            case node
-            when 'node2'
-              sleep 2
-            when 'node3'
-              sleep 3
-              raise "Error iterating on #{node}"
-            when 'node4'
-              sleep 1
+      # Use queues to sequence the nodes instead of relying on timings: node3 raises its error only once the other
+      # nodes have been iterated.
+      # The timeout makes sure we exit the test case even if the error is not handled correctly.
+      node4_iterated = Queue.new
+      node2_iterated = Queue.new
+      begin
+        Timeout.timeout(10) do
+          expect do
+            test_nodes_handler.for_each_node_in(%w[node2 node3 node4], parallel: true) do |node|
+              case node
+              when 'node2'
+                node4_iterated.pop
+                nodes_iterated << node
+                node2_iterated << node
+              when 'node3'
+                node2_iterated.pop
+                raise "Error iterating on #{node}"
+              else
+                nodes_iterated << node
+                node4_iterated << node
+              end
             end
-            nodes_iterated << node
-          end
-        end.to raise_error 'Error iterating on node3'
+          end.to raise_error 'Error iterating on node3'
+        end
+      rescue Timeout::Error, Timeout::ExitException
+        raise 'The error raised during a parallel iteration was not reported within 10 seconds.'
       end
       expect(nodes_iterated).to eq %w[node4 node2]
     end

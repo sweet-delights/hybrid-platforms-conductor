@@ -25,6 +25,7 @@ require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb'
 require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb_2'
 require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb_others'
 require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb_others_2'
+require 'hybrid_platforms_conductor_test/docker_engine'
 require 'hybrid_platforms_conductor_test/helpers/actions_executor_helpers'
 require 'hybrid_platforms_conductor_test/helpers/cmd_runner_helpers'
 require 'hybrid_platforms_conductor_test/helpers/cmdb_helpers'
@@ -32,6 +33,7 @@ require 'hybrid_platforms_conductor_test/helpers/config_helpers'
 require 'hybrid_platforms_conductor_test/helpers/connector_ssh_helpers'
 require 'hybrid_platforms_conductor_test/helpers/deployer_helpers'
 require 'hybrid_platforms_conductor_test/helpers/executables_helpers'
+require 'hybrid_platforms_conductor_test/helpers/line_endings_helpers'
 require 'hybrid_platforms_conductor_test/helpers/nodes_handler_helpers'
 require 'hybrid_platforms_conductor_test/helpers/platform_handler_helpers'
 require 'hybrid_platforms_conductor_test/helpers/platforms_handler_helpers'
@@ -70,6 +72,7 @@ module HybridPlatformsConductorTest
     include ConnectorSshHelpers
     include DeployerHelpers
     include ExecutablesHelpers
+    include LineEndingsHelpers
     include NodesHandlerHelpers
     include PlatformHandlerHelpers
     include PlatformsHandlerHelpers
@@ -171,6 +174,16 @@ module HybridPlatformsConductorTest
             platform_handlers: HybridPlatformsConductor::HpcPlugins::Cmdb::PlatformHandlers
           }
         )
+      end
+
+      # Tests needing a real Docker engine are skipped when none is reachable (for example when Docker Desktop's WSL
+      # integration is not enabled, or when the Docker daemon is not running).
+      config.before(:each, :requires_docker) do
+        next if HybridPlatformsConductorTest::DockerEngine.available?
+
+        skip 'Docker engine is not reachable ' \
+             "(#{HybridPlatformsConductorTest::DockerEngine.unavailable_reason}). Make sure Docker is installed and running " \
+             '(or set DOCKER_HOST), or use --tag ~requires_docker to skip those integration tests.'
       end
 
       config.around do |example|
