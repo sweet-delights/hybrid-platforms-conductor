@@ -67,7 +67,7 @@ module HybridPlatformsConductor
                         "from #{thycotic_secrets_info[:thycotic_url]}"
                 end
 
-                @secrets[server_id] = JSON.parse(secret)
+                @secrets[server_id] = JSON.parse(secret, allow_comments: true)
               end
             end
             secrets.merge!(@secrets[server_id]) do |key, value_1, value_2|

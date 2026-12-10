@@ -559,7 +559,7 @@ module HybridPlatformsConductor
         # @param node [String] The node to search for
         # @return [Hash] JSON object of this node
         def json_for(node)
-          JSON.parse(File.read("#{@repository_path}/nodes/#{node}.json"))
+          JSON.parse(File.read("#{@repository_path}/nodes/#{node}.json"), allow_comments: true)
         end
 
         # Get the full recipes tree.

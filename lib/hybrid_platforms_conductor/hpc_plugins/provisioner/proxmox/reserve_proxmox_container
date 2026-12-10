@@ -61,10 +61,10 @@ begin
   OptionParser.new do |opts|
     opts.banner = "Usage: #{$PROGRAM_NAME} [options]"
     opts.on('-c', '--create FILE', 'Create a VM with the configuration stored in a given JSON file') do |file|
-      create_info = JSON.parse(File.read(file))
+      create_info = JSON.parse(File.read(file), allow_comments: true)
     end
     opts.on('-d', '--destroy FILE', 'Destroy a VM with the configuration stored in a given JSON file') do |file|
-      destroy_info = JSON.parse(File.read(file))
+      destroy_info = JSON.parse(File.read(file), allow_comments: true)
     end
     opts.on('-h', '--help', 'Display help and exit') do
       puts opts

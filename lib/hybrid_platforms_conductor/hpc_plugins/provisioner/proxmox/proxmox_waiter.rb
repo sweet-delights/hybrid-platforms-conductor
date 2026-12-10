@@ -44,7 +44,7 @@ class ProxmoxWaiter
   # @param proxmox_password [String] Proxmox password to be used to connect to the API.
   # @param proxmox_realm [String] Proxmox realm to be used to connect to the API.
   def initialize(config_file, proxmox_user, proxmox_password, proxmox_realm)
-    @config = JSON.parse(File.read(config_file))
+    @config = JSON.parse(File.read(config_file), allow_comments: true)
     @proxmox_user = proxmox_user
     @proxmox_password = proxmox_password
     @proxmox_realm = proxmox_realm

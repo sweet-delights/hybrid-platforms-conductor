@@ -113,6 +113,30 @@ describe HybridPlatformsConductor::Deployer do
         end
       end
 
+      it 'gets secrets from a Thycotic Secret Server containing comments' do
+        with_test_platform_for_thycotic_test(
+          <<~EO_CONFIG
+            secrets_from_thycotic(
+              thycotic_url: 'https://my_thycotic.domain.com/SecretServer',
+              secret_id: 1107
+            )
+          EO_CONFIG
+        ) do
+          mock_thycotic_file_download_on('https://my_thycotic.domain.com/SecretServer', 1107, <<~EO_JSON)
+            {
+              // This secret is consumed by the service
+              "secret_name": "secret_value"
+            }
+          EO_JSON
+          expect(test_services_handler).to receive(:package).with(
+            services: { 'node' => %w[service] },
+            secrets: { 'secret_name' => 'secret_value' },
+            local_environment: false
+          ) { raise 'Abort as testing secrets is enough' }
+          expect { test_deployer.deploy_on(%w[node]) }.to raise_error 'Abort as testing secrets is enough'
+        end
+      end
+
       it 'gets secrets from a Thycotic Secret Server for several nodes' do
         additional_config = <<~EO_CONFIG
           secrets_from_thycotic(

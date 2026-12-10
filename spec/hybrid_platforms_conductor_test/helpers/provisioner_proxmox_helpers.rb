@@ -664,6 +664,7 @@ module HybridPlatformsConductorTest
       # @param destroy [Hash, nil] Destroy file content, or nil if none
       # @param api_max_retries [Integer] Max number of API retries
       # @param api_wait_between_retries_secs [Integer] Number of seconds to wait between API retries
+      # @param json_comments [Boolean] Should we inject comments in the JSON files used by the script?
       # @return [Hash] JSON result of the call
       def call_reserve_proxmox_container_with(
         config: {},
@@ -672,7 +673,8 @@ module HybridPlatformsConductorTest
         create: nil,
         destroy: nil,
         api_max_retries: 3,
-        api_wait_between_retries_secs: 0
+        api_wait_between_retries_secs: 0,
+        json_comments: false
       )
         # Make sure we set default values in the config
         config = {
@@ -700,19 +702,19 @@ module HybridPlatformsConductorTest
           }
         }.merge(config)
         FileUtils.cp_r "#{__dir__}/../../../lib/hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox", @repository
-        File.write("#{@repository}/proxmox/config.json", config.to_json)
+        File.write("#{@repository}/proxmox/config.json", json_comments ? "// Comments in the configuration\n#{config.to_json}" : config.to_json)
         script_args = [
           '--max-retries', max_retries.to_s,
           '--wait-before-retry', wait_before_retry.to_s
         ]
         unless create.nil?
           create_file = "#{@repository}/proxmox/create_vm.json"
-          File.write(create_file, create.to_json)
+          File.write(create_file, json_comments ? "// Comments in the creation configuration\n#{create.to_json}" : create.to_json)
           script_args.push('--create', create_file)
         end
         unless destroy.nil?
           destroy_file = "#{@repository}/proxmox/destroy_vm.json"
-          File.write(destroy_file, destroy.to_json)
+          File.write(destroy_file, json_comments ? "// Comments in the destruction configuration\n#{destroy.to_json}" : destroy.to_json)
           script_args.push('--destroy', destroy_file)
         end
         # Call the script by loading the Ruby file mocking the ARGV and ENV variables
@@ -742,6 +744,7 @@ module HybridPlatformsConductorTest
       # @param config [Hash] Configuration overriding defaults to store in the config file
       # @param max_retries [Integer] Specify the max number of retries
       # @param wait_before_retry [Integer] Specify the number of seconds to wait before retry
+      # @param json_comments [Boolean] Should we inject comments in the JSON files used by the script?
       # @return [Hash] JSON result of the call
       def call_reserve_proxmox_container(
         cpus,
@@ -749,12 +752,14 @@ module HybridPlatformsConductorTest
         disk_gb,
         config: {},
         max_retries: 1,
-        wait_before_retry: 0
+        wait_before_retry: 0,
+        json_comments: false
       )
         call_reserve_proxmox_container_with(
           config: config,
           max_retries: max_retries,
           wait_before_retry: wait_before_retry,
+          json_comments: json_comments,
           create: {
             ostemplate: 'test_template.iso',
             hostname: 'test.hostname.my-domain.com',
@@ -776,11 +781,13 @@ module HybridPlatformsConductorTest
       # @param environment [String] Environment for which the VM has been reserved
       # @param config [Hash] Configuration overriding defaults to store in the config file
       # @param max_retries [Integer] Specify the max number of retries
+      # @param json_comments [Boolean] Should we inject comments in the JSON files used by the script?
       # @return [Hash] JSON result of the call
-      def call_release_proxmox_container(vm_id, node, environment, config: {}, max_retries: 1)
+      def call_release_proxmox_container(vm_id, node, environment, config: {}, max_retries: 1, json_comments: false)
         call_reserve_proxmox_container_with(
           config: config,
           max_retries: max_retries,
+          json_comments: json_comments,
           destroy: {
             vm_id: vm_id,
             node: node,
