@@ -1,3 +1,15 @@
+# [v35.0.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.5.1...v35.0.0) (2026-12-10 16:22:04)
+
+## Global changes
+### Patches
+
+* [break(serverless_chef): don't reinstall on Chef version mismatch](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/cf0eeabc134c66dc342ce52d15605d94d1be13d2)
+
+## Changes for serverless_chef
+### Breaking changes
+
+* [break(serverless_chef): don't reinstall on Chef version mismatch](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/cf0eeabc134c66dc342ce52d15605d94d1be13d2)
+
 # [v34.5.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.5.0...v34.5.1) (2026-12-10 14:34:36)
 
 ### Patches
