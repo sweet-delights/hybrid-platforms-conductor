@@ -47,13 +47,25 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         end
       end
 
-      it 'installs Chef Workstation when the installed version does not match the required one' do
+      it 'does not install Chef Workstation when the installed version does not match the required one' do
         with_serverless_chef_platforms('1_node') do |platform|
+          # No installation command is expected here: any attempt to install Chef Workstation would
+          # call whoami (through @cmd_runner.root?) and then the installer, which are not mocked.
           with_cmd_runner_mocked [
             ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
-            ['/usr/bin/chef --version', proc { [0, "Chef Workstation version: 20.2.100\n", ''] }],
-            ['whoami', proc { [0, 'test_user', ''] }],
-            [chef_workstation_install_cmd, proc { [0, '', ''] }]
+            ['/usr/bin/chef --version', proc { [0, "Chef Workstation version: 20.2.100\n", ''] }]
+          ] do
+            platform.setup
+          end
+        end
+      end
+
+      it 'does not install Chef Workstation when the installed version is newer than the required one' do
+        with_serverless_chef_platforms('1_node') do |platform|
+          # No installation command is expected here: an already newer Chef Workstation must not be altered.
+          with_cmd_runner_mocked [
+            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            ['/usr/bin/chef --version', proc { [0, "Chef Workstation version: 22.1.100\n", ''] }]
           ] do
             platform.setup
           end

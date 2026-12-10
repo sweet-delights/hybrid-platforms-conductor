@@ -27,7 +27,8 @@ Versions can be of the form `major.minor.patch` or only `major.minor` to benefit
 
 Chef Workstation executables (`chef`, `chef-client`) are taken from the `PATH` when available, so that this plugin works whatever the Chef Workstation installation directory is.
 If they are not available from the `PATH`, the default Chef Workstation installation directory (`/opt/chef-workstation/bin`) is used instead.
-During the [setup](/docs/executables/setup.md) phase, Chef Workstation is installed in its default installation directory only when its version does not match the required one.
+During the [setup](/docs/executables/setup.md) phase, Chef Workstation is installed only when it is not installed yet or when its installed version cannot be read.
+If another version is installed, setup logs a warning and goes on.
 
 Example of `chef_versions.yml`:
 ```yaml

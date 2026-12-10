@@ -64,12 +64,16 @@ module HybridPlatformsConductor
               expected_match.nil? ? 'unreadable' : expected_match[1]
             end
           log_debug "Current Chef version: #{existing_version}. Required version: #{required_version}"
-          # TODO: Only install if not already installed. If version mismatch, output a warning and go on.
+          # Only install if not already installed. If version mismatch, output a warning and go on.
           return if existing_version == required_version
 
-          @cmd_runner.run_cmd(
-            "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}"
-          )
+          if ['not installed', 'unreadable'].include?(existing_version)
+            @cmd_runner.run_cmd(
+              "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}"
+            )
+          else
+            log_debug '!!! Chef versions mismatch, but it could still work. Align Chef versions if not.'
+          end
         end
 
         # Get the list of known nodes.
