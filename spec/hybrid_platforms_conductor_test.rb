@@ -25,6 +25,7 @@ require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb'
 require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb_2'
 require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb_others'
 require 'hybrid_platforms_conductor_test/cmdb_plugins/test_cmdb_others_2'
+require 'hybrid_platforms_conductor_test/docker_engine'
 require 'hybrid_platforms_conductor_test/helpers/actions_executor_helpers'
 require 'hybrid_platforms_conductor_test/helpers/cmd_runner_helpers'
 require 'hybrid_platforms_conductor_test/helpers/cmdb_helpers'
@@ -32,6 +33,7 @@ require 'hybrid_platforms_conductor_test/helpers/config_helpers'
 require 'hybrid_platforms_conductor_test/helpers/connector_ssh_helpers'
 require 'hybrid_platforms_conductor_test/helpers/deployer_helpers'
 require 'hybrid_platforms_conductor_test/helpers/executables_helpers'
+require 'hybrid_platforms_conductor_test/helpers/line_endings_helpers'
 require 'hybrid_platforms_conductor_test/helpers/nodes_handler_helpers'
 require 'hybrid_platforms_conductor_test/helpers/platform_handler_helpers'
 require 'hybrid_platforms_conductor_test/helpers/platforms_handler_helpers'
@@ -70,6 +72,7 @@ module HybridPlatformsConductorTest
     include ConnectorSshHelpers
     include DeployerHelpers
     include ExecutablesHelpers
+    include LineEndingsHelpers
     include NodesHandlerHelpers
     include PlatformHandlerHelpers
     include PlatformsHandlerHelpers
@@ -171,6 +174,17 @@ module HybridPlatformsConductorTest
             platform_handlers: HybridPlatformsConductor::HpcPlugins::Cmdb::PlatformHandlers
           }
         )
+      end
+
+      # Tests needing a real Docker engine are integration tests: they must fail (and not be skipped) when no engine is
+      # reachable, so that a broken Docker setup or a missing dependency can't make the tests pass for the wrong reason.
+      config.before(:each, :requires_docker) do
+        next if HybridPlatformsConductorTest::DockerEngine.available?
+
+        raise "Docker engine is not reachable (#{HybridPlatformsConductorTest::DockerEngine.unavailable_reason}). " \
+              'Those are integration tests needing a real Docker daemon: make sure Docker is installed and running ' \
+              '(on WSL, enable Docker Desktop\'s WSL Integration for this distro, or set DOCKER_HOST). ' \
+              'Use --tag ~requires_docker only if you deliberately want to run the tests without them.'
       end
 
       config.around do |example|

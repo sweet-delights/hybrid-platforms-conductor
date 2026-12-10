@@ -1,7 +1,9 @@
 require 'net/ssh'
 require 'hybrid_platforms_conductor/hpc_plugins/provisioner/docker'
 
-describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
+# Those tests are integration tests: they really create, start, stop and destroy Docker containers.
+# They fail (they are not skipped) when no Docker engine is reachable (see HybridPlatformsConductorTest::DockerEngine).
+describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker, :requires_docker do
   # Setup a test platform with a test Docker image
   #
   # @param environment [String] Environment to use

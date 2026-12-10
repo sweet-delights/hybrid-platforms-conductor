@@ -13,10 +13,11 @@ module HybridPlatformsConductor
         def self.valid?
           docker_ok = false
           begin
-            ::Docker.validate_version!
+            # Ping the Docker engine to make sure it is reachable.
+            ::Docker.ping
             docker_ok = true
           rescue
-            log_error "Docker is not installed correctly. Please install it. Error: #{$ERROR_INFO}"
+            log_error "Docker engine is not reachable. Please make sure Docker is installed and running. Error: #{$ERROR_INFO}"
           end
           docker_ok
         end
