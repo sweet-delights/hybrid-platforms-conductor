@@ -176,14 +176,15 @@ module HybridPlatformsConductorTest
         )
       end
 
-      # Tests needing a real Docker engine are skipped when none is reachable (for example when Docker Desktop's WSL
-      # integration is not enabled, or when the Docker daemon is not running).
+      # Tests needing a real Docker engine are integration tests: they must fail (and not be skipped) when no engine is
+      # reachable, so that a broken Docker setup or a missing dependency can't make the tests pass for the wrong reason.
       config.before(:each, :requires_docker) do
         next if HybridPlatformsConductorTest::DockerEngine.available?
 
-        skip 'Docker engine is not reachable ' \
-             "(#{HybridPlatformsConductorTest::DockerEngine.unavailable_reason}). Make sure Docker is installed and running " \
-             '(or set DOCKER_HOST), or use --tag ~requires_docker to skip those integration tests.'
+        raise "Docker engine is not reachable (#{HybridPlatformsConductorTest::DockerEngine.unavailable_reason}). " \
+              'Those are integration tests needing a real Docker daemon: make sure Docker is installed and running ' \
+              '(on WSL, enable Docker Desktop\'s WSL Integration for this distro, or set DOCKER_HOST). ' \
+              'Use --tag ~requires_docker only if you deliberately want to run the tests without them.'
       end
 
       config.around do |example|

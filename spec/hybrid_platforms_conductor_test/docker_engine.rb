@@ -29,7 +29,7 @@ module HybridPlatformsConductorTest
         @available =
           begin
             require 'docker-api'
-            ::Docker.validate_version!
+            ::Docker.ping
             true
           rescue LoadError, StandardError => e
             @unavailable_reason = e.message
