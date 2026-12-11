@@ -56,7 +56,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           remote_bash: {
             commands: [
               'set -e',
-              "cd ./hpc_deploy/#{policy}"
+              "cd \"./hpc_deploy/#{policy}\""
             ] +
               gems_install_cmds.map { |gem_install_cmd| "#{sudo}/opt/chef/embedded/bin/#{gem_install_cmd}" } +
               [
@@ -320,14 +320,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             why_run: false
           )
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['whoami', proc { [0, 'test_user', ''] }]
           ] do
             expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
               {
                 bash: [
                   'set -e',
-                  "cd #{repository}/dist/prod/test_policy_1",
+                  "cd \"#{repository}/dist/prod/test_policy_1\"",
                   'export SSL_CERT_DIR=/etc/ssl/certs',
                   'export TERM=xterm-256color',
                   'sudo -E /usr/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
@@ -356,14 +356,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             why_run: false
           )
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['whoami', proc { [0, 'test_user', ''] }]
           ] do
             expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
               {
                 bash: [
                   'set -e',
-                  "cd #{repository}/dist/prod/test_policy_1",
+                  "cd \"#{repository}/dist/prod/test_policy_1\"",
                   'export SSL_CERT_DIR=/etc/ssl/certs',
                   'export TERM=xterm-256color',
                   'sudo -E /usr/bin/chef gem install my_gem_1 --version "0.0.1"',
@@ -387,14 +387,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             why_run: false
           )
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['whoami', proc { [0, 'root', ''] }]
           ] do
             expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
               {
                 bash: [
                   'set -e',
-                  "cd #{repository}/dist/prod/test_policy_1",
+                  "cd \"#{repository}/dist/prod/test_policy_1\"",
                   'export SSL_CERT_DIR=/etc/ssl/certs',
                   'export TERM=xterm-256color',
                   '/usr/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
@@ -415,14 +415,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             why_run: false
           )
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [1, '', ''] }],
+            [chef_path_lookup_cmd, proc { [1, '', ''] }],
             ['whoami', proc { [0, 'test_user', ''] }]
           ] do
             expect(platform.actions_to_deploy_on('local', 'test_policy_1', use_why_run: false)).to eq [
               {
                 bash: [
                   'set -e',
-                  "cd #{repository}/dist/prod/test_policy_1",
+                  "cd \"#{repository}/dist/prod/test_policy_1\"",
                   'export SSL_CERT_DIR=/etc/ssl/certs',
                   'export TERM=xterm-256color',
                   'sudo -E /opt/chef-workstation/bin/chef-client --local-mode --chef-license accept --json-attributes nodes/local.json'
