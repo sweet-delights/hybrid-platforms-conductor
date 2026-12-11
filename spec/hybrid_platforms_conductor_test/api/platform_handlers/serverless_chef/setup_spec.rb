@@ -15,7 +15,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       it 'does not install Chef Workstation when the required version is already installed' do
         with_serverless_chef_platforms('1_node') do |platform|
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['/usr/bin/chef --version', proc { [0, "Chef Workstation version: #{required_version}.211\n", ''] }]
           ] do
             platform.setup
@@ -26,7 +26,20 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       it 'installs Chef Workstation when it is not installed' do
         with_serverless_chef_platforms('1_node') do |platform|
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [1, '', ''] }],
+            [chef_path_lookup_cmd, proc { [1, '', ''] }],
+            ['/opt/chef-workstation/bin/chef --version', proc { [:command_error, '', 'bash: /opt/chef-workstation/bin/chef: No such file or directory'] }],
+            ['whoami', proc { [0, 'test_user', ''] }],
+            [chef_workstation_install_cmd, proc { [0, '', ''] }]
+          ] do
+            platform.setup
+          end
+        end
+      end
+
+      it 'installs Chef Workstation when the PATH lookup cannot be run' do
+        with_serverless_chef_platforms('1_node') do |platform|
+          with_cmd_runner_mocked [
+            [chef_path_lookup_cmd, proc { [:command_error, '', 'bash: bash: command not found'] }],
             ['/opt/chef-workstation/bin/chef --version', proc { [:command_error, '', 'bash: /opt/chef-workstation/bin/chef: No such file or directory'] }],
             ['whoami', proc { [0, 'test_user', ''] }],
             [chef_workstation_install_cmd, proc { [0, '', ''] }]
@@ -39,7 +52,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       it 'does not install Chef Workstation when the required version is already installed in the default installation directory' do
         with_serverless_chef_platforms('1_node') do |platform|
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [1, '', ''] }],
+            [chef_path_lookup_cmd, proc { [1, '', ''] }],
             ['/opt/chef-workstation/bin/chef --version', proc { [0, "Chef Workstation version: #{required_version}.211\n", ''] }]
           ] do
             platform.setup
@@ -52,7 +65,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           # No installation command is expected here: any attempt to install Chef Workstation would
           # call whoami (through @cmd_runner.root?) and then the installer, which are not mocked.
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['/usr/bin/chef --version', proc { [0, "Chef Workstation version: 20.2.100\n", ''] }]
           ] do
             platform.setup
@@ -64,7 +77,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         with_serverless_chef_platforms('1_node') do |platform|
           # No installation command is expected here: an already newer Chef Workstation must not be altered.
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['/usr/bin/chef --version', proc { [0, "Chef Workstation version: 22.1.100\n", ''] }]
           ] do
             platform.setup
@@ -75,7 +88,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       it 'installs Chef Workstation when the installed version cannot be read' do
         with_serverless_chef_platforms('1_node') do |platform|
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['/usr/bin/chef --version', proc { [0, "Unexpected output\n", ''] }],
             ['whoami', proc { [0, 'test_user', ''] }],
             [chef_workstation_install_cmd, proc { [0, '', ''] }]
@@ -88,7 +101,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       it 'installs Chef Workstation without sudo when run as root' do
         with_serverless_chef_platforms('1_node') do |platform|
           with_cmd_runner_mocked [
-            ['command -v chef', proc { [0, "/usr/bin/chef\n", ''] }],
+            [chef_path_lookup_cmd, proc { [0, "/usr/bin/chef\n", ''] }],
             ['/usr/bin/chef --version', proc { [:command_error, '', 'bash: chef: command not found'] }],
             ['whoami', proc { [0, 'root', ''] }],
             [chef_workstation_install_cmd(sudo: false), proc { [0, '', ''] }]

@@ -31,7 +31,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         [
           # The chef executable is resolved only once per platform, hence the optional mocking
           [
-            'command -v chef',
+            chef_path_lookup_cmd,
             proc { chef_path.nil? ? [1, '', ''] : [0, "#{chef_path}\n", ''] },
             { optional: true }
           ]
@@ -39,7 +39,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         if install
           [
             [
-              "cd #{repository} && #{chef_bin} install #{policy_file} --chef-license accept",
+              "cd \"#{repository}\" && #{chef_bin} install #{policy_file} --chef-license accept",
               proc do
                 # Mock the run_list stored in the lock file
                 dsl_parser = HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef::DslParser.new
@@ -56,7 +56,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           []
         end +
         if export
-          chef_export = %r{^cd #{Regexp.escape(repository)} &&\s+rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+}
+          chef_export = %r{^cd "#{Regexp.escape(repository)}" &&\s+rm -rf dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} &&\s+}
           chef_export_cmd = /#{Regexp.escape(chef_bin)} export #{Regexp.escape(policy_file)} /
           chef_export_dest = %r{dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)} --chef-license accept}
           data_bags_copy = data_bags ? " && cp -ar data_bags/ dist/#{Regexp.escape(env)}/#{Regexp.escape(policy)}/" : ''

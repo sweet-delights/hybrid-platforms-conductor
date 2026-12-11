@@ -3,6 +3,14 @@ require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef
 module HybridPlatformsConductorTest
   module Helpers
     module ServerlessChefHelpers
+      # Get the command used by the platform handler to resolve the chef executable from the PATH.
+      # It is run through bash as command is a shell builtin.
+      #
+      # @return [String] The command resolving the chef executable from the PATH
+      def chef_path_lookup_cmd
+        'bash -c "command -v chef"'
+      end
+
       # Setup a platforms config using test repository names
       #
       # @param names [String, Hash{String => String}] The test repository name (taken from the repositories/ folder),

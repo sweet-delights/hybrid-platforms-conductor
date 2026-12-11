@@ -168,10 +168,10 @@ module HybridPlatformsConductor
             lock_file = "#{File.dirname(policy_file)}/#{File.basename(policy_file, '.rb')}.lock.json"
             # If the policy lock file does not exist, generate it
             unless File.exist?("#{@repository_path}/#{lock_file}")
-              @cmd_runner.run_cmd "cd #{@repository_path} && #{chef_bin_dir}chef install #{policy_file} --chef-license accept"
+              @cmd_runner.run_cmd "cd \"#{@repository_path}\" && #{chef_bin_dir}chef install #{policy_file} --chef-license accept"
             end
             extra_cp_data_bags = File.exist?("#{@repository_path}/data_bags") ? " && cp -ar data_bags/ #{package_dir}/" : ''
-            @cmd_runner.run_cmd "cd #{@repository_path} && \
+            @cmd_runner.run_cmd "cd \"#{@repository_path}\" && \
               rm -rf #{package_dir} && \
               #{chef_bin_dir}chef export #{policy_file} #{package_dir} --chef-license accept#{extra_cp_data_bags}"
             next if @cmd_runner.dry_run
@@ -258,7 +258,7 @@ module HybridPlatformsConductor
               {
                 bash: [
                   'set -e',
-                  "cd #{package_dir}"
+                  "cd \"#{package_dir}\""
                 ] +
                   client_env.map { |var_name, value| "export #{var_name}=#{value}" } +
                   gems_to_install.map { |(gem_name, gem_version)| "#{sudo_prefix}#{chef_bin_dir}chef gem install #{gem_name} --version \"#{gem_version}\"" } +
@@ -296,7 +296,7 @@ module HybridPlatformsConductor
                 remote_bash: {
                   commands: [
                     'set -e',
-                    "cd ./hpc_deploy/#{package_name}"
+                    "cd \"./hpc_deploy/#{package_name}\""
                   ] +
                     gems_to_install.map { |(gem_name, gem_version)| "#{sudo}/opt/chef/embedded/bin/gem install #{gem_name} --version \"#{gem_version}\"" } +
                     [
@@ -551,7 +551,7 @@ module HybridPlatformsConductor
         # @return [String] The Chef Workstation binaries directory, ending with a /
         def chef_bin_dir
           unless defined?(@chef_bin_dir)
-            exit_status, stdout, _stderr = @cmd_runner.run_cmd 'command -v chef', expected_code: [0, 1, :command_error], log_to_stdout: log_debug?
+            exit_status, stdout, _stderr = @cmd_runner.run_cmd 'bash -c "command -v chef"', expected_code: [0, 1, :command_error], log_to_stdout: log_debug?
             chef_path = stdout.strip
             @chef_bin_dir = exit_status.zero? && !chef_path.empty? ? "#{File.dirname(chef_path)}/" : '/opt/chef-workstation/bin/'
           end
