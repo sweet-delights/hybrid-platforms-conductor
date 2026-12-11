@@ -1,3 +1,15 @@
+# [v35.0.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.0.0...v35.0.1) (2026-12-11 17:31:58)
+
+## Global changes
+### Patches
+
+* [fix(serverless_chef): quote shell paths and chef lookup](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/23bbb406977f784f0479e4f77bf5718bf35fdd6f)
+
+## Changes for serverless_chef
+### Patches
+
+* [fix(serverless_chef): quote shell paths and chef lookup](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/23bbb406977f784f0479e4f77bf5718bf35fdd6f)
+
 # [v35.0.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v34.5.1...v35.0.0) (2026-12-10 16:22:04)
 
 ## Global changes
