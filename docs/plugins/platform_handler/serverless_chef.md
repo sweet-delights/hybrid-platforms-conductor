@@ -58,11 +58,12 @@ end
 
 The `download_api` option selects the Chef download API:
 
-* **`:community`** (*default*): for Free Tier license IDs (`https://chefdownload-community.chef.io`).
-* **`:commercial`**: for paid license IDs (`https://chefdownload-commercial.chef.io`).
+* **`:commercial`** (*default*): for Free Tier and paid license IDs (`https://chefdownload-commercial.chef.io`).
+* **`:community`**: for community persona license IDs (`https://chefdownload-community.chef.io`).
 * **`:trial`**: for license IDs starting with `trial-` (`https://chefdownload-trial.chef.io`). The Trial API only supports the latest version.
 
-When `download_api` is not specified, `:trial` is used for license IDs starting with `trial-`, and `:community` otherwise.
+When `download_api` is not specified, `:trial` is used for license IDs starting with `trial-`, and `:commercial` otherwise.
+Free Tier license IDs (starting with `free-`) are used with the commercial API: the community API rejects them with an HTTP 400 'version is not supported on the selected persona or channel' error.
 
 The license ID can also be provided through the `CHEF_LICENSE_ID` environment variable when no license has been configured for the platform.
 If no license is configured at all, the plugin falls back to the legacy unauthenticated install script URL and logs a warning: this still works for nodes having Chef already installed, but installing Chef on new nodes fails with an HTTP 402 error.

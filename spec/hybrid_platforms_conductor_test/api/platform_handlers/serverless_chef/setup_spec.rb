@@ -20,7 +20,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
     # @param sudo [Boolean] Do we expect the installation to be run as root through sudo?
     # @param install_sh_url [String] Expected URL of the Chef install script
     # @return [String] The expected installation command
-    def chef_workstation_install_cmd(sudo: true, install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=test-license-id')
+    def chef_workstation_install_cmd(sudo: true, install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=test-license-id')
       "set -o pipefail; curl -fsSL --fail \"#{install_sh_url}\" | #{'sudo ' if sudo}bash -s -- -P chef-workstation -v 21.5"
     end
 
@@ -124,14 +124,14 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         end
       end
 
-      it 'uses the commercial Chef download API when configured' do
-        with_serverless_chef_platforms('1_node', download_api: :commercial) do |platform|
+      it 'uses the community Chef download API when configured' do
+        with_serverless_chef_platforms('1_node', download_api: :community) do |platform|
           with_cmd_runner_mocked [
             [chef_path_lookup_cmd, proc { [1, '', ''] }],
             ['/opt/chef-workstation/bin/chef --version', proc { [:command_error, '', 'bash: /opt/chef-workstation/bin/chef: No such file or directory'] }],
             ['whoami', proc { [0, 'test_user', ''] }],
             [
-              chef_workstation_install_cmd(install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=test-license-id'),
+              chef_workstation_install_cmd(install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=test-license-id'),
               proc { [0, '', ''] }
             ]
           ] do
@@ -157,7 +157,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             ['/opt/chef-workstation/bin/chef --version', proc { [:command_error, '', 'bash: /opt/chef-workstation/bin/chef: No such file or directory'] }],
             ['whoami', proc { [0, 'test_user', ''] }],
             [
-              chef_workstation_install_cmd(install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=provider-license-id'),
+              chef_workstation_install_cmd(install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=provider-license-id'),
               proc { [0, '', ''] }
             ]
           ] do
@@ -189,7 +189,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             [chef_path_lookup_cmd, proc { [1, '', ''] }],
             ['/opt/chef-workstation/bin/chef --version', proc { [:command_error, '', 'bash: /opt/chef-workstation/bin/chef: No such file or directory'] }],
             ['whoami', proc { [0, 'test_user', ''] }],
-            [chef_workstation_install_cmd(install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=env-license-id'), proc { [0, '', ''] }]
+            [chef_workstation_install_cmd(install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=env-license-id'), proc { [0, '', ''] }]
           ] do
             platform.setup
           end

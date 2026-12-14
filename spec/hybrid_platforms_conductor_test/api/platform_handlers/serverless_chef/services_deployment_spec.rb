@@ -48,7 +48,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       policy: 'test_policy',
       node: 'node',
       gems_install_cmds: [],
-      install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=test-license-id'
+      install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=test-license-id'
     )
       [
         {
@@ -272,8 +272,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
         end
       end
 
-      it 'uses the commercial Chef download API when configured' do
-        with_serverless_chef_platforms('1_node', download_api: :commercial) do |platform, repository|
+      it 'uses the community Chef download API when configured' do
+        with_serverless_chef_platforms('1_node', download_api: :community) do |platform, repository|
           mock_package(repository)
           platform.prepare_for_deploy(
             services: { 'node' => %w[test_policy] },
@@ -283,7 +283,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
           )
           expect(platform.actions_to_deploy_on('node', 'test_policy', use_why_run: false)).to eq expected_actions_to_deploy_chef(
             repository,
-            install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=test-license-id'
+            install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=test-license-id'
           )
         end
       end

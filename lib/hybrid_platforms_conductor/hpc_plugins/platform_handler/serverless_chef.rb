@@ -52,8 +52,9 @@ module HybridPlatformsConductor
           # The license ID is resolved lazily, so that it is only fetched (for example from the Safe) when a download is actually needed.
           #
           # @param platform_name [String] Name of the platform (as declared in serverless_chef_platform)
-          # @param download_api [Symbol, nil] Chef download API to use: :community (default), :commercial or :trial.
-          #   When nil, it is inferred: :trial for license IDs starting with 'trial-', :community otherwise.
+          # @param download_api [Symbol, nil] Chef download API to use: :commercial (default), :community or :trial.
+          #   When nil, it is inferred: :trial for license IDs starting with 'trial-', :commercial otherwise
+          #   (Free Tier license IDs are used with the commercial API too).
           # @param license_id [String, nil] The Chef license ID, or nil if it is provided by the block.
           # @yieldreturn [String] The Chef license ID.
           def chef_download_license(platform_name, download_api: nil, license_id: nil, &license_id_provider)
@@ -617,7 +618,7 @@ module HybridPlatformsConductor
         # @return [String] The Chef download API base URL
         def chef_download_api_url
           api = chef_download_license_config&.dig(:download_api)
-          api ||= chef_license_id.to_s.start_with?('trial-') ? :trial : :community
+          api ||= chef_license_id.to_s.start_with?('trial-') ? :trial : :commercial
           url = {
             community: 'https://chefdownload-community.chef.io',
             commercial: 'https://chefdownload-commercial.chef.io',
