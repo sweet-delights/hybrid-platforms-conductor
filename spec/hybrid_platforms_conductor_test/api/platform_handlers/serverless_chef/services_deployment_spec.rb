@@ -1,5 +1,17 @@
 describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef do
   context 'when checking services deployment' do
+    # Make sure the tests do not depend on a license ID set in the environment
+    around do |example|
+      previous_license_id = ENV.delete('CHEF_LICENSE_ID')
+      example.run
+    ensure
+      if previous_license_id.nil?
+        ENV.delete('CHEF_LICENSE_ID')
+      else
+        ENV['CHEF_LICENSE_ID'] = previous_license_id
+      end
+    end
+
     # Simulate a packaging of a given repository
     #
     # @param repository [String] The repository we package
@@ -26,6 +38,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
     # @param policy [String] Expected policy to be packaged
     # @param node [String] Expected node to be deployed
     # @param gems_install_cmds [Array<String>] Expected gem install commands
+    # @param install_sh_url [String] Expected URL of the Chef install script
     # @return [Array] Expected actions
     def expected_actions_to_deploy_chef(
       repository,
@@ -34,7 +47,8 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
       env: 'prod',
       policy: 'test_policy',
       node: 'node',
-      gems_install_cmds: []
+      gems_install_cmds: [],
+      install_sh_url: 'https://chefdownload-community.chef.io/install.sh?license_id=test-license-id'
     )
       [
         {
@@ -46,7 +60,7 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             'mkdir -p ./hpc_deploy',
             'rm -rf ./hpc_deploy/tmp',
             'mkdir -p ./hpc_deploy/tmp',
-            'curl --location https://omnitruck.chef.io/install.sh --output ./hpc_deploy/install.sh',
+            "curl --fail --show-error --location \"#{install_sh_url}\" --output ./hpc_deploy/install.sh",
             'chmod a+x ./hpc_deploy/install.sh',
             "#{sudo}TMPDIR=./hpc_deploy/tmp ./hpc_deploy/install.sh -d /opt/artefacts -v 17.0 -s once"
           ]
@@ -255,6 +269,54 @@ describe HybridPlatformsConductor::HpcPlugins::PlatformHandler::ServerlessChef d
             platform.actions_to_deploy_on('node', 'test_policy',
                                           use_why_run: false)
           end.to raise_error "Missing file #{repository}/chef_versions.yml specifying the Chef Infra Client version to be deployed"
+        end
+      end
+
+      it 'uses the commercial Chef download API when configured' do
+        with_serverless_chef_platforms('1_node', download_api: :commercial) do |platform, repository|
+          mock_package(repository)
+          platform.prepare_for_deploy(
+            services: { 'node' => %w[test_policy] },
+            secrets: {},
+            local_environment: false,
+            why_run: false
+          )
+          expect(platform.actions_to_deploy_on('node', 'test_policy', use_why_run: false)).to eq expected_actions_to_deploy_chef(
+            repository,
+            install_sh_url: 'https://chefdownload-commercial.chef.io/install.sh?license_id=test-license-id'
+          )
+        end
+      end
+
+      it 'uses the trial Chef download API for trial license IDs' do
+        with_serverless_chef_platforms('1_node', license_id: 'trial-123') do |platform, repository|
+          mock_package(repository)
+          platform.prepare_for_deploy(
+            services: { 'node' => %w[test_policy] },
+            secrets: {},
+            local_environment: false,
+            why_run: false
+          )
+          expect(platform.actions_to_deploy_on('node', 'test_policy', use_why_run: false)).to eq expected_actions_to_deploy_chef(
+            repository,
+            install_sh_url: 'https://chefdownload-trial.chef.io/install.sh?license_id=trial-123'
+          )
+        end
+      end
+
+      it 'falls back to the legacy install script URL when no license is configured' do
+        with_serverless_chef_platforms('1_node', license_id: nil) do |platform, repository|
+          mock_package(repository)
+          platform.prepare_for_deploy(
+            services: { 'node' => %w[test_policy] },
+            secrets: {},
+            local_environment: false,
+            why_run: false
+          )
+          expect(platform.actions_to_deploy_on('node', 'test_policy', use_why_run: false)).to eq expected_actions_to_deploy_chef(
+            repository,
+            install_sh_url: 'https://omnitruck.chef.io/install.sh'
+          )
         end
       end
     end
