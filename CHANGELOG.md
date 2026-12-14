@@ -1,3 +1,15 @@
+# [v35.1.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.1.0...v35.1.1) (2026-12-14 17:00:27)
+
+## Global changes
+### Patches
+
+* [fix(serverless_chef): default to commercial Chef download API](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/2e25d8e6f0104ffef21c010981e6f0bcdfcaaec3)
+
+## Changes for serverless_chef
+### Patches
+
+* [fix(serverless_chef): default to commercial Chef download API](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/2e25d8e6f0104ffef21c010981e6f0bcdfcaaec3)
+
 # [v35.1.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.0.1...v35.1.0) (2026-12-14 16:07:01)
 
 ## Global changes
