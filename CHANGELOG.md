@@ -1,3 +1,15 @@
+# [v35.1.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.0.1...v35.1.0) (2026-12-14 16:07:01)
+
+## Global changes
+### Patches
+
+* [feat(serverless_chef): add Chef license ID support for downloads](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/44afcd5a9a2f8d06301ff3c0bea42a6beec577b1)
+
+## Changes for serverless_chef
+### Features
+
+* [feat(serverless_chef): add Chef license ID support for downloads](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/44afcd5a9a2f8d06301ff3c0bea42a6beec577b1)
+
 # [v35.0.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.0.0...v35.0.1) (2026-12-11 17:31:58)
 
 ## Global changes
