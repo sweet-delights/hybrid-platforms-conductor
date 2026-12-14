@@ -17,13 +17,15 @@ module HybridPlatformsConductorTest
       #   or a Hash of names and their corresponding test repository source name
       # @param additional_config [String] Additional config to append after the platform declaration
       # @param as_git [Boolean] Should we initialize the repository as a git repo?
+      # @param license_id [String, nil] Chef license ID to register for each platform, or nil to not register any
+      # @param download_api [Symbol, nil] Chef download API to register for each platform, or nil to use the default
       # @yield [platform, repository, repositories] Code called when repository is setup
       #   If there was only 1 repository:
       # @yieldparam platform [PlatformHandler] The platform handler to be tested
       # @yieldparam repository [String] Repository path
       #   If there was multiple repositories:
       # @yieldparam repositories [Hash{PlatformHandler => String}] Set of repositories, per platform handler
-      def with_serverless_chef_platforms(names, additional_config: '', as_git: false)
+      def with_serverless_chef_platforms(names, additional_config: '', as_git: false, license_id: 'test-license-id', download_api: nil)
         names = { names => names } unless names.is_a?(Hash)
         with_repositories(names.keys, as_git: as_git) do |repositories|
           repositories.each do |name, repository|
@@ -33,7 +35,19 @@ module HybridPlatformsConductorTest
             # CRLF (for example on Windows with core.autocrlf) would change the recipes parsing results.
             normalize_line_endings(repository)
           end
-          with_platforms(repositories.values.map { |repository| "serverless_chef_platform path: '#{repository}'\n" }.join + additional_config) do
+          license_config =
+            if license_id.nil?
+              ''
+            else
+              names.keys.map do |name|
+                options = ["license_id: #{license_id.inspect}"]
+                options << "download_api: #{download_api.inspect}" unless download_api.nil?
+                "chef_download_license '#{name}', #{options.join(', ')}\n"
+              end.join
+            end
+          with_platforms(
+            repositories.values.map { |repository| "serverless_chef_platform path: '#{repository}'\n" }.join + license_config + additional_config
+          ) do
             repositories = names.keys.to_h do |name|
               [
                 test_platforms_handler.platform(name),

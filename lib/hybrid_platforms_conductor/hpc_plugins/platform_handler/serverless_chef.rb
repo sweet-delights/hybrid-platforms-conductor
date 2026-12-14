@@ -16,6 +16,10 @@ module HybridPlatformsConductor
       #
       # - workstation [String] The Chef Workstation version to be installed during setup (can be specified as major.minor only)
       # - client [String] The Chef Infra Client version to be installed during nodes deployment (can be specified as major.minor only)
+      #
+      # Chef packages are downloaded from Chef download APIs, which now require a license ID: unauthenticated downloads
+      # of Chef Infra Client <= 18 have been removed. The license ID is registered per platform using the
+      # chef_download_license DSL method in the hpc_config.rb file (see the MyDSLExtension module below).
       class ServerlessChef < HybridPlatformsConductor::PlatformHandler
         # Add a Mixin to the DSL parsing the platforms configuration file.
         # This can be used by any plugin to add plugin-specific configuration getters and setters, accessible later from NodesHandler instances.
@@ -31,6 +35,9 @@ module HybridPlatformsConductor
           # Initialize the DSL
           def init_serverless_chef
             @known_helpers_including_recipes = {}
+            # Chef download license configuration, per platform name
+            # Hash{String => Hash{Symbol => Object}}
+            @chef_download_licenses = {}
           end
 
           # Define helpers including recipes
@@ -38,6 +45,31 @@ module HybridPlatformsConductor
           # @param included_recipes [Hash{Symbol => Array<String>}] List of recipes definitions per helper name.
           def helpers_including_recipes(included_recipes)
             @known_helpers_including_recipes.merge!(included_recipes)
+          end
+
+          # Declare how to get the Chef license ID used to download Chef packages for a given platform.
+          # Chef packages are downloaded from Chef download APIs, which require a license ID.
+          # The license ID is resolved lazily, so that it is only fetched (for example from the Safe) when a download is actually needed.
+          #
+          # @param platform_name [String] Name of the platform (as declared in serverless_chef_platform)
+          # @param download_api [Symbol, nil] Chef download API to use: :community (default), :commercial or :trial.
+          #   When nil, it is inferred: :trial for license IDs starting with 'trial-', :community otherwise.
+          # @param license_id [String, nil] The Chef license ID, or nil if it is provided by the block.
+          # @yieldreturn [String] The Chef license ID.
+          def chef_download_license(platform_name, download_api: nil, license_id: nil, &license_id_provider)
+            @chef_download_licenses[platform_name] = {
+              download_api: download_api,
+              license_id: license_id,
+              license_id_provider: license_id_provider
+            }
+          end
+
+          # Get the Chef download license configuration for a given platform.
+          #
+          # @param platform_name [String] Name of the platform
+          # @return [Hash{Symbol => Object}, nil] The Chef download license configuration, or nil if none has been registered
+          def chef_download_license_for(platform_name)
+            @chef_download_licenses[platform_name]
           end
         end
         extend_config_dsl_with MyDSLExtension, :init_serverless_chef
@@ -48,6 +80,8 @@ module HybridPlatformsConductor
         def init
           # Mutex for getting the full recipes tree
           @recipes_tree_mutex = Mutex.new
+          # Mutex protecting the lazy resolution of the Chef license ID
+          @chef_license_id_mutex = Mutex.new
         end
 
         # Setup the platform, install dependencies...
@@ -68,8 +102,12 @@ module HybridPlatformsConductor
           return if existing_version == required_version
 
           if ['not installed', 'unreadable'].include?(existing_version)
+            install_sh_url = chef_install_sh_url
+            sudo_prefix = @cmd_runner.root? ? '' : 'sudo '
+            # Make sure a failing download fails the whole command instead of piping an error page to bash.
             @cmd_runner.run_cmd(
-              "curl -L https://omnitruck.chef.io/install.sh | #{'sudo ' unless @cmd_runner.root?}bash -s -- -P chef-workstation -v #{required_version}"
+              "set -o pipefail; curl -fsSL --fail \"#{install_sh_url}\" | #{sudo_prefix}bash -s -- -P chef-workstation -v #{required_version}",
+              force_bash: true
             )
           else
             log_debug '!!! Chef versions mismatch, but it could still work. Align Chef versions if not.'
@@ -286,7 +324,7 @@ module HybridPlatformsConductor
                   'mkdir -p ./hpc_deploy',
                   'rm -rf ./hpc_deploy/tmp',
                   'mkdir -p ./hpc_deploy/tmp',
-                  'curl --location https://omnitruck.chef.io/install.sh --output ./hpc_deploy/install.sh',
+                  "curl --fail --show-error --location \"#{chef_install_sh_url}\" --output ./hpc_deploy/install.sh",
                   'chmod a+x ./hpc_deploy/install.sh',
                   "#{sudo}TMPDIR=./hpc_deploy/tmp ./hpc_deploy/install.sh -d /opt/artefacts -v #{required_chef_client_version} -s once"
                 ]
@@ -539,6 +577,71 @@ module HybridPlatformsConductor
         end
 
         private
+
+        # Get the Chef download license configuration registered for this platform.
+        #
+        # @return [Hash{Symbol => Object}, nil] The license configuration, or nil if none has been registered
+        def chef_download_license_config
+          @config.chef_download_license_for(name)
+        end
+
+        # Get the Chef license ID used to download Chef packages.
+        # It is resolved lazily from the configuration registered with chef_download_license (which may query the Safe),
+        # or from the CHEF_LICENSE_ID environment variable.
+        #
+        # @return [String, nil] The Chef license ID, or nil if no license configuration has been registered
+        def chef_license_id
+          @chef_license_id_mutex.synchronize do
+            unless defined?(@chef_license_id)
+              license_config = chef_download_license_config
+              if license_config.nil?
+                # No license configuration at all: allow the legacy behavior for already provisioned nodes
+                license_id = ENV.fetch('CHEF_LICENSE_ID', nil)
+              else
+                license_id = license_config[:license_id]
+                license_id = license_config[:license_id_provider]&.call if license_id.nil?
+                license_id = ENV.fetch('CHEF_LICENSE_ID', nil) if license_id.to_s.empty?
+                if license_id.to_s.empty?
+                  raise "Missing Chef license ID for platform #{name}. Check the value returned by chef_download_license " \
+                        'in hpc_config.rb (Safe entry), or set the CHEF_LICENSE_ID environment variable.'
+                end
+              end
+              @chef_license_id = license_id.to_s.empty? ? nil : license_id
+            end
+          end
+          @chef_license_id
+        end
+
+        # Get the base URL of the Chef download API to be used.
+        #
+        # @return [String] The Chef download API base URL
+        def chef_download_api_url
+          api = chef_download_license_config&.dig(:download_api)
+          api ||= chef_license_id.to_s.start_with?('trial-') ? :trial : :community
+          url = {
+            community: 'https://chefdownload-community.chef.io',
+            commercial: 'https://chefdownload-commercial.chef.io',
+            trial: 'https://chefdownload-trial.chef.io'
+          }[api.to_sym]
+          raise "Unknown Chef download API #{api.inspect} for platform #{name}. Supported values: community, commercial, trial." if url.nil?
+
+          url
+        end
+
+        # Get the URL of the Chef install script to be used, including the license ID when configured.
+        #
+        # @return [String] The Chef install script URL
+        def chef_install_sh_url
+          if chef_license_id.nil?
+            log_warn "No Chef license ID configured for platform #{name}. Chef downloads now require a license ID " \
+                     '(unauthenticated downloads of Chef Infra Client <= 18 were removed on 2026-10-22): ' \
+                     'installing Chef on a new node will fail with HTTP 402. Configure chef_download_license ' \
+                     'in hpc_config.rb or set CHEF_LICENSE_ID. Falling back to the legacy omnitruck URL.'
+            'https://omnitruck.chef.io/install.sh'
+          else
+            "#{chef_download_api_url}/install.sh?license_id=#{chef_license_id}"
+          end
+        end
 
         # Get the Chef Workstation binaries directory to be used to run its executables (chef, chef-client...).
         # The chef executable is preferably resolved from the PATH, so that this plugin works whatever the Chef Workstation

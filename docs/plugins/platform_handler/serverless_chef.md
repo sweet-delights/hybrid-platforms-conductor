@@ -37,6 +37,36 @@ workstation: '21.5'
 client: '17.0'
 ```
 
+## Chef download license
+
+Chef packages are downloaded from Chef download APIs, which require a license ID: unauthenticated downloads of Chef Infra Client <= 18 have been removed.
+The license ID is declared per platform in the `hpc_config.rb` file using the `chef_download_license` DSL method, with a block returning the license ID.
+That block is called lazily, only when a Chef download is actually needed, so it can query a secrets store (like the Safe) without impacting commands that do not install Chef.
+
+```ruby
+serverless_chef_platform(
+  name: 'my-chef',
+  path: '/path/to/chef-repo'
+)
+
+# The block is called lazily when a Chef package has to be downloaded.
+chef_download_license('my-chef') do
+  # Read the license ID from your secrets store here.
+  'my-license-id'
+end
+```
+
+The `download_api` option selects the Chef download API:
+
+* **`:community`** (*default*): for Free Tier license IDs (`https://chefdownload-community.chef.io`).
+* **`:commercial`**: for paid license IDs (`https://chefdownload-commercial.chef.io`).
+* **`:trial`**: for license IDs starting with `trial-` (`https://chefdownload-trial.chef.io`). The Trial API only supports the latest version.
+
+When `download_api` is not specified, `:trial` is used for license IDs starting with `trial-`, and `:community` otherwise.
+
+The license ID can also be provided through the `CHEF_LICENSE_ID` environment variable when no license has been configured for the platform.
+If no license is configured at all, the plugin falls back to the legacy unauthenticated install script URL and logs a warning: this still works for nodes having Chef already installed, but installing Chef on new nodes fails with an HTTP 402 error.
+
 ## Inventory
 
 Inventory is read directly from the `nodes/*.json` files that are present in a Chef repository.
