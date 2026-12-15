@@ -1,3 +1,9 @@
+# [v36.0.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v36.0.0...v36.0.1) (2026-12-15 15:16:16)
+
+### Patches
+
+* [fix: fixed typo in module name of the main library](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/1501c8197247fa896e537f1bc2ad7c5ae381563d)
+
 # [v36.0.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.1.2...v36.0.0) (2026-12-15 14:08:22)
 
 ### Breaking changes
