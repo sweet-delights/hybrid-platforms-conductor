@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 executable = HybridPlatformsConductor::Executable.new(nodes_selection_options: false)
 platforms_handler = executable.platforms_handler

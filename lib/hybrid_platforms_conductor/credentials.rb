@@ -1,7 +1,6 @@
 require 'netrc'
 require 'secret_string'
 require 'uri'
-require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
   # Give a secured and harmonized way to access credentials for a given service.

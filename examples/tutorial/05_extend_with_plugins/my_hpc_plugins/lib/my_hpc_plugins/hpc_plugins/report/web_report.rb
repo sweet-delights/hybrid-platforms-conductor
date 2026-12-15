@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/report'
+require 'hybrid_platforms_conductor'
 
 module MyHpcPlugins
   module HpcPlugins

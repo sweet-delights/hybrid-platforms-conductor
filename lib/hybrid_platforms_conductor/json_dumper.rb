@@ -1,8 +1,6 @@
 require 'fileutils'
+require 'json'
 require 'logger'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/nodes_handler'
-require 'hybrid_platforms_conductor/deployer'
 
 module HybridPlatformsConductor
   # Gives ways to dump nodes info into JSON files

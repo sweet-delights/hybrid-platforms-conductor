@@ -1,9 +1,6 @@
+require 'json'
 require 'logger'
 require 'ipaddress'
-require 'hybrid_platforms_conductor/nodes_handler'
-require 'hybrid_platforms_conductor/json_dumper'
-require 'hybrid_platforms_conductor/topographer/plugin'
-require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
   # Class giving an API to parse the graph of the TI network
@@ -109,7 +106,6 @@ module HybridPlatformsConductor
         .glob("#{__dir__}/topographer/plugins/*.rb")
         .to_h do |file_name|
           plugin_name = File.basename(file_name)[0..-4].to_sym
-          require file_name
           [
             plugin_name,
             Topographer::Plugins.const_get(plugin_name.to_s.split('_').collect(&:capitalize).join.to_sym)

@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/provisioner'
+require 'hybrid_platforms_conductor'
 
 module HybridPlatformsConductor
 

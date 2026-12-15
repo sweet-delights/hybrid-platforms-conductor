@@ -5,7 +5,7 @@ It takes no argument, so any value will do (`nil`, `true`...)
 
 Example:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 actions_executor = HybridPlatformsConductor::Executable.new.actions_executor
 

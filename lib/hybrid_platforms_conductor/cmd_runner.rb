@@ -1,9 +1,8 @@
+require 'fileutils'
 require 'logger'
+require 'bundler'
 require 'tempfile'
 require 'tty-command'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/io_router'
-require 'hybrid_platforms_conductor/core_extensions/symbol/zero'
 
 module HybridPlatformsConductor
   # API to execute local commands, with IO control over files, stdout, timeouts, exceptions.

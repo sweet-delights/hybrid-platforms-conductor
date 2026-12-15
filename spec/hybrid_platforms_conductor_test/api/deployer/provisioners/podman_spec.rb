@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/podman'
-
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Podman do
   # Setup a test platform with a test Podman image
   #

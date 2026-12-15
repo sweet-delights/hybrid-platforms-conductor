@@ -1,5 +1,5 @@
+require 'git'
 require 'json'
-require 'hybrid_platforms_conductor/plugin'
 
 module HybridPlatformsConductor
   # Common ancestor to any platform handler

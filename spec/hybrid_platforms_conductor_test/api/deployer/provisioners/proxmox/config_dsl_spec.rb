@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
-
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
   context 'when checking Config DSL extensions' do
     it 'declares proxmox configuratin in Config DSL' do

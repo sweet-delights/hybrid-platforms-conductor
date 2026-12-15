@@ -1,10 +1,6 @@
 require 'json'
 require 'proxmox'
 require 'digest'
-require 'hybrid_platforms_conductor/actions_executor'
-require 'hybrid_platforms_conductor/core_extensions/proxmox/logging'
-require 'hybrid_platforms_conductor/credentials'
-require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
   module HpcPlugins
@@ -512,3 +508,6 @@ module HybridPlatformsConductor
     end
   end
 end
+
+# Apply our patch on the Proxmox client class, to log API responses and allow re-authentications
+HybridPlatformsConductor::CoreExtensions::Proxmox::Logging.apply!

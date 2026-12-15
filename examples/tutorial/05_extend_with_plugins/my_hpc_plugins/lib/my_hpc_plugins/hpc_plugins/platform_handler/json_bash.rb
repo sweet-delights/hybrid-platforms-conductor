@@ -1,5 +1,5 @@
 require 'json'
-require 'hybrid_platforms_conductor/platform_handler'
+require 'hybrid_platforms_conductor'
 
 module MyHpcPlugins
   module HpcPlugins

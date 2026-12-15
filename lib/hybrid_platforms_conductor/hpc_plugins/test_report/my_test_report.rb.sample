@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/test_report'
+require 'hybrid_platforms_conductor'
 
 module HybridPlatformsConductor
 

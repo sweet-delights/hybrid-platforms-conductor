@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 require 'time'
 require 'terminal-table'
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 possible_string_sorts = %i[
   date

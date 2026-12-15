@@ -1,6 +1,4 @@
 require 'logger'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/plugins'
 
 module HybridPlatformsConductor
   # Gives ways to produce reports

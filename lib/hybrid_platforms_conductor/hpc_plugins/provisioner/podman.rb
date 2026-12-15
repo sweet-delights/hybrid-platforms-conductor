@@ -1,5 +1,5 @@
+require 'fileutils'
 require 'json'
-require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
   module HpcPlugins

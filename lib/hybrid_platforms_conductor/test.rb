@@ -1,6 +1,3 @@
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/plugin'
-
 module HybridPlatformsConductor
   # Common ancestor to any test class
   class Test < Plugin

@@ -1,8 +1,6 @@
 require 'cleanroom'
-require 'hybrid_platforms_conductor/core_extensions/cleanroom/fix_kwargs'
 require 'git'
 require 'ice_cube'
-require 'hybrid_platforms_conductor/plugins'
 require 'active_support/core_ext/module'
 
 module HybridPlatformsConductor
@@ -10,6 +8,10 @@ module HybridPlatformsConductor
   class Config
     include Cleanroom
     include LoggerHelpers
+
+    # Components that extend this Config's DSL with their own configuration properties.
+    # They have to be loaded before any Config instance is created, so that their mixins and initializers are registered.
+    DSL_EXTENDERS = %i[Credentials NodesHandler PlatformsHandler Deployer]
 
     class << self
       # @return [Array<Symbol>] List of mixin initializers to call
@@ -55,6 +57,8 @@ module HybridPlatformsConductor
     # @param logger_stderr [Logger] Logger to be used for stderr
     def initialize(logger: Logger.new($stdout), logger_stderr: Logger.new($stderr))
       init_loggers(logger, logger_stderr)
+      # Make sure the components extending our DSL are loaded before applying their configuration mixins
+      DSL_EXTENDERS.each { |extender| HybridPlatformsConductor.const_get(extender) }
       @hybrid_platforms_dir = File.expand_path(ENV['hpc_platforms'].nil? ? '.' : ENV['hpc_platforms'])
       # Stack of the nodes selectors scopes
       # Array<Object>

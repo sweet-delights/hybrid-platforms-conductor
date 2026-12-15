@@ -1,5 +1,4 @@
 require 'forwardable'
-require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
   # Give a simple and harmonized way to access to plugins, whether they are in the common repository or in other gems

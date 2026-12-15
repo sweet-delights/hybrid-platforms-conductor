@@ -1,11 +1,4 @@
 require 'logger'
-require 'hybrid_platforms_conductor/actions_executor'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/nodes_handler'
-require 'hybrid_platforms_conductor/parallel_threads'
-require 'hybrid_platforms_conductor/plugins'
-require 'hybrid_platforms_conductor/test'
-require 'hybrid_platforms_conductor/test_report'
 
 module HybridPlatformsConductor
   # Class running tests

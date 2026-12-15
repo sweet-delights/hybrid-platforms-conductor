@@ -1,6 +1,4 @@
 require 'git'
-require 'hybrid_platforms_conductor/bitbucket'
-require 'hybrid_platforms_conductor/common_config_dsl/bitbucket'
 
 module HybridPlatformsConductor
   module HpcPlugins

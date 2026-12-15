@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
-
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
   context 'when checking containers IP retrieval' do
     it 'returns the IP of a newly created instance' do

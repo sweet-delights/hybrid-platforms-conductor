@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/provisioner'
-
 module HybridPlatformsConductorTest
   class TestProvisioner < HybridPlatformsConductor::Provisioner
     class << self

@@ -1,16 +1,8 @@
 require 'fileutils'
+require 'tmpdir'
 require 'futex'
 require 'logger'
 require 'securerandom'
-require 'tmpdir'
-require 'hybrid_platforms_conductor/action'
-require 'hybrid_platforms_conductor/cmd_runner'
-require 'hybrid_platforms_conductor/config'
-require 'hybrid_platforms_conductor/connector'
-require 'hybrid_platforms_conductor/io_router'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/nodes_handler'
-require 'hybrid_platforms_conductor/plugins'
 
 module HybridPlatformsConductor
   # Gives ways to execute actions on the nodes

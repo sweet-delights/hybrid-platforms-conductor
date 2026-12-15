@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef'
-
 module HybridPlatformsConductorTest
   module Helpers
     module ServerlessChefHelpers

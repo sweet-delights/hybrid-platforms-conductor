@@ -1,5 +1,4 @@
 require 'net/ssh'
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/docker'
 
 # Those tests are integration tests: they really create, start, stop and destroy Docker containers.
 # They fail (they are not skipped) when no Docker engine is reachable (see HybridPlatformsConductorTest::DockerEngine).

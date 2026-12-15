@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/parallel_threads'
-
 module HybridPlatformsConductor
   module HpcPlugins
     module Cmdb

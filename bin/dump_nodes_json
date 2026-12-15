@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 executable = HybridPlatformsConductor::Executable.new(parallel_options: false)
 deployer = executable.deployer

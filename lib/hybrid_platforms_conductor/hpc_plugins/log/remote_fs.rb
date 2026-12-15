@@ -1,5 +1,4 @@
-require 'hybrid_platforms_conductor/log'
-
+require 'fileutils'
 module HybridPlatformsConductor
   module HpcPlugins
     # Namespace for log plugins

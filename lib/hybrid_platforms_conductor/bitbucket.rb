@@ -2,8 +2,6 @@ require 'json'
 require 'logger'
 require 'open-uri'
 require 'uri'
-require 'hybrid_platforms_conductor/credentials'
-require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
   # Mixin used to access Bitbucket API

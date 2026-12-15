@@ -1,7 +1,5 @@
 require 'cgi'
 require 'erubis'
-require 'hybrid_platforms_conductor/confluence'
-require 'hybrid_platforms_conductor/common_config_dsl/confluence'
 
 module HybridPlatformsConductor
   module HpcPlugins

@@ -1,9 +1,6 @@
 require 'fileutils'
 require 'json'
 require 'yaml'
-require 'hybrid_platforms_conductor/platform_handler'
-require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef/dsl_parser'
-require 'hybrid_platforms_conductor/hpc_plugins/platform_handler/serverless_chef/recipes_tree_builder'
 
 module HybridPlatformsConductor
   module HpcPlugins

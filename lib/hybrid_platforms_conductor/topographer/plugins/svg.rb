@@ -1,5 +1,3 @@
-require "#{File.dirname(__FILE__)}/graphviz"
-
 module HybridPlatformsConductor
   class Topographer
     # Namespace for Topographer's output plugins

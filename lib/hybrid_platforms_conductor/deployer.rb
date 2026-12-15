@@ -3,13 +3,6 @@ require 'futex'
 require 'json'
 require 'securerandom'
 require 'time'
-require 'hybrid_platforms_conductor/actions_executor'
-require 'hybrid_platforms_conductor/cmd_runner'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/nodes_handler'
-require 'hybrid_platforms_conductor/services_handler'
-require 'hybrid_platforms_conductor/plugins'
-require 'hybrid_platforms_conductor/safe_merge'
 
 module HybridPlatformsConductor
   # Gives ways to deploy on several nodes

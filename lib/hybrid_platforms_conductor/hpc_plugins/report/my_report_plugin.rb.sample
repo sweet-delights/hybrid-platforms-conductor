@@ -1,6 +1,6 @@
 # This file is an example of a Reports plugin that can be used to dump information about the platforms.
 # The MyReportPlugin example contains example of code that could be used to write a plugin for a new kind of report.
-require 'hybrid_platforms_conductor/report'
+require 'hybrid_platforms_conductor'
 
 module HybridPlatformsConductor
 

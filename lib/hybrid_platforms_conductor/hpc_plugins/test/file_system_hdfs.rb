@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/common_config_dsl/file_system_tests'
-
 module HybridPlatformsConductor
   module HpcPlugins
     module Test

@@ -6,7 +6,7 @@ This API is organized around several areas, mapping the processes used internall
 Accessing the API in **any Ruby project is done by instantiating an entry point class (`HybridPlatformsConductor::Executable`)** and calling the various Hybrid Platforms Conductor API components from there.
 Example:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 executable = HybridPlatformsConductor::Executable.new
 
@@ -42,7 +42,7 @@ The `nodes_handler` API gives ways to handle the nodes inventory and the metadat
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 nodes_handler = HybridPlatformsConductor::Executable.new.nodes_handler
 ```
@@ -67,7 +67,7 @@ It handle connectors to nodes (with host names resolution, SSH proxy settings), 
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 actions_executor = HybridPlatformsConductor::Executable.new.actions_executor
 ```
@@ -140,7 +140,7 @@ You can access the [configuration DSL](config_dsl.md) from it.
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 config = HybridPlatformsConductor::Executable.new.config
 ```
@@ -168,7 +168,7 @@ Using this API in your plugins will naturally integrate with logging mechanisms 
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 cmd_runner = HybridPlatformsConductor::Executable.new.cmd_runner
 ```
@@ -204,7 +204,7 @@ The `platforms_handler` API gives access to the various platforms repositories.
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 platforms_handler = HybridPlatformsConductor::Executable.new.platforms_handler
 ```
@@ -235,7 +235,7 @@ It exposes also some helpers to parse deployment logs and retrieve deployment in
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 deployer = HybridPlatformsConductor::Executable.new.deployer
 ```
@@ -268,7 +268,7 @@ It will use mainly the platform handlers' information regarding services to perf
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 services_handler = HybridPlatformsConductor::Executable.new.services_handler
 ```
@@ -300,7 +300,7 @@ It is mainly a wrapper around [`report` plugins](plugins.md#report) allowing any
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 reports_handler = HybridPlatformsConductor::Executable.new.reports_handler
 ```
@@ -328,7 +328,7 @@ It will use [`test` plugins](plugins.md#test) and [`test_report` plugins](plugin
 
 Main usage:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 tests_runner = HybridPlatformsConductor::Executable.new.tests_runner
 ```

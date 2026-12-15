@@ -1,6 +1,3 @@
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/platform_handler'
-
 module HybridPlatformsConductor
   # Provide an API to access information given by Platform Handlers
   class PlatformsHandler

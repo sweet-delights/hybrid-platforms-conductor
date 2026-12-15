@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/secrets_reader'
+require 'json'
 
 module HybridPlatformsConductor
   module HpcPlugins

@@ -1,6 +1,3 @@
-require 'hybrid_platforms_conductor/safe_merge'
-require 'hybrid_platforms_conductor/secrets_reader'
-
 module HybridPlatformsConductor
   module HpcPlugins
     module SecretsReader
