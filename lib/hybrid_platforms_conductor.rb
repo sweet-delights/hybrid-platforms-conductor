@@ -6,7 +6,7 @@ loader.ignore("#{__dir__}/hybrid_platforms_conductor/hpc_plugins/provisioner/pro
 loader.setup
 
 # Main module giving all needed classes to define composable agents.
-module ComposableAgents
+module HybridPlatformsConductor
 end
 
 # Apply our patches on other gems' and Ruby's core classes
