@@ -323,7 +323,7 @@ module HybridPlatformsConductor
                   "if [ -n \"$(command -v apt)\" ]; then #{sudo}apt update && #{sudo}apt install -y curl build-essential expect ; " \
                   "else #{sudo}yum groupinstall 'Development Tools' && #{sudo}yum install -y curl expect ; fi",
                   'mkdir -p ./hpc_deploy',
-                  'rm -rf ./hpc_deploy/tmp',
+                  "#{sudo}rm -rf ./hpc_deploy/tmp",
                   'mkdir -p ./hpc_deploy/tmp',
                   "curl --fail --show-error --location \"#{chef_install_sh_url}\" --output ./hpc_deploy/install.sh",
                   'chmod a+x ./hpc_deploy/install.sh',
