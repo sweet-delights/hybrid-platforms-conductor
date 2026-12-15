@@ -1,4 +1,4 @@
 module HybridPlatformsConductor
   # Version of the Hybrid Platforms Conductor gem
-  VERSION = '35.1.2'
+  VERSION = '36.0.0'
 end

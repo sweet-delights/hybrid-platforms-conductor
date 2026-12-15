@@ -1,3 +1,9 @@
+# [v36.0.0](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.1.2...v36.0.0) (2026-12-15 14:08:22)
+
+### Breaking changes
+
+* [breaking: centralize requires through main entrypoint](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/ddad1d4748cbc027cee352ddc1500bac6b172583)
+
 # [v35.1.2](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.1.1...v35.1.2) (2026-12-15 11:26:59)
 
 ## Global changes
