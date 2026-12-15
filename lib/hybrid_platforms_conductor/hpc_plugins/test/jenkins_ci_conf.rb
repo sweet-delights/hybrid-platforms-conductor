@@ -1,8 +1,6 @@
+require 'uri'
 require 'open-uri'
 require 'nokogiri'
-require 'hybrid_platforms_conductor/credentials'
-require 'hybrid_platforms_conductor/bitbucket'
-require 'hybrid_platforms_conductor/common_config_dsl/bitbucket'
 
 module HybridPlatformsConductor
   module HpcPlugins

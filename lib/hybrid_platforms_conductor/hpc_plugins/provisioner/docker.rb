@@ -1,5 +1,5 @@
+require 'fileutils'
 require 'docker-api'
-require 'hybrid_platforms_conductor/provisioner'
 
 module HybridPlatformsConductor
   module HpcPlugins

@@ -1,20 +1,6 @@
 require 'English'
-require 'bundler'
-require 'hybrid_platforms_conductor/core_extensions/bundler/without_bundled_env'
 require 'optparse'
 require 'logger'
-require 'hybrid_platforms_conductor/config'
-require 'hybrid_platforms_conductor/platforms_handler'
-require 'hybrid_platforms_conductor/nodes_handler'
-require 'hybrid_platforms_conductor/actions_executor'
-require 'hybrid_platforms_conductor/cmd_runner'
-require 'hybrid_platforms_conductor/deployer'
-require 'hybrid_platforms_conductor/json_dumper'
-require 'hybrid_platforms_conductor/reports_handler'
-require 'hybrid_platforms_conductor/tests_runner'
-require 'hybrid_platforms_conductor/topographer'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/current_dir_monitor'
 
 module HybridPlatformsConductor
   # Give a common executable interface to all our executables

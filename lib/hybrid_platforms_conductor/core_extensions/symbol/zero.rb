@@ -1,9 +1,8 @@
 module HybridPlatformsConductor
-  # Namespace for extensions of Ruby's core classes
   module CoreExtensions
-    # Extensions for the Symbol class
+    # Namespace for extensions of Ruby's Symbol class
     module Symbol
-      # As it is better to test status code 0 with zero? and as we use status codes as symbols in case of errors, make the zero? call return appropriately.
+      # Allow status codes represented by symbols to be tested with zero?
       module Zero
         # Does the symbol equal zero?
         #
@@ -11,12 +10,14 @@ module HybridPlatformsConductor
         def zero?
           false
         end
+
+        # Apply this patch to Symbol, as status codes are represented by symbols in case of errors
+        #
+        # @return [void]
+        def self.apply!
+          ::Symbol.include(self)
+        end
       end
     end
   end
-end
-
-# Complete the Symbol class, as status codes are represented by symbols in case of errors
-class Symbol
-  include HybridPlatformsConductor::CoreExtensions::Symbol::Zero
 end

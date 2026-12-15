@@ -3,9 +3,6 @@ require 'nokogiri'
 require 'tempfile'
 require 'keepass_kpscript'
 require 'zlib'
-require 'hybrid_platforms_conductor/credentials'
-require 'hybrid_platforms_conductor/safe_merge'
-require 'hybrid_platforms_conductor/secrets_reader'
 
 module HybridPlatformsConductor
   module HpcPlugins

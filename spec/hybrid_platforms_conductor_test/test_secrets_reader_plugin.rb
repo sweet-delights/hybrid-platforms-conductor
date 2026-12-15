@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/secrets_reader'
-
 module HybridPlatformsConductorTest
   # Mock a secrets reader plugin
   class TestSecretsReaderPlugin < HybridPlatformsConductor::SecretsReader

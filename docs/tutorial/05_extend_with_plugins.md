@@ -361,7 +361,7 @@ Like any plugin, we create a file named `lib/<gem_name>/hpc_plugins/<plugin_type
 Here is the code of our plugin:
 ```ruby
 require 'json'
-require 'hybrid_platforms_conductor/platform_handler'
+require 'hybrid_platforms_conductor'
 
 module MyHpcPlugins
 
@@ -988,7 +988,7 @@ For that we'll create a report plugin that will publish to our `web10` instance.
 
 Here is the code of our report plugin:
 ```ruby
-require 'hybrid_platforms_conductor/report'
+require 'hybrid_platforms_conductor'
 
 module MyHpcPlugins
 

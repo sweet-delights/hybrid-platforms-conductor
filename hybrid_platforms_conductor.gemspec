@@ -17,6 +17,8 @@ Gem::Specification.new do |s|
   # Dependencies
   # To work on Ruby 4
   s.add_dependency 'ffi', '~> 1.17'
+  # To work on Ruby 4 (fiddle is not a default gem anymore, and net-ssh needs it on Windows)
+  s.add_dependency 'fiddle', '~> 1.1'
   # To display IP ranges correctly
   s.add_dependency 'range_operators', '~> 0.1'
   # To display reports in tables
@@ -48,7 +50,7 @@ Gem::Specification.new do |s|
   # To query Proxmox API
   s.add_dependency 'proxmox', '~> 0.0'
   # To evaluate DSLs in a safe way
-  s.add_dependency 'cleanroom', '~> 1.0'
+  s.add_dependency 'cleanroom-next', '~> 1.0'
   # To define schedules in a simple way
   s.add_dependency 'ice_cube', '~> 0.17'
   # To access Github API
@@ -59,6 +61,8 @@ Gem::Specification.new do |s|
   s.add_dependency 'secret_string', '~> 1.1'
   # To work-around a bug of IceCube dependency: https://stackoverflow.com/questions/27109766/undefined-method-delegate-for-capybaradslmodule
   s.add_dependency 'activesupport', '~> 8.1'
+  # To simplify requires and classes loading
+  s.add_dependency 'zeitwerk', '~> 2.8'
 
   s.metadata['rubygems_mfa_required'] = 'true'
 end

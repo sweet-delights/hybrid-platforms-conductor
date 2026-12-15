@@ -13,7 +13,7 @@ Exit status, stdout and stderr of the execution can be accessed as a result of t
 
 Example:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 actions_executor = HybridPlatformsConductor::Executable.new.actions_executor
 

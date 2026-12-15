@@ -1,7 +1,5 @@
 require 'base64'
 require 'savon'
-require 'hybrid_platforms_conductor/credentials'
-require 'hybrid_platforms_conductor/logger_helpers'
 
 module HybridPlatformsConductor
   # Mixin giving ways to query the Thycotic SOAP API at a given URL

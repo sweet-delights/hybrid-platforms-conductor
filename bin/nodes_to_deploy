@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 require 'time'
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 ignore_schedule = false
 ignore_deploy_info = false

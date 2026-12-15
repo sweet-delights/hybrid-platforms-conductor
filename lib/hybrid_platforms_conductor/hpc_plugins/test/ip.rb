@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/test_only_remote_node'
-
 module HybridPlatformsConductor
   # Namespace for plugins shipped with Hybrid Platforms Conductor
   module HpcPlugins

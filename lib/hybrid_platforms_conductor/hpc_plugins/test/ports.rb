@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/test_only_remote_node'
+require 'socket'
 
 module HybridPlatformsConductor
   module HpcPlugins

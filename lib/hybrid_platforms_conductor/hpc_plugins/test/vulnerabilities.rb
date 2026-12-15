@@ -1,5 +1,5 @@
+require 'json'
 require 'nokogiri'
-require 'hybrid_platforms_conductor/test_only_remote_node'
 
 module HybridPlatformsConductor
   module HpcPlugins

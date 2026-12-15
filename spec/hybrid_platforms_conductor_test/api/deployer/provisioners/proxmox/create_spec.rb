@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
-
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
   context 'when checking containers creation' do
     it 'creates an instance' do

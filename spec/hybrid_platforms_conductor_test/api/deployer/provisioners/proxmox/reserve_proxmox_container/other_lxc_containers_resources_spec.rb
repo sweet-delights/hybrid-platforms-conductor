@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/proxmox'
-
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Proxmox do
   context 'when checking the reserve_proxmox_container sync tool' do
     context 'when checking resources limits when other LXC containers are present' do

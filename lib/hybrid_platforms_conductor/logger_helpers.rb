@@ -1,7 +1,6 @@
 require 'colorize'
 require 'logger'
 require 'ruby-progressbar'
-require 'hybrid_platforms_conductor/core_extensions/secret_string/colorize'
 
 module HybridPlatformsConductor
   # Gives easy logging methods to any class including this module, such as log_error, log_debug...

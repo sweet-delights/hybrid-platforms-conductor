@@ -1,5 +1,3 @@
-require 'hybrid_platforms_conductor/hpc_plugins/provisioner/docker'
-
 # Those tests don't need any Docker engine: the dependency check is mocked.
 describe HybridPlatformsConductor::HpcPlugins::Provisioner::Docker do
   context 'when checking the plugin validity' do

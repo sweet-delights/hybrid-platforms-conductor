@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/cmd_runner'
+require 'fileutils'
 
 module HybridPlatformsConductor
   module HpcPlugins

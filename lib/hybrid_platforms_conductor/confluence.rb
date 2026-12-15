@@ -2,8 +2,6 @@ require 'json'
 require 'net/http'
 require 'nokogiri'
 require 'uri'
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/credentials'
 
 module HybridPlatformsConductor
   # Mixin used to access Confluence API

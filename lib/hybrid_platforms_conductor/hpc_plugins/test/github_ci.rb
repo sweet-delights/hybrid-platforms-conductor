@@ -1,6 +1,3 @@
-require 'hybrid_platforms_conductor/github'
-require 'hybrid_platforms_conductor/common_config_dsl/github'
-
 module HybridPlatformsConductor
   module HpcPlugins
     module Test

@@ -2,7 +2,7 @@ require 'simplecov'
 SimpleCov.start do
   # Make sure repositories behind symbolic links or Windows junctions are resolved properly
   root Pathname.new(SimpleCov.root).realpath.to_s
-  minimum_coverage 79
+  minimum_coverage 84
 end
 require 'simplecov-cobertura'
 SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(
@@ -11,6 +11,24 @@ SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(
     SimpleCov::Formatter::CoberturaFormatter
   ]
 )
+
+require 'hybrid_platforms_conductor'
+require 'zeitwerk'
+
+# Namespace for the test helpers of the Hybrid Platforms Conductor gem
+module HybridPlatformsConductorTest
+end
+
+spec_loader = Zeitwerk::Loader.new
+spec_loader.push_dir("#{__dir__}/hybrid_platforms_conductor_test", namespace: HybridPlatformsConductorTest)
+spec_loader.ignore("#{__dir__}/hybrid_platforms_conductor_test/**/*_spec.rb")
+# Fake gems used to test plugins discovery
+spec_loader.ignore("#{__dir__}/hybrid_platforms_conductor_test/mocked_lib")
+# Chef repositories used as test data
+spec_loader.ignore("#{__dir__}/hybrid_platforms_conductor_test/serverless_chef_repositories")
+# RSpec shared examples don't define any constant: the specs using them require them explicitly
+spec_loader.ignore("#{__dir__}/hybrid_platforms_conductor_test/shared_examples")
+spec_loader.setup
 
 require 'hybrid_platforms_conductor_test'
 

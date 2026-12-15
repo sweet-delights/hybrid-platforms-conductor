@@ -1,5 +1,4 @@
 require 'yaml'
-require 'hybrid_platforms_conductor/platform_handler'
 
 module HybridPlatformsConductor
   module HpcPlugins

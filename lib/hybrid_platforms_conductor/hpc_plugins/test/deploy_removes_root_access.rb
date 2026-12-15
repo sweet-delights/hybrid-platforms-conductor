@@ -1,5 +1,4 @@
 require 'net/ssh'
-require 'hybrid_platforms_conductor/test_by_service'
 
 module HybridPlatformsConductor
   module HpcPlugins

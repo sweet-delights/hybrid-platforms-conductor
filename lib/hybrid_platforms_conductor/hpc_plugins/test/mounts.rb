@@ -1,4 +1,4 @@
-require 'hybrid_platforms_conductor/test_only_remote_node'
+require 'json'
 
 module HybridPlatformsConductor
   module HpcPlugins

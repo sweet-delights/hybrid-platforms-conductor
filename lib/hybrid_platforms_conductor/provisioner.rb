@@ -1,6 +1,4 @@
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/plugin'
-
+require 'socket'
 module HybridPlatformsConductor
   # Base class for any provisioner
   class Provisioner < Plugin

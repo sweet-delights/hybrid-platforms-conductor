@@ -1,6 +1,3 @@
-require 'hybrid_platforms_conductor/logger_helpers'
-require 'hybrid_platforms_conductor/plugin'
-
 module HybridPlatformsConductor
   # Ancestor of all log plugins
   class Log < Plugin

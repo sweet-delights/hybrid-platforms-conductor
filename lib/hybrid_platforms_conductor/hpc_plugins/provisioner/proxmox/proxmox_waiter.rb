@@ -1,3 +1,5 @@
+require 'English'
+require 'fileutils'
 # Require tmpdir before futex, as this Rubygem has a bug missing its require.
 require 'tmpdir'
 require 'futex'

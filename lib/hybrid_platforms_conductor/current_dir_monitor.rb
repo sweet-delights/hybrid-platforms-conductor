@@ -32,14 +32,22 @@ module HybridPlatformsConductor
         result
       end
     end
-  end
 
-  # List here all methods that need to be protected by this monitor.
-  CurrentDirMonitor.decorate_method(Dir.singleton_class, :chdir)
-  CurrentDirMonitor.decorate_method(File.singleton_class, :expand_path)
-  CurrentDirMonitor.decorate_method(IO.singleton_class, :popen)
-  # Since git gem 5.0, Git::Lib has been removed: git commands are now executed by the
-  # Git::CommandLine implementations, which are the new funnel to protect.
-  CurrentDirMonitor.decorate_method(Git::CommandLine::Capturing, :run)
-  CurrentDirMonitor.decorate_method(Git::CommandLine::Streaming, :run)
+    # Decorate all the methods that need to be protected by this monitor.
+    # This is idempotent.
+    #
+    # @return [void]
+    def self.apply!
+      return if @applied
+
+      @applied = true
+      decorate_method(Dir.singleton_class, :chdir)
+      decorate_method(File.singleton_class, :expand_path)
+      decorate_method(IO.singleton_class, :popen)
+      # Since git gem 5.0, Git::Lib has been removed: git commands are now executed by the
+      # Git::CommandLine implementations, which are the new funnel to protect.
+      decorate_method(Git::CommandLine::Capturing, :run)
+      decorate_method(Git::CommandLine::Streaming, :run)
+    end
+  end
 end

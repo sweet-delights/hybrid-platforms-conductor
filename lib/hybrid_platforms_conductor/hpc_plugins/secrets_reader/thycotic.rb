@@ -1,5 +1,4 @@
-require 'hybrid_platforms_conductor/secrets_reader'
-require 'hybrid_platforms_conductor/thycotic'
+require 'json'
 
 module HybridPlatformsConductor
   module HpcPlugins

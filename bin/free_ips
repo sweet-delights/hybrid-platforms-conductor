@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 require 'range_operators'
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 executable = HybridPlatformsConductor::Executable.new(nodes_selection_options: false)
 

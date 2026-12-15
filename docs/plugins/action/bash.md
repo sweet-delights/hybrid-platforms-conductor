@@ -7,7 +7,7 @@ Exit status, stdout and stderr of the execution can be accessed as a result of t
 
 Example:
 ```ruby
-require 'hybrid_platforms_conductor/executable'
+require 'hybrid_platforms_conductor'
 
 HybridPlatformsConductor::Executable.new.actions_executor.execute_actions('my_node' => { bash: 'hostname' })
 # => { 'my_node' => [0, "my_hostname\n", '' ] }

@@ -1,5 +1,4 @@
 require 'octokit'
-require 'hybrid_platforms_conductor/credentials'
 
 module HybridPlatformsConductor
   # Mixin used to access Github API

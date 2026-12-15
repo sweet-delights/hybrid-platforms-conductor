@@ -1,3 +1,5 @@
+require 'fileutils'
+require 'tmpdir'
 require 'erb'
 require 'digest'
 

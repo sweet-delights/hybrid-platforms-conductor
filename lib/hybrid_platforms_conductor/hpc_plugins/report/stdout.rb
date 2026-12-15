@@ -1,4 +1,3 @@
-require 'hybrid_platforms_conductor/report'
 require 'terminal-table'
 
 module HybridPlatformsConductor
