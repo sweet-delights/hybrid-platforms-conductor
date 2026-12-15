@@ -1,3 +1,15 @@
+# [v35.1.2](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.1.1...v35.1.2) (2026-12-15 11:26:59)
+
+## Global changes
+### Patches
+
+* [fix(serverless_chef): use sudo when removing deploy tmp directory](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/f5933b5586c8bd543dc2d3bb2af554347cea5585)
+
+## Changes for serverless_chef
+### Patches
+
+* [fix(serverless_chef): use sudo when removing deploy tmp directory](https://github.com/sweet-delights/hybrid-platforms-conductor/commit/f5933b5586c8bd543dc2d3bb2af554347cea5585)
+
 # [v35.1.1](https://github.com/sweet-delights/hybrid-platforms-conductor/compare/v35.1.0...v35.1.1) (2026-12-14 17:00:27)
 
 ## Global changes
